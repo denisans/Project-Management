@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PM Tracker v0.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: sidebar portfolio tree on the left, one working view on the right. Teal = action, phase colors = SDLC steps, semantic RAG separate. */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --surface-2:#f5f7f9; --ink:#15212d; --muted:#5a6977; --line:#d8dfe6;
+  --accent:#0b6670; --accent-soft:#d9eef0;
+  --good:#1d7f47; --warn:#a86a0c; --crit:#b8332a;
+  --good-bg:#dff2e6; --warn-bg:#fbefd6; --crit-bg:#f9e0dd;
+  --ph-analysis:#7d8ba1; --ph-uiux:#a8569b; --ph-dev:#0b6670; --ph-review:#3a79b0; --ph-qa:#c88214; --ph-bugfix:#c2513f; --ph-uat:#4f9566;
+  --planned:#a86a0c; --actual:#0b6670;
+  --font-display:"Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f161d; --surface:#172029; --surface-2:#1d2833; --ink:#e6edf3; --muted:#9aa9b7; --line:#2b3845;
+    --accent:#4fb8c2; --accent-soft:#163a40;
+    --good:#5cc489; --warn:#e2a443; --crit:#f07466;
+    --good-bg:#16382a; --warn-bg:#3b2e14; --crit-bg:#41201d;
+    --ph-analysis:#8d9bb1; --ph-uiux:#cf7fc2; --ph-dev:#4fb8c2; --ph-review:#6aa6dc; --ph-qa:#e2a443; --ph-bugfix:#ec7a66; --ph-uat:#73c08b;
+    --planned:#e2a443; --actual:#4fb8c2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f161d; --surface:#172029; --surface-2:#1d2833; --ink:#e6edf3; --muted:#9aa9b7; --line:#2b3845;
+  --accent:#4fb8c2; --accent-soft:#163a40;
+  --good:#5cc489; --warn:#e2a443; --crit:#f07466;
+  --good-bg:#16382a; --warn-bg:#3b2e14; --crit-bg:#41201d;
+  --ph-analysis:#8d9bb1; --ph-uiux:#cf7fc2; --ph-dev:#4fb8c2; --ph-review:#6aa6dc; --ph-qa:#e2a443; --ph-bugfix:#ec7a66; --ph-uat:#73c08b;
+  --planned:#e2a443; --actual:#4fb8c2;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--font-body);}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:22px} h2{font-size:16px} h3{font-size:14px}
+.mono,.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:260px 1fr;height:100%}
+aside{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:auto}
+.brand{padding:18px 18px 12px;display:flex;flex-direction:column;gap:2px;border-bottom:1px solid var(--line)}
+.brand b{font-family:var(--font-display);font-size:18px}
+.brand span{color:var(--muted);font-size:12px}
+nav.views{display:flex;flex-direction:column;padding:10px 8px;gap:2px;border-bottom:1px solid var(--line)}
+nav.views a{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:6px;color:var(--ink);text-decoration:none}
+nav.views a:hover{background:var(--surface-2)}
+nav.views a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.views a small{color:var(--muted);font-family:var(--font-mono);font-size:11px}
+.tree{padding:12px 8px;display:flex;flex-direction:column;gap:10px}
+.tree .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:0 10px}
+.co{display:flex;flex-direction:column;gap:1px}
+.co > div{display:flex;align-items:center;gap:8px;padding:4px 10px;font-weight:600;font-size:13px}
+.co .dot{width:8px;height:8px;border-radius:2px}
+.co button{background:none;border:0;text-align:left;padding:6px 10px 6px 26px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;gap:6px;font-size:13px}
+.co button:hover{background:var(--surface-2)}
+.co button.on{background:var(--surface-2);box-shadow:inset 2px 0 0 var(--accent);font-weight:600}
+.foot{margin-top:auto;padding:12px 18px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+main{overflow:auto;padding:22px 26px 40px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.head p{margin:4px 0 0;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.chip.g{background:var(--good-bg);color:var(--good)} .chip.a{background:var(--warn-bg);color:var(--warn)} .chip.r{background:var(--crit-bg);color:var(--crit)}
+.chip.n{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.chip.x{background:var(--accent-soft);color:var(--accent)}
+.demo{border:1px dashed var(--line);color:var(--muted);padding:3px 9px;border-radius:999px;font-size:11.5px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.card > header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.card > header p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.kpi .v{font-family:var(--font-display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--muted);font-size:12px}
+.kpi .s{font-size:12px;margin-top:2px}
+.two{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--surface-2)}
+.bar{height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.scroll-x{overflow-x:auto}
+svg text{fill:var(--muted);font-family:var(--font-body);font-size:11px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.btn{border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:500}
+.btn{text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.pri:hover{filter:brightness(1.08);color:var(--surface)}
+.btn.sm{padding:3px 9px;font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:5px 10px;cursor:pointer;font-size:12px}
+.seg button.on{background:var(--accent);color:var(--surface)}
+select,input[type=number],input[type=date],textarea{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+input[type=number]{width:70px;text-align:right;font-family:var(--font-mono)}
+.attn{display:flex;flex-direction:column;gap:8px}
+.attn div{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--surface-2)}
+.attn .sev{width:4px;align-self:stretch;border-radius:2px}
+.attn p{margin:0} .attn small{color:var(--muted)}
+/* gantt */
+.gantt{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.gantt svg text.row{fill:var(--ink);font-size:12px}
+.gantt svg text.id{font-family:var(--font-mono);font-size:11px}
+/* simulator */
+.form{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center}
+.form .h{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.05em}
+.result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.result .card{padding:12px}
+.note{font-size:12px;color:var(--muted);margin:0}
+.whatif{display:flex;gap:8px;flex-wrap:wrap}
+/* kanban */
+.board{display:grid;grid-template-columns:repeat(6,minmax(180px,1fr));gap:10px;overflow-x:auto}
+.col{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:200px}
+.col h3{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 4px}
+.tk{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 9px;display:flex;flex-direction:column;gap:6px}
+.tk .t{font-weight:500;font-size:13px}
+.tk .m{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--muted)}
+.av{width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:inline-grid;place-items:center;font-size:10px;font-weight:700}
+/* mom */
+textarea{width:100%;min-height:260px;font-family:var(--font-mono);font-size:12.5px;line-height:1.5}
+.pipe{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pipe .st{padding:6px 10px;border-radius:6px;border:1px solid var(--line);font-size:12px;background:var(--surface)}
+.pipe .st.done{background:var(--good-bg);color:var(--good);border-color:transparent;font-weight:600}
+.pipe .st.wait{background:var(--warn-bg);color:var(--warn);border-color:transparent;font-weight:600}
+.pipe .arr{color:var(--muted)}
+.out h3{margin:12px 0 6px}
+.out ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;font-size:13px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.toast{transition:none}}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.two,.three{grid-template-columns:1fr}}
+@media (max-width:760px){.app{grid-template-columns:1fr;height:auto}aside{border-right:0;border-bottom:1px solid var(--line)}main{padding:16px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.result{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><b>PM Tracker</b><span>Portfolio multi-klien</span></div>
+    <nav class="views" id="nav"></nav>
+    <div class="tree" id="tree"></div>
+    <div class="foot"><span class="mono">v0.1 · prototype</span><span>Semua nama klien, project dan angka adalah data contoh.</span></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====================== DATA CONTOH ====================== */
+const TODAY = new Date(2026,10,13);
+const PHASES = [
+  {k:'analysis',n:'Analisis',pool:'ba'},
+  {k:'uiux',n:'UI/UX',pool:'design'},
+  {k:'dev',n:'Development',pool:'dev'},
+  {k:'review',n:'Code review',pool:'dev'},
+  {k:'qa',n:'QA / SIT',pool:'qa'},
+  {k:'bugfix',n:'Bug fixing',pool:'dev'},
+  {k:'uat',n:'UAT',pool:'client'}
+];
+const HOLIDAYS = ['2026-12-24','2026-12-25','2027-01-01','2027-02-08','2027-03-09','2027-03-10','2027-03-11','2027-03-12','2027-03-15','2027-03-26','2027-05-06','2027-05-13'];
+const COMPANIES = [
+  {id:'nf',name:'PT Nusantara Fiber',color:'#0b6670'},
+  {id:'ba',name:'Bank Arunika',color:'#a8569b'},
+  {id:'sl',name:'Samudra Logistik',color:'#c88214'},
+  {id:'ks',name:'Klinik Sehat Digital',color:'#4f9566'}
+];
+const STATUSES = ['Backlog','To Do','In Progress','Review','QA','Done'];
+const PEOPLE = ['AR','BS','CN','DW','EK','FP','GH','IR','JT','KM'];
+
+function D(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+const NFP_ITEMS = [
+ ['Login & SSO pelanggan','S','Done',[],'REQ-001'],
+ ['Dashboard tagihan','M','Done',[],'REQ-002'],
+ ['Katalog paket internet','M','Done',[],'REQ-003'],
+ ['Cek coverage alamat (peta ODP)','L','In Progress',[3],'REQ-004'],
+ ['Pemesanan paket baru','L','To Do',[4],'REQ-005'],
+ ['Pembayaran VA & e-wallet','L','To Do',[5],'REQ-006'],
+ ['Jadwal instalasi teknisi','M','To Do',[5],'REQ-007'],
+ ['Tracking status order','M','Backlog',[5],'REQ-008'],
+ ['Tiket gangguan pelanggan','M','In Progress',[],'REQ-009'],
+ ['Notifikasi WhatsApp & email','S','QA',[],'REQ-010'],
+ ['Upgrade / downgrade paket','M','Backlog',[6],'REQ-011'],
+ ['Riwayat bayar & invoice PDF','S','Review',[2],'REQ-012'],
+ ['Live chat customer service','M','Backlog',[],'REQ-013'],
+ ['Admin panel konten promo','S','Backlog',[],'REQ-014'],
+ ['Laporan analytics internal','M','Backlog',[12],'REQ-015'],
+ ['Hardening keamanan & pentest fix','M','Backlog',[],'REQ-016']
+];
+const GENERIC = ['Login & role akses','Master data','Dashboard utama','Form pengajuan','Approval berjenjang','Integrasi API pihak ketiga','Notifikasi','Laporan harian','Export Excel/PDF','Audit trail','Pencarian & filter','Upload dokumen','Pembayaran','Jadwal & kalender','Mobile responsive','Integrasi SSO','Monitoring real-time','Peta lokasi','Setting & konfigurasi','Migrasi data lama','Performance tuning'];
+
+const PROJECTS = [
+ {id:'nfp',cx:1.4,co:'nf',code:'NFP',name:'Portal Pelanggan Fiber',start:'2026-08-17',target:'2027-02-26',spi:0.91,cpi:0.97,team:{ba:1,design:1,dev:4,qa:2},alloc:{ba:50,design:60,dev:100,qa:100},hand:NFP_ITEMS,bugs:{open:14,crit:2}},
+ {id:'noa',cx:1.7,co:'nf',code:'NOA',name:'Order-to-Activation API',start:'2026-10-01',target:'2027-03-31',spi:1.03,cpi:1.01,team:{ba:1,design:0,dev:3,qa:1},alloc:{ba:30,design:0,dev:100,qa:100},n:14,done:0.18,bugs:{open:5,crit:0},noUI:true},
+ {id:'ark',cx:1.2,co:'ba',code:'ARK',name:'Mobile Onboarding eKYC',start:'2026-07-01',target:'2026-12-18',spi:0.82,cpi:0.88,team:{ba:1,design:1,dev:3,qa:1},alloc:{ba:50,design:40,dev:100,qa:100},n:18,done:0.6,bugs:{open:21,crit:4}},
+ {id:'slg',cx:1.5,co:'sl',code:'SLG',name:'Fleet Tracking Dashboard',start:'2026-09-07',target:'2027-01-29',spi:0.97,cpi:1.02,team:{ba:1,design:1,dev:3,qa:1},alloc:{ba:40,design:50,dev:100,qa:100},n:15,done:0.38,bugs:{open:7,crit:1}},
+ {id:'wms',cx:1.3,co:'sl',code:'WMS',name:'Warehouse WMS Lite',start:'2026-11-02',target:'2027-05-28',spi:1.00,cpi:1.00,team:{ba:1,design:1,dev:2,qa:1},alloc:{ba:50,design:50,dev:100,qa:80},n:20,done:0.04,bugs:{open:1,crit:0}},
+ {id:'ksd',cx:1.1,co:'ks',code:'KSD',name:'Booking & Rekam Medis',start:'2026-06-01',target:'2026-12-04',spi:0.98,cpi:0.95,team:{ba:1,design:1,dev:3,qa:2},alloc:{ba:30,design:20,dev:100,qa:100},n:16,done:0.85,bugs:{open:9,crit:1}}
+];
+
+function buildItems(p){
+  const r = mulberry(p.code.charCodeAt(0)*31+p.code.charCodeAt(2));
+  let items=[];
+  if(p.hand){
+    items = p.hand.map((h,i)=>({id:`${p.code}-${101+i}`,title:h[0],size:h[1],status:h[2],deps:h[3].map(d=>`${p.code}-${100+d}`),ref:h[4]}));
+  } else {
+    const pool=[...GENERIC]; const order=[];
+    for(let i=0;i<p.n;i++){order.push(pool.splice(Math.floor(r()*pool.length),1)[0])}
+    const nDone=Math.round(p.n*p.done);
+    items = order.map((t,i)=>{
+      let st; if(i<nDone) st='Done'; else { const k=i-nDone; st = k===0?'QA':k===1?'Review':k<4?'In Progress':k<7?'To Do':'Backlog'; }
+      const size = r()<.3?'S':r()<.75?'M':'L';
+      const deps = (i>2 && r()<.4) ? [`${p.code}-${101+Math.floor(r()*i)}`] : [];
+      return {id:`${p.code}-${101+i}`,title:t,size,status:st,deps,ref:`REQ-${String(i+1).padStart(3,'0')}`};
+    });
+  }
+  items.forEach((it,i)=>{ it.who = PEOPLE[(i*3+p.code.length)%PEOPLE.length]; it.prio = i%5===0?'High':i%3===0?'Low':'Medium'; });
+  return items;
+}
+PROJECTS.forEach(p=>{p.items=buildItems(p); p.cfg=defaultCfg(p)});
+
+function defaultCfg(p){
+  return {team:{...p.team},alloc:{...p.alloc},
+    size:{S:Math.round(3*(p.cx||1)),M:Math.round(7*(p.cx||1)),L:Math.round(13*(p.cx||1))},
+    pct:{analysis:10,uiux:p.noUI?0:15,dev:40,review:5,qa:15,bugfix:10,uat:5},
+    buffer:5, deferLow:false, base:{...p.team}};
+}
+
+/* ====================== KALENDER KERJA ====================== */
+const hol = new Set(HOLIDAYS);
+const iso = d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const WORKDAYS = (()=>{const a=[];const d=new Date(TODAY);while(a.length<700){const w=d.getDay();if(w!==0&&w!==6&&!hol.has(iso(d)))a.push(new Date(d));d.setDate(d.getDate()+1)}return a})();
+function wd(x){const i=Math.max(0,Math.min(WORKDAYS.length-1,Math.floor(x)));return WORKDAYS[i]}
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const fmt = d=>`${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}`;
+const fmtS = d=>`${d.getDate()} ${BLN[d.getMonth()]}`;
+const daysBetween=(a,b)=>Math.round((b-a)/864e5);
+function workdaysUntil(date){let n=0;for(const w of WORKDAYS){if(w>=date)break;n++}return n}
+
+/* ====================== PENJADWAL ======================
+   Setiap backlog dipecah menjadi 7 tahap SDLC. Tahap dikerjakan berurutan,
+   tiap tahap memakai satu orang dari pool perannya (BA, designer, dev, QA).
+   Backlog baru mulai setelah backlog yang menjadi dependensinya selesai. */
+const REMAIN = {'Backlog':0,'To Do':0,'In Progress':2,'Review':3,'QA':4};
+function schedule(p,cfg,rnd){
+  const c=cfg; const pools={};
+  ['ba','design','dev','qa'].forEach(k=>{
+    const n=c.team[k]; const arr=[];
+    for(let i=0;i<n;i++){const extra=i>=c.base[k]; arr.push({free:extra?6:0,eff:(c.alloc[k]/100)*(extra?0.75:1)})}
+    pools[k]=arr;
+  });
+  const items=p.items.filter(it=>it.status!=='Done' && !(c.deferLow && it.prio==='Low' && it.status==='Backlog'));
+  const fin={}; const out=[];
+  const pend=[...items].sort((a,b)=>REMAIN[b.status]-REMAIN[a.status] || ({High:0,Medium:1,Low:2}[a.prio]-{High:0,Medium:1,Low:2}[b.prio]) || a.id.localeCompare(b.id));
+  let guard=0;
+  while(pend.length && guard++<500){
+    const idx=pend.findIndex(it=>it.deps.every(d=>fin[d]!==undefined || !items.find(x=>x.id===d)));
+    const it=pend.splice(idx<0?0:idx,1)[0];
+    let t=Math.max(0,...it.deps.map(d=>fin[d]??0));
+    const total=c.size[it.size]; const ph=[];
+    const startK=REMAIN[it.status];
+    PHASES.forEach((P,pi)=>{
+      if(pi<startK) return;
+      let eff=total*(c.pct[P.k]||0)/100; if(eff<=0) return;
+      if(pi===startK && it.status==='In Progress') eff*=0.5;
+      if(rnd) eff*=tri(rnd,0.85,1,1.7);
+      let dur,s;
+      if(P.pool==='client'){ s=t; dur=Math.max(1,eff); }
+      else {
+        const pool=pools[P.pool];
+        if(!pool.length){ s=t; dur=eff; }
+        else { pool.sort((a,b)=>a.free-b.free); const k=(P.k==='dev'&&it.size!=='S')?Math.min(pool.length,it.size==='L'?3:2):1; const ws=pool.slice(0,k);
+          s=Math.max(t,...ws.map(w=>w.free)); const rate=ws.reduce((a,w)=>a+Math.max(.05,w.eff),0)*(k>1?0.85:1); dur=eff/rate; ws.forEach(w=>w.free=s+dur); }
+      }
+      ph.push({k:P.k,s,e:s+dur}); t=s+dur;
+    });
+    fin[it.id]=t; out.push({it,ph,s:ph.length?ph[0].s:t,e:t});
+  }
+  const end=Math.max(0,...out.map(o=>o.e));
+  const busy={}; ['ba','design','dev','qa'].forEach(k=>{busy[k]=pools[k].length?Math.min(100,Math.round(out.reduce((a,o)=>a+o.ph.filter(x=>PHASES.find(P=>P.k===x.k).pool===k).reduce((s,x)=>s+(x.e-x.s),0),0)/(pools[k].length*Math.max(end,1))*100)):0});
+  // jalur kritis: telusuri mundur dari backlog yang selesai paling akhir
+  const crit=new Set(); const byId=Object.fromEntries(out.map(o=>[o.it.id,o]));
+  const withDeps=out.filter(o=>o.it.deps.some(d=>byId[d])); let cur=(withDeps.length?withDeps:out).reduce((a,o)=>o.e>(a?.e??-1)?o:a,null);
+  while(cur){crit.add(cur.it.id); const prev=cur.it.deps.map(d=>byId[d]).filter(Boolean).sort((a,b)=>b.e-a.e)[0]; cur=(prev && prev.e>=cur.s-0.6)?prev:null;}
+  return {rows:out,end,golive:end+c.buffer,crit,busy};
+}
+function tri(r,a,m,b){const u=r(),f=(m-a)/(b-a);return u<f?a+Math.sqrt(u*(b-a)*(m-a)):b-Math.sqrt((1-u)*(b-a)*(b-m))}
+function monteCarlo(p,cfg,n=300){
+  const r=mulberry(42); const res=[];
+  for(let i=0;i<n;i++) res.push(schedule(p,cfg,r).golive);
+  res.sort((a,b)=>a-b);
+  return {p50:res[Math.floor(n*.5)],p80:res[Math.floor(n*.8)],p95:res[Math.floor(n*.95)],all:res};
+}
+function forecast(p){ if(!p._fc || p._fcKey!==JSON.stringify(p.cfg)){ p._plan=schedule(p,p.cfg); p._fc=monteCarlo(p,p.cfg); p._fcKey=JSON.stringify(p.cfg);} return {plan:p._plan,mc:p._fc}; }
+
+/* ====================== METRIK PROJECT ====================== */
+function stats(p){
+  const tot=p.items.length, done=p.items.filter(i=>i.status==='Done').length;
+  const w={S:1,M:2,L:4}; const tw=p.items.reduce((a,i)=>a+w[i.size],0);
+  const dw=p.items.reduce((a,i)=>a+w[i.size]*({Done:1,QA:.8,Review:.65,'In Progress':.35}[i.status]||0),0);
+  const {mc}=forecast(p); const target=D(p.target);
+  const p80=wd(mc.p80), p50=wd(mc.p50);
+  const slip=daysBetween(target,p80);
+  const rag = (p.spi<0.88||slip>20||p.bugs.crit>=3)?'r':(p.spi<0.95||slip>0||p.bugs.crit>=1)?'a':'g';
+  return {tot,done,open:tot-done,pct:Math.round(dw/tw*100),p50,p80,slip,rag,target};
+}
+const RAGTXT={g:'On track',a:'Waspada',r:'Berisiko'};
+
+/* ====================== STATE & ROUTING ====================== */
+const VIEWS=[['dashboard','Dashboard portfolio'],['gantt','Gantt chart'],['simulator','Simulasi go-live'],['backlog','Backlog'],['qa','QA & bugs'],['mom','MoM → PRD/FSD']];
+let state={view:'dashboard',pid:'nfp',scurve:'all',baseline:true};
+function proj(){return PROJECTS.find(p=>p.id===state.pid)}
+function co(id){return COMPANIES.find(c=>c.id===id)}
+function go(v){state.view=v; if(location.hash!=='#'+v) history.replaceState(null,'','#'+v); render();}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(VIEWS.some(v=>v[0]===h)){state.view=h;render()}});
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+
+function renderNav(){
+  document.getElementById('nav').innerHTML=VIEWS.map(([k,n])=>`<a href="#${k}" class="${state.view===k?'on':''}">${n}${k==='qa'?`<small>${proj().bugs.open}</small>`:''}</a>`).join('');
+  document.getElementById('tree').innerHTML=`<div class="lbl">Klien & project</div>`+COMPANIES.map(c=>`<div class="co"><div><span class="dot" style="background:${c.color}"></span>${c.name}</div>${PROJECTS.filter(p=>p.co===c.id).map(p=>{const s=stats(p);return `<button data-pid="${p.id}" class="${p.id===state.pid?'on':''}"><span>${p.name}</span><span class="chip ${s.rag}" title="${RAGTXT[s.rag]}">${s.pct}%</span></button>`}).join('')}</div>`).join('');
+  document.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{state.pid=b.dataset.pid; if(state.view==='dashboard') state.view='gantt'; history.replaceState(null,'','#'+state.view); render();});
+}
+function render(){renderNav(); const m=document.getElementById('main'); m.innerHTML=({dashboard:vDash,gantt:vGantt,simulator:vSim,backlog:vBacklog,qa:vQA,mom:vMoM})[state.view](); after[state.view]&&after[state.view](); m.scrollTop=0;}
+const after={};
+
+/* ====================== CHART HELPERS ====================== */
+function lineChart({w=640,h=240,series,xLabels,yMax=100,ySuffix='%',marker}){
+  const L=40,R=12,T=12,B=26; const iw=w-L-R, ih=h-T-B; const n=xLabels.length;
+  const X=i=>L+iw*i/(n-1), Y=v=>T+ih*(1-v/yMax);
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img">`;
+  for(let g=0;g<=4;g++){const v=yMax*g/4;s+=`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}${ySuffix}</text>`}
+  const step=Math.ceil(n/8); xLabels.forEach((l,i)=>{if(i%step===0||i===n-1)s+=`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${l}</text>`});
+  if(marker!=null){s+=`<line x1="${X(marker)}" x2="${X(marker)}" y1="${T}" y2="${T+ih}" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="${X(marker)+4}" y="${T+10}">Hari ini</text>`}
+  series.forEach(se=>{
+    const pts=se.data.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);
+    if(!pts.length)return;
+    if(se.area){s+=`<path d="M${pts[0][0]},${Y(0)} L${pts.map(p=>p.join(',')).join(' L')} L${pts[pts.length-1][0]},${Y(0)} Z" fill="${se.color}" opacity=".10"/>`}
+    s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${se.color}" stroke-width="${se.w||2}" ${se.dash?`stroke-dasharray="${se.dash}"`:''} stroke-linejoin="round"/>`;
+    const lp=pts[pts.length-1]; s+=`<circle cx="${lp[0]}" cy="${lp[1]}" r="3.5" fill="${se.color}"/>`;
+  });
+  return s+'</svg>';
+}
+function sCurve(p){
+  const st=D(p.start), tg=D(p.target); const s=stats(p);
+  const end=new Date(Math.max(tg,s.p80)); const weeks=Math.ceil(daysBetween(st,end)/7)+1;
+  const dur=daysBetween(st,tg); const labels=[],plan=[],act=[],fc=[];
+  const nowW=daysBetween(st,TODAY)/7; const logi=x=>1/(1+Math.exp(-9*(x-.5)));
+  const norm=x=>(logi(x)-logi(0))/(logi(1)-logi(0));
+  const actNow=s.pct;
+  for(let i=0;i<weeks;i++){
+    const d=new Date(st);d.setDate(d.getDate()+i*7);labels.push(fmtS(d));
+    const x=Math.min(1,daysBetween(st,d)/dur); plan.push(+(norm(Math.max(0,x))*100).toFixed(1));
+    if(i<=nowW){const pn=norm(Math.min(1,daysBetween(st,TODAY)/dur))*100; act.push(pn?+(plan[i]*actNow/pn).toFixed(1):0)} else act.push(null);
+    const p80w=daysBetween(st,s.p80)/7;
+    if(i>=Math.floor(nowW)){const f=Math.min(1,(i-nowW)/Math.max(1,p80w-nowW));fc.push(+(actNow+(100-actNow)*norm(Math.max(0,f))).toFixed(1))} else fc.push(null);
+  }
+  return {labels,plan,act,fc,now:Math.min(weeks-1,nowW)};
+}
+function portfolioCurve(){
+  const st=new Date(2026,5,1), en=new Date(2027,5,4); const weeks=Math.ceil(daysBetween(st,en)/7)+1;
+  const labels=[],plan=[],act=[],fc=[]; const curves=PROJECTS.map(p=>({p,c:sCurve(p),off:Math.round(daysBetween(st,D(p.start))/7),w:p.items.length}));
+  const tw=curves.reduce((a,c)=>a+c.w,0); const nowW=daysBetween(st,TODAY)/7;
+  for(let i=0;i<weeks;i++){
+    const d=new Date(st);d.setDate(d.getDate()+i*7);labels.push(`${BLN[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`);
+    let pl=0,ac=0,f=0,okA=true,okF=true;
+    curves.forEach(({c,off,w})=>{const j=i-off; const g=(arr,last)=>j<0?0:(j<arr.length?arr[j]:last);
+      pl+=w*g(c.plan,100);
+      const a=j<0?0:(j<c.act.length&&c.act[j]!=null?c.act[j]:(j>=c.act.length?null:null)); if(a==null&&j>=0&&i<=nowW){const lastA=c.act.filter(v=>v!=null).pop()||0;ac+=w*lastA}else if(a==null){okA=false}else ac+=w*a;
+      const fv=j<0?0:(j<c.fc.length?(c.fc[j]??null):100); if(fv==null){const lastA=c.act.filter(v=>v!=null).pop()||0;f+=w*lastA}else f+=w*fv;
+    });
+    plan.push(+(pl/tw).toFixed(1)); act.push(i<=nowW?+(ac/tw).toFixed(1):null); fc.push(i>=Math.floor(nowW)?+(f/tw).toFixed(1):null);
+  }
+  return {labels,plan,act,fc,now:nowW};
+}
+
+/* ====================== VIEW: DASHBOARD ====================== */
+function vDash(){
+  const all=PROJECTS.map(p=>({p,s:stats(p)}));
+  const backlog=all.reduce((a,x)=>a+x.s.open,0), total=all.reduce((a,x)=>a+x.s.tot,0);
+  const bugs=PROJECTS.reduce((a,p)=>a+p.bugs.open,0), crit=PROJECTS.reduce((a,p)=>a+p.bugs.crit,0);
+  const risk=all.filter(x=>x.s.rag==='r').length;
+  const soon=all.filter(x=>{const d=daysBetween(TODAY,x.s.target);return d>=0&&d<=45}).length;
+  const kp=(v,l,s)=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  return `<div class="head"><div><h1>Dashboard portfolio</h1><p>${COMPANIES.length} klien · ${PROJECTS.length} project aktif · per ${fmt(TODAY)}</p></div><span class="demo">Data contoh</span></div>
+  <div class="grid kpis">
+   ${kp(PROJECTS.length,'Project aktif',`${COMPANIES.length} klien`)}
+   ${kp(backlog,'Backlog terbuka',`<span style="color:var(--muted)">dari ${total} item total</span>`)}
+   ${kp(bugs,'Bug terbuka',`<span class="chip r">${crit} kritis</span>`)}
+   ${kp(risk,'Project berisiko',`<span class="chip ${risk?'r':'g'}">${risk?'perlu tindakan':'aman'}</span>`)}
+   ${kp(soon,'Go-live ≤ 45 hari',`<span style="color:var(--muted)">target terdekat</span>`)}
+  </div>
+  <div class="card"><header><div><h2>Semua project</h2><p>Klik baris untuk membuka Gantt project tersebut. Forecast P80 = tanggal dengan peluang 80% sudah go-live.</p></div></header>
+   <div class="scroll-x"><table><thead><tr><th>Klien</th><th>Project</th><th>Progress</th><th class="num">Backlog</th><th class="num">Bug</th><th class="num">SPI</th><th>Target go-live</th><th>Forecast P80</th><th>Status</th></tr></thead><tbody>
+   ${all.map(({p,s})=>`<tr class="click" data-open="${p.id}"><td><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${co(p.co).color};margin-right:7px"></span>${co(p.co).name}</td><td><b>${p.name}</b> <span class="mono" style="color:var(--muted)">${p.code}</span></td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:${s.pct}%"></i></div><span class="num">${s.pct}%</span></div></td>
+    <td class="num">${s.open}<span style="color:var(--muted)">/${s.tot}</span></td><td class="num">${p.bugs.open}${p.bugs.crit?` <span class="chip r">${p.bugs.crit}</span>`:''}</td>
+    <td class="num" style="color:${p.spi<.9?'var(--crit)':p.spi<.97?'var(--warn)':'var(--good)'}">${p.spi.toFixed(2)}</td>
+    <td class="num">${fmt(s.target)}</td><td class="num">${fmt(s.p80)} ${s.slip>0?`<span class="chip ${s.slip>20?'r':'a'}">+${s.slip} hr</span>`:`<span class="chip g">aman</span>`}</td>
+    <td><span class="chip ${s.rag}">${RAGTXT[s.rag]}</span></td></tr>`).join('')}
+   </tbody></table></div></div>
+  <div class="grid two">
+   <div class="card"><header><div><h2>S-curve</h2><p>Rencana (baseline) vs aktual, dengan forecast sampai go-live</p></div>
+    <select id="scSel" aria-label="Pilih project untuk S-curve"><option value="all">Seluruh portfolio</option>${PROJECTS.map(p=>`<option value="${p.id}" ${state.scurve===p.id?'selected':''}>${p.name}</option>`).join('')}</select></header>
+    <div id="scChart"></div>
+    <div class="legend"><span><i style="background:var(--planned)"></i>Rencana</span><span><i style="background:var(--actual)"></i>Aktual</span><span><i style="background:var(--actual);opacity:.45"></i>Forecast</span></div>
+   </div>
+   <div class="card"><header><div><h2>Perlu perhatian minggu ini</h2><p>Disusun otomatis dari jadwal, bug dan RAID log</p></div></header>
+    <div class="attn">
+     <div><span class="sev" style="background:var(--crit)"></span><div><p><b>Bank Arunika · eKYC</b> forecast mundur ${stats(PROJECTS[2]).slip} hari dari target 18 Des.</p><small>4 bug kritis di modul liveness. Usulan: tunda 2 fitur Low ke fase 2.</small></div></div>
+     <div><span class="sev" style="background:var(--warn)"></span><div><p><b>Nusantara Fiber · NFP-104</b> menahan 3 backlog lain (jalur kritis).</p><small>Cek coverage menunggu akses API GIS dari klien sejak 9 Nov.</small></div></div>
+     <div><span class="sev" style="background:var(--warn)"></span><div><p><b>Klinik Sehat · UAT</b> dijadwalkan mulai 23 Nov, BAST belum disiapkan.</p><small>Milestone termin 3 terkait BAST UAT.</small></div></div>
+     <div><span class="sev" style="background:var(--good)"></span><div><p><b>Samudra · WMS</b> discovery selesai, PRD menunggu persetujuan Anda.</p><small>Dari MoM kickoff 4 Nov.</small></div></div>
+    </div>
+   </div>
+  </div>
+  <div class="grid two">
+   <div class="card"><header><div><h2>Backlog per status</h2><p>Jumlah item per project</p></div><div class="legend">${STATUSES.map((s,i)=>`<span><i style="background:${statColor(i)}"></i>${s}</span>`).join('')}</div></header><div id="stackChart"></div></div>
+   <div class="card"><header><div><h2>Tren bug</h2><p>Bug dibuka vs ditutup per minggu, semua project</p></div></header><div id="bugChart"></div>
+    <div class="legend"><span><i style="background:var(--crit)"></i>Dibuka</span><span><i style="background:var(--good)"></i>Ditutup</span></div></div>
+  </div>`;
+}
+function statColor(i){return ['var(--line)','var(--ph-analysis)','var(--ph-dev)','var(--ph-review)','var(--ph-qa)','var(--ph-uat)'][i]}
+after.dashboard=()=>{
+  document.querySelectorAll('[data-open]').forEach(r=>r.onclick=()=>{state.pid=r.dataset.open;go('gantt')});
+  const sc=document.getElementById('scSel'); const draw=()=>{const c=state.scurve==='all'?portfolioCurve():sCurve(PROJECTS.find(p=>p.id===state.scurve));
+    document.getElementById('scChart').innerHTML=lineChart({series:[{data:c.plan,color:'var(--planned)'},{data:c.act,color:'var(--actual)',w:2.5,area:true},{data:c.fc,color:'var(--actual)',dash:'5 4'}],xLabels:c.labels,marker:c.now})};
+  sc.onchange=()=>{state.scurve=sc.value;draw()}; draw();
+  // stacked bar
+  const w=520,rowH=30,L=150; let s=`<svg viewBox="0 0 ${w} ${PROJECTS.length*rowH+10}" width="100%">`;
+  const mx=Math.max(...PROJECTS.map(p=>p.items.length));
+  PROJECTS.forEach((p,r)=>{let x=L;const y=r*rowH+6;s+=`<text x="0" y="${y+14}" style="fill:var(--ink)">${p.name.length>22?p.name.slice(0,21)+'…':p.name}</text>`;
+    STATUSES.forEach((st,i)=>{const n=p.items.filter(it=>it.status===st).length;if(!n)return;const bw=(w-L-30)*n/mx;s+=`<rect x="${x}" y="${y}" width="${bw-1}" height="18" rx="2" fill="${statColor(i)}"><title>${st}: ${n}</title></rect>`;if(bw>16)s+=`<text x="${x+bw/2}" y="${y+13}" text-anchor="middle" style="fill:${i===0?'var(--ink)':'#fff'};font-size:10.5px">${n}</text>`;x+=bw});
+    s+=`<text x="${x+4}" y="${y+14}">${p.items.length}</text>`});
+  document.getElementById('stackChart').innerHTML=s+'</svg>';
+  const lab=[],op=[],cl=[];const r=mulberry(7);for(let i=9;i>=0;i--){const d=new Date(TODAY);d.setDate(d.getDate()-i*7);lab.push(fmtS(d));const o=Math.round(9+r()*10+(i<4?6:0));op.push(o);cl.push(Math.round(o*(.65+r()*.4)))}
+  document.getElementById('bugChart').innerHTML=lineChart({w:520,h:220,series:[{data:op,color:'var(--crit)'},{data:cl,color:'var(--good)'}],xLabels:lab,yMax:30,ySuffix:''});
+};
+
+/* ====================== VIEW: GANTT ====================== */
+function vGantt(){
+  const p=proj(), s=stats(p);
+  return `<div class="head"><div><h1>Gantt · ${p.name}</h1><p>${co(p.co).name} · ${p.items.length} backlog · target go-live <b>${fmt(s.target)}</b></p></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="blT" ${state.baseline?'checked':''}> Tampilkan baseline</label><a class="btn" href="#simulator">Atur simulasi tim</a></div></div>
+  <div class="grid three">
+   <div class="card kpi"><div class="l">Rencana selesai (estimasi wajar)</div><div class="v" style="font-size:22px">${fmt(wd(forecast(p).plan.golive))}</div><div class="s" style="color:var(--muted)">termasuk buffer deploy ${p.cfg.buffer} hari kerja</div></div>
+   <div class="card kpi"><div class="l">Forecast P50 / P80</div><div class="v" style="font-size:22px">${fmtS(s.p50)} / ${fmt(s.p80)}</div><div class="s">${s.slip>0?`<span class="chip ${s.slip>20?'r':'a'}">P80 lewat target ${s.slip} hari</span>`:`<span class="chip g">P80 sebelum target</span>`}</div></div>
+   <div class="card kpi"><div class="l">Tim saat ini</div><div class="v" style="font-size:22px">${p.cfg.team.dev} dev · ${p.cfg.team.qa} QA</div><div class="s" style="color:var(--muted)">${p.cfg.team.ba} BA · ${p.cfg.team.design} designer</div></div>
+  </div>
+  <div class="card"><header><div><h2>Timeline backlog</h2><p>Setiap bar dipecah per tahap. Garis merah pada label = jalur kritis (terlambat di sini, go-live ikut mundur).</p></div>
+   <div class="legend">${PHASES.map(P=>`<span><i style="background:var(--ph-${P.k})"></i>${P.n}</span>`).join('')}<span><i style="background:var(--muted);opacity:.35"></i>Selesai</span></div></header>
+   <div class="gantt" id="gantt"></div></div>`;
+}
+after.gantt=()=>{
+  document.getElementById('blT').onchange=e=>{state.baseline=e.target.checked;render()};
+  const p=proj(); const {plan}=forecast(p); const s=stats(p);
+  const done=p.items.filter(i=>i.status==='Done');
+  const rows=[...done.map((it,i)=>({it,done:true,i})),...plan.rows.sort((a,b)=>a.s-b.s||a.e-b.e)];
+  const start=new Date(Math.min(D(p.start),TODAY)); const endD=new Date(Math.max(s.p80,s.target)); endD.setDate(endD.getDate()+10);
+  const days=daysBetween(start,endD); const L=290; const px=Math.max(3,Math.min(10,(document.getElementById('gantt').clientWidth-L-60)/days));
+  const L_=L,rowH=26,T=44; const W=L+days*px+20, H=T+rows.length*rowH+30;
+  const X=d=>L+daysBetween(start,d)*px; const XW=x=>X(wd(x))+ (x%1)*px;
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  // header bulan & minggu
+  const m=new Date(start.getFullYear(),start.getMonth(),1);
+  while(m<endD){const x=Math.max(L,X(m));g+=`<line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="var(--line)"/><text x="${x+5}" y="16" style="fill:var(--ink);font-weight:600">${BLN[m.getMonth()]} ${m.getFullYear()}</text>`;m.setMonth(m.getMonth()+1)}
+  const wk=new Date(start);wk.setDate(wk.getDate()+((8-wk.getDay())%7));
+  while(wk<endD){g+=`<line x1="${X(wk)}" x2="${X(wk)}" y1="${T-8}" y2="${H}" stroke="var(--line)" stroke-dasharray="1 3"/><text x="${X(wk)+2}" y="34" style="font-size:10px">${wk.getDate()}</text>`;wk.setDate(wk.getDate()+7)}
+  HOLIDAYS.forEach(h=>{const d=D(h);if(d>start&&d<endD)g+=`<rect x="${X(d)}" y="${T-6}" width="${px}" height="${H-T}" fill="var(--warn)" opacity=".08"><title>Libur ${fmt(d)}</title></rect>`});
+  rows.forEach((r,i)=>{
+    const y=T+i*rowH; const it=r.it||r; const crit=!r.done&&plan.crit.has(it.id);
+    if(i%2)g+=`<rect x="0" y="${y-4}" width="${W}" height="${rowH}" fill="var(--surface-2)" opacity=".6"/>`;
+    if(crit)g+=`<rect x="0" y="${y-1}" width="3" height="${rowH-6}" fill="var(--crit)"/>`;
+    g+=`<text class="id" x="10" y="${y+13}">${it.id}</text><text class="row" x="78" y="${y+13}">${it.title.length>28?it.title.slice(0,27)+'…':it.title}</text><text x="${L-10}" y="${y+13}" text-anchor="end" class="id">${it.size}</text>`;
+    if(r.done){
+      const idx=r.i; const st=new Date(D(p.start)); st.setDate(st.getDate()+idx*12); const en=new Date(st); en.setDate(en.getDate()+({S:12,M:20,L:32}[it.size]));
+      const e2=en>TODAY?new Date(TODAY.getTime()-864e5*3):en;
+      g+=`<rect x="${X(st)}" y="${y+2}" width="${Math.max(4,X(e2)-X(st))}" height="14" rx="3" fill="var(--muted)" opacity=".35"><title>${it.id} selesai ${fmt(e2)}</title></rect>`;
+    } else {
+      if(state.baseline){const bs=r.s*0.82, be=r.e*0.8; g+=`<rect x="${XW(bs)}" y="${y+17}" width="${Math.max(3,XW(be)-XW(bs))}" height="3" fill="var(--ink)" opacity=".35"><title>Baseline ${fmtS(wd(bs))}–${fmtS(wd(be))}</title></rect>`}
+      r.ph.forEach(ph=>{const x1=XW(ph.s),x2=XW(ph.e);g+=`<rect x="${x1}" y="${y+2}" width="${Math.max(2,x2-x1-1)}" height="14" rx="2" fill="var(--ph-${ph.k})"><title>${it.id} · ${PHASES.find(P=>P.k===ph.k).n}: ${fmtS(wd(ph.s))} – ${fmtS(wd(ph.e))}</title></rect>`});
+      g+=`<text x="${XW(r.e)+5}" y="${y+13}" style="font-size:10.5px">${fmtS(wd(r.e))}</text>`;
+    }
+  });
+  // dependency arrows
+  const pos={};rows.forEach((r,i)=>{if(!r.done)pos[r.it.id]={i,r}});
+  rows.forEach((r,i)=>{if(r.done)return;r.it.deps.forEach(d=>{const a=pos[d];if(!a)return;const x1=XW(a.r.e),y1=T+a.i*rowH+9,x2=XW(r.s),y2=T+i*rowH+9;g+=`<path d="M${x1},${y1} H${x1+6} V${y2} H${x2-2}" fill="none" stroke="var(--muted)" stroke-width="1" opacity=".7" marker-end="url(#ah)"/>`})});
+  g+=`<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="var(--muted)"/></marker></defs>`;
+  // today, target, forecast
+  const ln=(d,c,t,dash,left)=>`<line x1="${X(d)}" x2="${X(d)}" y1="${T-8}" y2="${H-18}" stroke="${c}" stroke-width="1.5" ${dash?`stroke-dasharray="${dash}"`:''}/><text x="${left?X(d)-4:X(d)+4}" y="${H-6}" text-anchor="${left?'end':'start'}" style="fill:${c};font-weight:600;font-size:11px">${t}</text>`;
+  g+=ln(TODAY,'var(--accent)','Hari ini','',false);
+  const late=s.p80>s.target;
+  g+=ln(s.target,'var(--ink)','◆ Target go-live '+fmtS(s.target),'',late);
+  g+=ln(s.p80,'var(--crit)','P80 '+fmtS(s.p80),'4 3',!late);
+  document.getElementById('gantt').innerHTML=g+'</svg>';
+};
+
+/* ====================== VIEW: SIMULATOR ====================== */
+function vSim(){
+  const p=proj(), c=p.cfg, s=stats(p), {plan,mc}=forecast(p);
+  const sumPct=Object.values(c.pct).reduce((a,b)=>a+b,0);
+  const role=(k,n)=>`<span>${n}</span><input type="number" min="0" max="12" id="t_${k}" value="${c.team[k]}" aria-label="Jumlah ${n}"><span style="display:flex;align-items:center;gap:4px"><input type="number" min="10" max="100" step="10" id="a_${k}" value="${c.alloc[k]}" aria-label="Alokasi ${n}">%</span>`;
+  return `<div class="head"><div><h1>Simulasi go-live · ${p.name}</h1><p>Ubah komposisi tim dan asumsi, jadwal & tanggal go-live dihitung ulang otomatis (300 skenario).</p></div><span class="demo">Data contoh</span></div>
+  <div class="result">
+   <div class="card kpi"><div class="l">Target go-live (komitmen ke klien)</div><div class="v" style="font-size:22px">${fmt(s.target)}</div><div class="s" style="color:var(--muted)">${workdaysUntil(s.target)} hari kerja dari hari ini</div></div>
+   <div class="card kpi"><div class="l">Peluang 50% go-live pada</div><div class="v" style="font-size:22px">${fmt(s.p50)}</div><div class="s" style="color:var(--muted)">angka tengah, jangan dijanjikan</div></div>
+   <div class="card kpi"><div class="l">Peluang 80% go-live pada</div><div class="v" style="font-size:22px;color:${s.slip>0?'var(--crit)':'var(--good)'}">${fmt(s.p80)}</div><div class="s">${s.slip>0?`<span class="chip ${s.slip>20?'r':'a'}">${s.slip} hari lewat target</span>`:`<span class="chip g">${-s.slip} hari sebelum target</span>`}</div></div>
+  </div>
+  <div class="card"><header><div><h2>Coba skenario "what-if"</h2><p>Klik untuk melihat dampaknya ke tanggal go-live</p></div><button class="btn sm" id="reset">Kembalikan ke tim awal</button></header>
+   <div class="whatif">
+    <button class="btn" data-wi="dev+">+1 developer</button><button class="btn" data-wi="dev-">−1 developer</button>
+    <button class="btn" data-wi="qa+">+1 QA</button><button class="btn" data-wi="design+">+1 designer</button>
+    <button class="btn" data-wi="defer">${c.deferLow?'Batalkan tunda':'Tunda'} backlog prioritas Low</button>
+    <button class="btn" data-wi="buf">Buffer deploy ${c.buffer===5?'→ 10':'→ 5'} hari</button>
+   </div>
+   <p class="note" style="margin-top:10px">Developer tambahan dihitung 75% produktif dan baru mulai efektif setelah 6 hari kerja (waktu adaptasi). Menambah orang tidak memotong waktu secara linear.</p>
+  </div>
+  <div class="grid two">
+   <div class="card"><header><div><h2>Komposisi tim</h2><p>Jumlah orang dan % waktu yang dialokasikan ke project ini</p></div></header>
+    <div class="form"><span class="h">Peran</span><span class="h">Orang</span><span class="h">Alokasi</span>
+     ${role('ba','Business analyst')}${role('design','UI/UX designer')}${role('dev','Developer (FE+BE)')}${role('qa','QA engineer')}</div>
+    <h3 style="margin:16px 0 8px">Beban kerja per peran</h3>
+    ${['ba','design','dev','qa'].map(k=>`<div style="display:grid;grid-template-columns:120px 1fr 44px;gap:8px;align-items:center;margin-bottom:6px;font-size:12.5px"><span>${{ba:'BA',design:'Designer',dev:'Developer',qa:'QA'}[k]}</span><div class="bar"><i style="width:${plan.busy[k]}%;background:${plan.busy[k]>85?'var(--crit)':plan.busy[k]>65?'var(--warn)':'var(--accent)'}"></i></div><span class="num">${plan.busy[k]}%</span></div>`).join('')}
+    <p class="note">Peran dengan beban tertinggi adalah bottleneck. Menambah orang di peran lain tidak mempercepat go-live.</p>
+   </div>
+   <div class="card"><header><div><h2>Asumsi tahapan SDLC</h2><p>Porsi effort setiap backlog per tahap (total harus 100%)</p></div><span class="chip ${sumPct===100?'g':'r'}">Total ${sumPct}%</span></header>
+    <div class="form" style="grid-template-columns:1fr auto">
+     ${PHASES.map(P=>`<span style="display:flex;align-items:center;gap:8px"><i style="width:10px;height:10px;border-radius:2px;background:var(--ph-${P.k});display:inline-block"></i>${P.n}</span><span style="display:flex;align-items:center;gap:4px"><input type="number" min="0" max="80" id="p_${P.k}" value="${c.pct[P.k]}" aria-label="Porsi ${P.n}">%</span>`).join('')}
+    </div>
+    <h3 style="margin:16px 0 8px">Effort per ukuran backlog (hari-orang)</h3>
+    <div class="form" style="grid-template-columns:repeat(3,auto 1fr)">
+     ${['S','M','L'].map(z=>`<span>${z}</span><input type="number" min="1" max="60" id="s_${z}" value="${c.size[z]}" aria-label="Effort ukuran ${z}">`).join('')}
+    </div>
+   </div>
+  </div>
+  <div class="card"><header><div><h2>Sebaran 300 skenario tanggal go-live</h2><p>Setiap tahap diberi variasi realistis: bisa 15% lebih cepat atau sampai 70% lebih lambat</p></div></header><div id="hist"></div>
+   <p class="note">Kalender sudah melewati akhir pekan dan libur nasional/cuti bersama (contoh, tanggal perlu dicek ulang dengan SKB resmi).</p></div>`;
+}
+after.simulator=()=>{
+  const p=proj(), c=p.cfg;
+  const upd=()=>{
+    ['ba','design','dev','qa'].forEach(k=>{c.team[k]=+document.getElementById('t_'+k).value||0;c.alloc[k]=+document.getElementById('a_'+k).value||0});
+    PHASES.forEach(P=>c.pct[P.k]=+document.getElementById('p_'+P.k).value||0);
+    ['S','M','L'].forEach(z=>c.size[z]=+document.getElementById('s_'+z).value||1);
+    render();
+  };
+  document.querySelectorAll('.form input').forEach(i=>i.onchange=upd);
+  document.querySelectorAll('[data-wi]').forEach(b=>b.onclick=()=>{const before=stats(p).p80;const w=b.dataset.wi;
+    if(w==='dev+')c.team.dev++; if(w==='dev-'&&c.team.dev>1)c.team.dev--; if(w==='qa+')c.team.qa++; if(w==='design+')c.team.design++;
+    if(w==='defer')c.deferLow=!c.deferLow; if(w==='buf')c.buffer=c.buffer===5?10:5;
+    const after_=stats(p).p80; const d=daysBetween(before,after_); render(); toast(d<0?`Go-live P80 maju ${-d} hari → ${fmt(after_)}`:d===0?'Go-live tidak berubah: hambatannya ada di jalur kritis, bukan jumlah orang':`Go-live P80 mundur ${d} hari → ${fmt(after_)}${w==='dev+'?' (waktu adaptasi lebih besar dari manfaatnya)':''}`)});
+  document.getElementById('reset').onclick=()=>{p.cfg=defaultCfg(p);render();toast('Kembali ke komposisi tim awal')};
+  // histogram
+  const {mc}=forecast(p); const all=mc.all; const lo=all[0],hi=all[all.length-1]; const bins=18; const bw=(hi-lo)/bins||1; const cnt=Array(bins).fill(0);
+  all.forEach(v=>cnt[Math.min(bins-1,Math.floor((v-lo)/bw))]++);
+  const w=1080,h=190,L=10,B=24; const mx=Math.max(...cnt); const cw=(w-2*L)/bins; const tg=workdaysUntil(D(p.target));
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="100%">`;
+  cnt.forEach((n,i)=>{const x=L+i*cw,bh=(h-B-14)*n/mx;const mid=lo+bw*(i+.5);s+=`<rect x="${x+1}" y="${h-B-bh}" width="${cw-2}" height="${bh}" rx="2" fill="${mid<=tg?'var(--good)':'var(--crit)'}" opacity=".75"><title>${fmtS(wd(lo+bw*i))}–${fmtS(wd(lo+bw*(i+1)))}: ${n} skenario</title></rect>`});
+  const xp=v=>L+(v-lo)/(hi-lo||1)*(w-2*L);
+  [[mc.p50,'P50'],[mc.p80,'P80']].forEach(([v,t])=>{s+=`<line x1="${xp(v)}" x2="${xp(v)}" y1="4" y2="${h-B}" stroke="var(--ink)" stroke-dasharray="3 3"/><text x="${xp(v)+4}" y="14" style="fill:var(--ink);font-weight:600">${t} ${fmtS(wd(v))}</text>`});
+  if(tg>=lo&&tg<=hi)s+=`<line x1="${xp(tg)}" x2="${xp(tg)}" y1="4" y2="${h-B}" stroke="var(--accent)" stroke-width="2"/><text x="${xp(tg)+4}" y="30" style="fill:var(--accent);font-weight:600">Target</text>`;
+  s+=`<text x="${L}" y="${h-6}">${fmt(wd(lo))}</text><text x="${w-L}" y="${h-6}" text-anchor="end">${fmt(wd(hi))}</text>`;
+  const ok=all.filter(v=>v<=tg).length;
+  document.getElementById('hist').innerHTML=s+`</svg><p style="margin:6px 0 0"><b>${Math.round(ok/all.length*100)}%</b> skenario selesai sebelum atau tepat di target ${fmt(D(p.target))}.</p>`;
+};
+
+/* ====================== VIEW: BACKLOG ====================== */
+function vBacklog(){
+  const p=proj();
+  return `<div class="head"><div><h1>Backlog · ${p.name}</h1><p>Disinkronkan dari <span class="mono">.gyro/tickets/</span> di repo GitHub · setiap tiket terhubung ke requirement PRD</p></div><span class="chip x">Sinkron GitHub: 12 menit lalu (contoh)</span></div>
+  <div class="board">${STATUSES.map((st,i)=>{const its=p.items.filter(x=>x.status===st);return `<div class="col"><h3><span>${st}</span><span class="mono" style="color:var(--muted)">${its.length}</span></h3>
+   ${its.map(it=>`<div class="tk" style="box-shadow:inset 3px 0 0 ${statColor(i)}"><span class="mono" style="font-size:11px;color:var(--muted)">${it.id}</span><span class="t">${it.title}</span>
+    <div class="m"><span class="chip n">${it.size}</span><span class="chip ${it.prio==='High'?'r':it.prio==='Low'?'n':'a'}">${it.prio}</span><span class="mono">${it.ref}</span>${it.deps.length?`<span title="Menunggu ${it.deps.join(', ')}">⛓ ${it.deps.join(', ')}</span>`:''}<span class="av" style="margin-left:auto">${it.who}</span></div></div>`).join('')}</div>`}).join('')}</div>`;
+}
+
+/* ====================== VIEW: QA & BUGS ====================== */
+const TRIAGE=[
+ {id:'T-31',test:'checkout.spec › bayar via VA timeout > 30 dtk',commit:'a91f3c2',pr:'#212',ticket:'NFP-106',conf:92,sev:'Kritis',src:'GitHub Actions · SIT'},
+ {id:'T-30',test:'coverage.spec › alamat tanpa kode pos tidak tervalidasi',commit:'7be04d1',pr:'#209',ticket:'NFP-104',conf:88,sev:'Mayor',src:'GitHub Actions · unit'},
+ {id:'T-29',test:'notif.spec › template WA salah variabel nama',commit:'51c9e8a',pr:'#207',ticket:'NFP-110',conf:95,sev:'Minor',src:'GitHub Actions · e2e'},
+ {id:'T-28',test:'invoice.spec › PDF terpotong di halaman 2',commit:'0d44e7b',pr:'#205',ticket:'NFP-112',conf:71,sev:'Mayor',src:'GitHub Actions · e2e'},
+ {id:'T-27',test:'login.spec › flaky: kadang gagal di CI',commit:'c13aa90',pr:'#204',ticket:'NFP-101',conf:34,sev:'Minor',src:'GitHub Actions · e2e'}
+];
+function vQA(){
+  const p=proj();
+  return `<div class="head"><div><h1>QA & bugs · ${p.name}</h1><p>Bug baru dari hasil test otomatis masuk ke Triage dulu. Anda atau QA yang memutuskan masuk backlog atau ditolak.</p></div><span class="demo">Data contoh</span></div>
+  <div class="grid kpis">
+   <div class="card kpi"><div class="l">Bug terbuka</div><div class="v">${p.bugs.open}</div><div class="s"><span class="chip r">${p.bugs.crit} kritis</span></div></div>
+   <div class="card kpi"><div class="l">Menunggu triage</div><div class="v" id="trCount">${TRIAGE.filter(t=>!t.done).length}</div><div class="s" style="color:var(--muted)">dari test otomatis</div></div>
+   <div class="card kpi"><div class="l">Rata-rata umur bug</div><div class="v">6,4<small style="font-size:14px"> hari</small></div><div class="s"><span class="chip a">naik 1,2 hari</span></div></div>
+   <div class="card kpi"><div class="l">Reopen rate</div><div class="v">8%</div><div class="s"><span class="chip g">di bawah batas 10%</span></div></div>
+   <div class="card kpi"><div class="l">Defect density</div><div class="v">1,7</div><div class="s" style="color:var(--muted)">bug per backlog selesai</div></div>
+  </div>
+  <div class="card"><header><div><h2>Triage otomatis</h2><p>Claude membaca hasil test, commit dan PR, lalu mencocokkan ke tiket. Keyakinan rendah biasanya test flaky.</p></div></header>
+   <div class="scroll-x"><table><thead><tr><th>ID</th><th>Temuan test</th><th>Sumber</th><th>Commit / PR</th><th>Tiket terkait</th><th>Severity</th><th class="num">Keyakinan</th><th></th></tr></thead><tbody id="trBody">
+   ${TRIAGE.map(t=>`<tr data-t="${t.id}"><td class="mono">${t.id}</td><td>${t.test}</td><td style="color:var(--muted);font-size:12px">${t.src}</td><td class="mono" style="font-size:12px">${t.commit} · ${t.pr}</td><td class="mono">${t.ticket}</td>
+    <td><span class="chip ${t.sev==='Kritis'?'r':t.sev==='Mayor'?'a':'n'}">${t.sev}</span></td><td class="num">${t.conf}%</td>
+    <td style="white-space:nowrap">${t.done?`<span class="chip ${t.done==='ok'?'g':'n'}">${t.done==='ok'?'Masuk backlog':'Ditolak'}</span>`:`<button class="btn sm pri" data-ok="${t.id}">Terima</button> <button class="btn sm" data-no="${t.id}">Tolak</button>`}</td></tr>`).join('')}
+   </tbody></table></div></div>
+  <div class="card"><header><div><h2>Traceability</h2><p>Requirement → tiket → PR → test → bug. Kolom merah = requirement belum punya test.</p></div></header>
+   <div class="scroll-x"><table><thead><tr><th>Requirement</th><th>Tiket</th><th>Status</th><th>PR</th><th>Test</th><th class="num">Bug terbuka</th></tr></thead><tbody>
+   ${p.items.slice(0,10).map((it,i)=>{const hasTest=it.status==='Done'||it.status==='QA'||i%4!==3;return `<tr><td class="mono">${it.ref}</td><td><span class="mono">${it.id}</span> ${it.title}</td><td><span class="chip n">${it.status}</span></td><td class="mono">${['Done','QA','Review'].includes(it.status)?'#'+(180+i*3):'–'}</td><td>${hasTest?`<span class="chip g">${3+i%4} lulus</span>`:`<span class="chip r">belum ada</span>`}</td><td class="num">${[0,0,1,2,0,0,0,1,3,1][i]}</td></tr>`}).join('')}
+   </tbody></table></div></div>`;
+}
+after.qa=()=>{
+  const act=(id,v)=>{const t=TRIAGE.find(x=>x.id===id);t.done=v;if(v==='ok'){proj().bugs.open++}render();toast(v==='ok'?`${id} dibuat sebagai bug di ${t.ticket}`:`${id} ditolak dan ditandai flaky/false positive`)};
+  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>act(b.dataset.ok,'ok'));
+  document.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>act(b.dataset.no,'no'));
+};
+
+/* ====================== VIEW: MOM ====================== */
+const SAMPLE_MOM=`MoM Weekly Sync - Samudra Logistik x Tim Dev
+Tanggal: 11 Nov 2026 | Peserta: Budi (klien), Rina (klien Ops), Denis (PM), Andi (Lead Dev), Sari (QA)
+
+1. WMS Lite perlu fitur stock opname via scan barcode di HP.
+   Klien minta bisa offline di gudang yang sinyalnya lemah.
+2. Disepakati: integrasi ke ERP klien pakai API batch tiap 15 menit,
+   bukan real-time.
+3. Rina minta laporan selisih stok harian dikirim email jam 07.00.
+4. Andi: butuh akses sandbox ERP paling lambat 20 Nov.
+5. Risiko: device scanner gudang masih Android 8, perlu dicek kompatibel.
+
+Action:
+- Budi kirim kredensial sandbox ERP (20 Nov)
+- Andi spike offline-sync (25 Nov)
+- Sari siapkan skenario test stock opname (27 Nov)`;
+function vMoM(){
+  return `<div class="head"><div><h1>MoM → Discovery → PRD → FSD</h1><p>Tempel notulen meeting. Sistem mengekstrak keputusan, action item dan risiko, lalu menjalankan skill Gyrospec Anda tahap demi tahap.</p></div><span class="demo">Hasil di prototype ini statis</span></div>
+  <div class="grid two">
+   <div class="card"><header><div><h2>Notulen meeting</h2><p>Project: <b>Samudra Logistik · Warehouse WMS Lite</b></p></div><button class="btn pri" id="proc">Proses MoM</button></header>
+    <label for="momTxt" class="note" style="display:block;margin-bottom:6px">Isi MoM</label><textarea id="momTxt">${SAMPLE_MOM}</textarea></div>
+   <div class="card out" id="momOut"><header><div><h2>Hasil ekstraksi</h2><p>Klik "Proses MoM" untuk melihat contoh hasil</p></div></header>
+    <p class="note">Hasilnya akan muncul di sini: keputusan, action item (PIC dan tenggat), risiko, serta draft discovery untuk PRD.</p></div>
+  </div>`;
+}
+after.mom=()=>{document.getElementById('proc').onclick=()=>{
+  document.getElementById('momOut').innerHTML=`<header><div><h2>Hasil ekstraksi</h2><p>Tinjau dulu, lalu setujui per bagian</p></div><span class="chip g">3 keputusan · 3 action · 2 risiko</span></header>
+  <div class="pipe"><span class="st done">MoM</span><span class="arr">→</span><span class="st done">Discovery</span><span class="arr">→</span><span class="st wait">PRD menunggu persetujuan</span><span class="arr">→</span><span class="st">Prototype</span><span class="arr">→</span><span class="st">FSD</span><span class="arr">→</span><span class="st">Tiket</span></div>
+  <h3>Keputusan</h3><ul><li>Integrasi ERP memakai API batch tiap 15 menit, bukan real-time.</li><li>Stock opname via scan barcode di HP, harus bisa offline.</li><li>Laporan selisih stok harian dikirim email pukul 07.00.</li></ul>
+  <h3>Action item → masuk tracker</h3>
+  <table><thead><tr><th>Tugas</th><th>PIC</th><th>Tenggat</th></tr></thead><tbody>
+   <tr><td>Kirim kredensial sandbox ERP</td><td>Budi (klien)</td><td class="num">20 Nov 2026</td></tr>
+   <tr><td>Spike offline-sync</td><td>Andi</td><td class="num">25 Nov 2026</td></tr>
+   <tr><td>Skenario test stock opname</td><td>Sari</td><td class="num">27 Nov 2026</td></tr></tbody></table>
+  <h3>Risiko → RAID log</h3><ul><li><span class="chip a">Sedang</span> Scanner gudang Android 8, kompatibilitas belum dicek.</li><li><span class="chip r">Tinggi</span> Akses sandbox ERP menahan development integrasi (dependensi eksternal).</li></ul>
+  <h3>Draft requirement untuk PRD</h3><ul><li><span class="mono">REQ-021</span> Stock opname scan barcode, mode offline + sinkron otomatis</li><li><span class="mono">REQ-022</span> Sinkron ERP batch 15 menit</li><li><span class="mono">REQ-023</span> Email laporan selisih stok harian 07.00</li></ul>
+  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn pri" id="apr">Setujui & buat draft PRD</button><button class="btn" id="edt">Ubah dulu</button></div>`;
+  document.getElementById('apr').onclick=()=>toast('Di versi nyata: skill gyro-prd berjalan dan menulis .gyro/wms-stock-opname/prd.md');
+  document.getElementById('edt').onclick=()=>toast('Di versi nyata: setiap poin bisa diedit sebelum disetujui');
+}};
+
+/* ====================== START ====================== */
+(function(){const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))state.view=h;render()})();
+</script>
+</body>
+</html>
