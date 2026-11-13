@@ -1,0 +1,81 @@
+# Alur Kerja (Workflow)
+
+## 1. Alur project dari meeting sampai go-live
+
+```
+MoM meeting
+   │  tempel di Docs → "Proses MoM"
+   ▼
+Keputusan + Action item + Risiko + Draft requirement
+   │  action item masuk "Tugas saya" / tracker, risiko masuk RAID log
+   ▼
+Discovery  ──►  PRD  ──►  Prototype  ──►  FSD (Spec)  ──►  Breakdown tiket
+ (gyro-discovery) (gyro-prd) (gyro-prototype) (gyro-spec)   (gyro-breakdown)
+                    │ PM setujui    │ PM setujui    │ PM setujui
+                    ▼
+Tiket di repo: .gyro/<slug>/tickets/NN-<nama>.md
+   │  tracker membaca folder ini → backlog, dependensi Gantt, requirement
+   ▼
+Development (branch + commit + PR)  ──►  Test otomatis (GitHub Actions)
+   │                                          │ gagal → masuk Triage QA
+   ▼                                          ▼
+Code review → QA/SIT → Bug fixing → UAT → BAST → Go-live
+```
+
+Setiap gerbang (PRD, prototype, FSD) membutuhkan **persetujuan eksplisit** dari PM sebelum lanjut ke tahap berikutnya.
+
+## 2. Hubungan dengan skill Gyrospec
+
+Skill ada di `VisCode/skills/skills/gyrospec/`. Tracker tidak menggantikan skill, tetapi **membaca hasilnya**:
+
+| Skill | Hasil di repo | Muncul di tracker sebagai |
+|---|---|---|
+| gyro-discovery | `.gyro/<slug>/discovery.md` | Dokumen Discovery |
+| gyro-prd | `.gyro/<slug>/prd.md` (REQ-xxx, AC-xxx) | Dokumen PRD + kolom Requirement di tugas |
+| gyro-spec | `.gyro/<slug>/spec.md` (Implements: REQ-xxx) | Dokumen FSD + traceability |
+| gyro-breakdown | `.gyro/<slug>/tickets/*.md` (`refs`, `blocked_by`, `status`, `pr`) | Backlog, dependensi Gantt, status board |
+| gyro-executing-plans | commit + PR | Aktivitas GitHub di detail tugas |
+
+## 3. Aturan untuk tim developer (wajib supaya otomatisasi jalan)
+
+1. **Branch** pakai ID tiket: `feat/nfp-104-cek-coverage`, `fix/nfp-110-template-wa`.
+2. **Commit message** menyebut ID tiket: `NFP-104: validasi alamat tanpa kode pos`.
+3. **Pull request** menyebut ID tiket di judul, dan isi kolom `pr` di file tiket.
+4. **Test** ditulis dari acceptance criteria (AC-xxx) di PRD, dijalankan GitHub Actions di setiap push.
+
+Tanpa ID tiket, tracker tidak bisa menghubungkan kode ke tugas.
+
+## 4. Alur bug otomatis (rencana v0.4)
+
+1. Developer push → GitHub Actions menjalankan test.
+2. Test gagal → hasilnya dikirim ke tracker.
+3. Claude membaca test yang gagal, commit dan PR, lalu mencocokkan ke tiket dan memberi tingkat keyakinan.
+4. Bug masuk **Triage** dulu (tidak langsung backlog). PM/QA memilih **Terima** (jadi bug di tiket terkait) atau **Tolak** (ditandai flaky / false positive).
+
+## 5. Ritme mingguan PM
+
+| Kapan | Apa | Di menu |
+|---|---|---|
+| Setiap pagi | Cek "Perlu perhatian" dan tugas terlambat | Dashboard, Tugas saya |
+| Setelah meeting | Tempel MoM, proses, setujui action item | Docs |
+| Saat refinement | Setujui PRD/FSD, cek dependensi baru | Docs, Timeline |
+| Saat klien tanya "kapan go-live?" | Jawab dengan P80, bukan P50 | Simulasi |
+| Saat ada usulan tambah orang | Coba what-if dulu | Simulasi, Members |
+| Akhir minggu | Laporan mingguan per klien, cek S-curve | Dashboard |
+| Sebelum UAT | Checklist kesiapan UAT & BAST | Docs |
+
+## 6. Versioning repo ini
+
+Setiap perubahan disimpan sebagai versi bernomor agar mudah dikembalikan.
+
+1. Salinan versi disimpan di `versions/vX.Y/index.html`, dan `index.html` di root selalu versi terbaru.
+2. Catat perubahan di `CHANGELOG.md`.
+3. Commit dengan pesan `vX.Y: ringkasan perubahan`, lalu beri tag:
+   ```
+   git tag vX.Y
+   git push origin main --tags
+   ```
+4. **Rollback**:
+   - Lihat versi lama tanpa mengubah apa pun: buka `versions/v0.1/index.html`.
+   - Kembali ke versi lama di git: `git checkout v0.1` (kembali lagi: `git checkout main`).
+   - Jadikan versi lama sebagai versi terbaru: salin `versions/v0.1/index.html` ke `index.html`, lalu commit sebagai versi baru.

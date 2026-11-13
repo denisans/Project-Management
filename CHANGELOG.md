@@ -12,3 +12,6 @@
 - Tab per project: Board, Tabel (grup per status), Kalender, Timeline/Gantt, QA & bugs, Simulasi.
 - Panel detail tugas: status, PIC, checklist 7 tahap, persetujuan, lampiran, aktivitas GitHub.
 - Halaman Docs (MoM, PRD, FSD, Retrospective, Checklist BAST), Members (alokasi lintas klien), Tugas saya.
+
+## v0.2.1 (13 Nov 2026)
+- Dokumentasi: README diperbarui, ditambah `docs/SISTEM.md` (penjelasan sistem) dan `docs/WORKFLOW.md` (alur kerja, aturan GitHub, versioning).
