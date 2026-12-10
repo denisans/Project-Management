@@ -2,14 +2,14 @@
 
 Sistem tracking project untuk Project Manager yang memegang **banyak klien sekaligus**. Satu tempat untuk melihat semua project, backlog, jadwal go-live, kualitas (bug/QA), dokumen (MoM, PRD, FSD) dan beban kerja tim lintas klien.
 
-> Status: **prototype v0.2** dengan data contoh. Semua nama klien, orang dan angka adalah fiktif.
+> Status: **prototype v0.3** dengan data contoh. Semua nama klien, orang dan angka adalah fiktif.
 
 ## Cara membuka
 
 Buka `index.html` langsung di browser (double-click). Tidak perlu install apa pun.
 
 - `index.html`: versi terbaru
-- `versions/v0.1/`, `versions/v0.2/`: salinan tiap versi untuk perbandingan atau rollback
+- `versions/v0.1/`, `versions/v0.2/`, `versions/v0.3/`: salinan tiap versi untuk perbandingan atau rollback
 
 ## Isi dokumentasi
 
@@ -19,9 +19,10 @@ Buka `index.html` langsung di browser (double-click). Tidak perlu install apa pu
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) | Alur kerja: dari MoM sampai go-live, integrasi GitHub, aturan branch/commit, versioning |
 | [CHANGELOG.md](CHANGELOG.md) | Perubahan di setiap versi |
 
-## Ringkasan fitur (v0.2)
+## Ringkasan fitur (v0.3)
 
-- **Dashboard portfolio**: ringkasan semua klien, kesehatan project, tugas terlambat, jadwal 8 hari, S-curve, top performer.
+- **Dashboard portfolio**: ringkasan semua klien, kesehatan project, tugas terlambat, S-curve, top performer.
+- **Jadwal tim**: timeline tugas lintas klien per Minggu berjalan, Bulan, 3 Bulan, atau Semester, dengan navigasi periode, garis hari ini dan target go-live.
 - **Per project**: Board, Tabel, Kalender, Timeline/Gantt, QA & bugs, Simulasi go-live.
 - **Detail tugas**: status, PIC, checklist 7 tahap SDLC, persetujuan, lampiran PRD/FSD, aktivitas GitHub.
 - **Docs**: MoM → Discovery → PRD → FSD (memakai skill Gyrospec), Retrospective, Checklist BAST.
@@ -35,6 +36,7 @@ Buka `index.html` langsung di browser (double-click). Tidak perlu install apa pu
 |---|---|
 | v0.1 | Prototype pertama: dashboard, Gantt, simulasi, backlog, QA, MoM |
 | v0.2 | Desain baru gelap/terang, board/tabel/kalender, detail tugas, Docs, Members |
-| v0.3 | MVP: login, database, sinkron GitHub (`.gyro/`, commit, PR), MoM diproses sungguhan |
-| v0.4 | Bug triage otomatis dari GitHub Actions, traceability matrix nyata |
-| v0.5 | Laporan mingguan otomatis, portal klien read-only, simulasi belajar dari data aktual |
+| v0.3 | Jadwal tim multi-periode: Minggu berjalan, Bulan, 3 Bulan, Semester |
+| v0.4 | MVP: login, database, sinkron GitHub (`.gyro/`, commit, PR), MoM diproses sungguhan |
+| v0.5 | Bug triage otomatis dari GitHub Actions, traceability matrix nyata |
+| v0.6 | Laporan mingguan otomatis, portal klien read-only, simulasi belajar dari data aktual |

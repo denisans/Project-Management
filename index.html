@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM Tracker v0.2</title>
+<title>PM Tracker v0.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -232,6 +232,37 @@ body[data-mode="light"] .cal .ev:not(.p1){border:1px solid var(--line)}
 body[data-mode="light"] .cal .ev.p1{color:#fff}
 .ev.p1{background:var(--p1)}.ev.p2{background:var(--p2)}.ev.p3{background:var(--p3)}.ev.p4{background:var(--p4)}.ev.p5{background:var(--p5)}
 .ev.late{outline:2px solid var(--crit)}
+/* timeline multi-periode */
+.tl{min-width:760px}
+.seg2{display:flex;gap:3px;background:var(--surface-2);border-radius:999px;padding:3px}
+.seg2 button{border:0;background:none;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg2 button.on{background:var(--accent);color:var(--accent-ink)}
+.tl-head{display:grid;border-bottom:1px solid var(--line)}
+.tl-dh{text-align:center;padding:4px 0 8px;min-width:0}
+.tl-dh b{display:block;font-size:15px;font-family:var(--font-display)}
+.tl-dh small{color:var(--muted);font-size:10.5px;white-space:nowrap}
+.tl-dh.we b,.tl-dh.we small{opacity:.55}
+.tl-dh.today b,.tl-dh.today small{color:var(--accent);opacity:1}
+body[data-mode="light"] .tl-dh.today b{text-decoration:underline;text-underline-offset:4px}
+.tl-body{position:relative;padding:6px 0 4px}
+.tl-bg{position:absolute;inset:0;display:grid;pointer-events:none}
+.tl-bg i{border-left:1px dashed var(--line)}
+.tl-bg i.we{background:color-mix(in srgb, var(--surface-2) 70%, transparent)}
+.tl-now{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);z-index:0;pointer-events:none}
+.tl-now span{position:absolute;bottom:2px;left:5px;font-size:10.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.tl-row{position:relative;height:48px;z-index:1}
+.tl-row .pill{position:absolute;top:5px;height:38px;overflow:hidden}
+.tl-row .pill.done{opacity:.5}
+.tl-row .pill.late{outline:2px solid var(--crit);outline-offset:-2px}
+.tl-row .pill.slim{padding:5px;justify-content:center;min-width:34px}
+.tl-lbl{position:absolute;top:7px;border:0;background:none;text-align:left;padding:0 8px;cursor:pointer;color:var(--ink);max-width:45%;min-width:0}
+.tl-lbl.r{text-align:right}
+.tl-lbl b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-lbl small{display:block;font-size:11px;color:var(--muted);white-space:nowrap}
+.pill .cut{font-size:12px;opacity:.7;flex:none}
+.tl-grp{position:relative;z-index:1;display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;padding:12px 2px 2px}
+.tl-ms{position:relative;height:24px;z-index:1}
+.tl-ms span{position:absolute;transform:translateX(-6px);font-size:11px;font-weight:700;color:var(--crit);white-space:nowrap}
 /* drawer */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -551,7 +582,9 @@ function enrich(){
       if(it.status==='Done'){ const d=new Date(D(p.start)); d.setDate(d.getDate()+20+i*9); it.due = d>TODAY? new Date(TODAY.getTime()-864e5*(3+i)) : d; it.start=new Date(it.due.getTime()-864e5*10); }
       else if(r){ it.start=wd(r.s); it.due=wd(r.e); }
       else { it.start=TODAY; it.due=wd(20); }
+      if(['In Progress','Review','QA'].includes(it.status)){ const back=Math.round(it.pd/7*p.cfg.size[it.size]*1.4)+2; it.start=new Date(it.start.getTime()-864e5*back); }
       if((it.status==='In Progress'||it.status==='Review') && i%2===0){ it.due=new Date(TODAY.getTime()-864e5*(2+i%4)); }
+      if(it.due<it.start){ it.start=new Date(it.due.getTime()-864e5*Math.round(p.cfg.size[it.size]*1.4)); }
     });
   });
 }
@@ -562,7 +595,7 @@ const isLate = it=>it.status!=='Done' && it.due<TODAY;
 const GLOBAL=[['dashboard','Dashboard','grid'],['mytasks','Tugas saya','check'],['docs','Docs','doc'],['members','Members','users']];
 const PVIEWS=[['board','Board'],['table','Tabel'],['calendar','Kalender'],['gantt','Timeline'],['qa','QA & bugs'],['simulator','Simulasi']];
 const ALLV=[...GLOBAL.map(v=>v[0]),...PVIEWS.map(v=>v[0])];
-let state={view:'dashboard',pid:'nfp',scurve:'all',baseline:true,mode:'dark',q:'',pview:'grid',cal:{y:2026,m:10},collapsed:{},doc:'d1'};
+let state={sp:'week',spOff:0,spAll:false,view:'dashboard',pid:'nfp',scurve:'all',baseline:true,mode:'dark',q:'',pview:'grid',cal:{y:2026,m:10},collapsed:{},doc:'d1'};
 function proj(){return PROJECTS.find(p=>p.id===state.pid)}
 function co(id){return COMPANIES.find(c=>c.id===id)}
 const isP = v=>PVIEWS.some(x=>x[0]===v);
@@ -605,7 +638,7 @@ function renderSide(){
     <div class="sec">Tampilan</div>
     <div class="modes"><button data-mode="light" class="${state.mode==='light'?'on':''}" aria-label="Mode terang">${ico('sun',16)}</button><button data-mode="dark" class="${state.mode==='dark'?'on':''}" aria-label="Mode gelap">${ico('moon',16)}</button></div>
     <button class="newp" id="newp"><span class="plus">+</span><b>Tambah project baru</b><small>Hubungkan repo GitHub klien</small></button>
-    <span class="muted mono" style="font-size:11px">v0.2 · prototype · data contoh</span>
+    <span class="muted mono" style="font-size:11px">v0.3 · prototype · data contoh</span>
    </div>`;
   const qi=document.getElementById('q'); qi.oninput=()=>{state.q=qi.value;renderSide();const n=document.getElementById('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   document.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{state.pid=b.dataset.pid; go(isP(state.view)?state.view:'board')});
@@ -839,6 +872,59 @@ after.qa=()=>{
 };
 
 
+/* ====================== JADWAL MULTI-PERIODE (v0.3) ====================== */
+const SP=[['week','Minggu berjalan'],['month','Bulan'],['q','3 Bulan'],['sem','Semester']];
+const BLNF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const HRS=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+function addD(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function monday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addD(x,-((x.getDay()+6)%7))}
+function spRange(){
+  const t=TODAY,o=state.spOff; let s,e,cols=[],label,unit;
+  if(state.sp==='week'){s=addD(monday(t),o*7);e=addD(s,7);unit='day';label=`${fmtS(s)} – ${fmt(addD(e,-1))}`;}
+  else if(state.sp==='month'){s=new Date(t.getFullYear(),t.getMonth()+o,1);e=new Date(s.getFullYear(),s.getMonth()+1,1);unit='day';label=`${BLNF[s.getMonth()]} ${s.getFullYear()}`;}
+  else if(state.sp==='q'){const m0=new Date(t.getFullYear(),t.getMonth()+o*3,1);s=monday(m0);const me=new Date(m0.getFullYear(),m0.getMonth()+3,1);e=addD(monday(addD(me,-1)),7);unit='week';const l=addD(me,-1);label=`${BLN[m0.getMonth()]} ${m0.getFullYear()} – ${BLN[l.getMonth()]} ${l.getFullYear()}`;}
+  else {const base=t.getMonth()<6?0:6;s=new Date(t.getFullYear(),base+o*6,1);e=new Date(s.getFullYear(),s.getMonth()+6,1);unit='month';const l=addD(e,-1);label=`Semester ${s.getMonth()<6?1:2} · ${BLN[s.getMonth()]} – ${BLN[l.getMonth()]} ${l.getFullYear()}`;}
+  if(unit==='day'){for(let d=new Date(s);d<e;d=addD(d,1))cols.push({s:new Date(d),e:addD(d,1),a:String(d.getDate()),b:HRS[d.getDay()],we:d.getDay()===0||d.getDay()===6||hol.has(iso(d)),today:iso(d)===iso(t)})}
+  if(unit==='week'){for(let d=new Date(s);d<e;d=addD(d,7)){const wk=Math.ceil((daysBetween(new Date(d.getFullYear(),0,1),d)+1)/7);cols.push({s:new Date(d),e:addD(d,7),a:`W${wk}`,b:fmtS(d),today:t>=d&&t<addD(d,7)})}}
+  if(unit==='month'){for(let d=new Date(s);d<e;d=new Date(d.getFullYear(),d.getMonth()+1,1))cols.push({s:new Date(d),e:new Date(d.getFullYear(),d.getMonth()+1,1),a:BLN[d.getMonth()],b:String(d.getFullYear()),today:t.getFullYear()===d.getFullYear()&&t.getMonth()===d.getMonth()})}
+  return {s,e,cols,label,unit};
+}
+function renderSched(){
+  const R=spRange(); const span=R.e-R.s; const pos=d=>Math.max(0,Math.min(100,(d-R.s)/span*100));
+  const its=allItems().filter(it=>it.start<R.e&&addD(it.due,1)>R.s&&(it.status!=='Done'||state.sp!=='week')).sort((a,b)=>a.start-b.start);
+  const grouped=state.sp!=='week'; const LIM=grouped?3:8; let hidden=0;
+  const cw=R.unit==='day'&&R.cols.length>7?'minmax(26px,1fr)':'minmax(60px,1fr)';
+  const gt=`repeat(${R.cols.length},${cw})`;
+  let h=`<div class="tl-head" style="grid-template-columns:${gt}">${R.cols.map(c=>`<div class="tl-dh ${c.today?'today':''} ${c.we?'we':''}"><b>${c.a}</b><small>${c.b}</small></div>`).join('')}</div>`;
+  const pill=it=>{const st=it.start, en=addD(it.due,1); const cl=st<R.s, cr=en>R.e; const l=pos(st), w=Math.max(2.5,pos(en)-l);
+    const ttl=`${it.id} · ${it.title} · ${fmtS(it.start)}–${fmtS(it.due)}`, nm=`${it.status==='Done'?'✓ ':''}${it.title}`, sub=`${it._p.code} · ${fmtS(it.start)}–${fmtS(it.due)} · ${Math.round(it.pd/7*100)}%`;
+    const slimW = R.cols.length>7 ? 22 : 12;
+    if(w<slimW){ const right=l+w>62; return `<div class="tl-row"><button class="pill slim ${it.pc} ${it.status==='Done'?'done':''} ${isLate(it)?'late':''}" data-task="${it.id}" style="left:${l}%;width:${w}%" title="${ttl}">${av(it.who,22)}</button><button class="tl-lbl ${right?'r':''}" data-task="${it.id}" style="${right?`right:${100-l}%`:`left:${l+w}%`}"><b>${nm}</b><small>${sub}</small></button></div>`; }
+    return `<div class="tl-row"><button class="pill ${it.pc} ${it.status==='Done'?'done':''} ${isLate(it)?'late':''}" data-task="${it.id}" style="left:${l}%;width:${w}%" title="${ttl}">${cl?'<span class="cut">◂</span>':''}${av(it.who,26)}<span style="min-width:0"><b>${nm}</b><small>${it._p.code} · ${fmtS(it.start)}–${fmtS(it.due)}</small></span><span class="pct">${Math.round(it.pd/7*100)}%</span>${cr?'<span class="cut">▸</span>':''}</button></div>`};
+  let body='';
+  const ms=PROJECTS.filter(p=>D(p.target)>=R.s&&D(p.target)<R.e);
+  if(ms.length) body+=`<div class="tl-ms">${ms.map(p=>`<span style="left:${pos(D(p.target))}%" title="Target go-live ${p.name}: ${fmt(D(p.target))}">◆ ${p.code} go-live</span>`).join('')}</div>`;
+  if(!its.length) body+=`<p class="note" style="padding:18px 4px">Tidak ada tugas di periode ini.</p>`;
+  if(grouped){
+    PROJECTS.forEach(p=>{const g=its.filter(i=>i._p.id===p.id).sort((x,y)=>(x.status==='Done')-(y.status==='Done')||x.start-y.start); if(!g.length)return; const show=state.spAll?g:g.slice(0,LIM); hidden+=g.length-show.length;
+      body+=`<div class="tl-grp"><span class="dotc" style="background:${co(p.co).color}"></span>${p.name}<span class="muted" style="font-weight:500">· ${co(p.co).name} · ${g.length} tugas</span></div>`+show.map(pill).join('');});
+  } else { const show=state.spAll?its:its.slice(0,LIM); hidden=its.length-show.length; body+=show.map(pill).join(''); }
+  const bg=`<div class="tl-bg" style="grid-template-columns:${gt}">${R.cols.map(c=>`<i class="${c.we?'we':''}"></i>`).join('')}</div>`;
+  const now=TODAY>=R.s&&TODAY<R.e?`<div class="tl-now" style="left:${pos(addD(TODAY,0))+ (R.unit==='day'?50/R.cols.length:0)}%"><span>Hari ini</span></div>`:'';
+  document.getElementById('spLabel').textContent=R.label;
+  document.getElementById('sched').innerHTML=h+`<div class="tl-body">${bg}${now}${body}</div>`+((hidden>0||state.spAll)&&its.length>LIM?`<div style="text-align:center;margin-top:10px"><button class="btn sm" id="spAll">${state.spAll?'Tampilkan lebih sedikit':`Tampilkan semua (${hidden} lagi)`}</button></div>`:'');
+  document.getElementById('sched').querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>openTask(b.dataset.task));
+  const a=document.getElementById('spAll'); if(a)a.onclick=()=>{state.spAll=!state.spAll;renderSched()};
+  document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp===state.sp));
+}
+function bindSched(){
+  document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{state.sp=b.dataset.sp;state.spOff=0;state.spAll=false;renderSched()});
+  document.getElementById('spPrev').onclick=()=>{state.spOff--;renderSched()};
+  document.getElementById('spNext').onclick=()=>{state.spOff++;renderSched()};
+  document.getElementById('spToday').onclick=()=>{state.spOff=0;renderSched()};
+  renderSched();
+}
+
 /* ====================== VIEW: DASHBOARD ====================== */
 function vDash(){
   const all=PROJECTS.map(p=>({p,s:stats(p)})); const items=allItems();
@@ -868,9 +954,11 @@ function vDash(){
    <div class="card"><header><div><h2>Tugas berjalan (${prog})</h2><p>Yang tenggatnya paling dekat</p></div><a class="btn sm" href="#mytasks">Lihat semua</a></header>
     <div class="run">${running.map(taskCard).join('')}<button class="addcard" id="addc"><span class="plus">+</span><b>Tambah tugas</b></button></div></div>
   </div>
-  <div class="card"><header><div><h2>Jadwal 8 hari ke depan</h2><p>Tugas aktif lintas klien, warna = jenis pekerjaan</p></div>
-   <div class="legend">${Object.entries(TAGS).map(([t,c])=>`<span><i style="background:var(--${c});border:1px solid var(--line)"></i>${t}</span>`).join('')}</div></header>
-   <div class="scroll-x"><div class="sched" id="sched"></div></div></div>
+  <div class="card"><header><div><h2>Jadwal tim</h2><p>Tugas lintas klien, warna = jenis pekerjaan · <b id="spLabel"></b></p></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg2" role="tablist" aria-label="Periode jadwal">${SP.map(([k,n])=>`<button data-sp="${k}" class="${state.sp===k?'on':''}">${n}</button>`).join('')}</div>
+   <button class="iconbtn" id="spPrev" aria-label="Periode sebelumnya" style="width:34px;height:34px">‹</button><button class="iconbtn" id="spNext" aria-label="Periode berikutnya" style="width:34px;height:34px">›</button><button class="btn sm" id="spToday">Hari ini</button></div></header>
+   <div class="legend" style="margin-bottom:10px">${Object.entries(TAGS).map(([t,c])=>`<span><i style="background:var(--${c});border:1px solid var(--line)"></i>${t}</span>`).join('')}<span>◆ Target go-live</span><span><i style="outline:2px solid var(--crit);background:none"></i>Terlambat</span></div>
+   <div class="scroll-x"><div class="tl" id="sched"></div></div></div>
   <div class="card"><header><div><h2>Semua project</h2><p>Klik untuk membuka board project</p></div>
    <div class="viewsw"><button data-pv="grid" class="${state.pview==='grid'?'on':''}" aria-label="Tampilan kartu">${ico('grid',15)}</button><button data-pv="list" class="${state.pview==='list'?'on':''}" aria-label="Tampilan tabel">${ico('list',15)}</button></div></header>
    ${state.pview==='grid'?`<div class="projs">${all.map(({p,s})=>`<button class="pj-card" data-open="${p.id}"><div class="h"><div><b>${p.name}</b><div class="muted" style="font-size:12px">${co(p.co).name}</div></div><span>${ring(s.pct,52,5)}</span></div>
@@ -905,14 +993,7 @@ after.dashboard=()=>{
     document.getElementById('scChart').innerHTML=lineChart({series:[{data:c.plan,color:'var(--planned)'},{data:c.act,color:'var(--actual)',w:2.5,area:true},{data:c.fc,color:'var(--actual)',dash:'5 4'}],xLabels:c.labels,marker:c.now})};
   sc.onchange=()=>{state.scurve=sc.value;draw()}; draw();
   document.getElementById('wk').innerHTML=lineChart({w:460,h:200,series:[{data:[4,6,5,9,7,3,2],color:'var(--planned)',w:1.5},{data:[5,8,6,12,10,null,null],color:'var(--actual)',w:2.5,area:true}],xLabels:['Sen','Sel','Rab','Kam','Jum','Sab','Min'],yMax:15,ySuffix:'',marker:4});
-  // jadwal 8 hari
-  const days=[];const d=new Date(TODAY);d.setDate(d.getDate()-1);for(let i=0;i<8;i++){days.push(new Date(d));d.setDate(d.getDate()+1)}
-  const HR=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
-  const end=days[7]; const items=allItems().filter(it=>it.status!=='Done'&&it.start<=end&&it.due>=days[0]).sort((a,b)=>a.start-b.start).slice(0,7);
-  let h=days.map(x=>`<div class="dh ${x.getTime()===TODAY.getTime()?'today':''}"><b>${x.getDate()}</b><small>${HR[x.getDay()]}</small></div>`).join('');
-  items.forEach((it,r)=>{const s=Math.max(0,daysBetween(days[0],it.start)),e=Math.min(7,Math.max(s,daysBetween(days[0],it.due)));
-    h+=`<button class="pill ${it.pc}" data-task="${it.id}" style="grid-row:${r+2};grid-column:${s+1} / ${e+2}">${av(it.who,26)}<span style="min-width:0"><b>${it.title}</b><small>${it._p.code} · ${Math.max(1,daysBetween(it.start,it.due))} hari</small></span><span class="pct">${Math.round(it.pd/7*100)}%</span></button>`});
-  const el=document.getElementById('sched'); el.innerHTML=h; el.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>openTask(b.dataset.task));
+  bindSched();
   // monthly bars
   const M=['Jun','Jul','Agu','Sep','Okt','Nov'],dn=[6,11,14,17,19,9],un=[18,24,27,31,33,38];
   const w=1000,hh=200,L=34,B=24,mx=40;let s=`<svg viewBox="0 0 ${w} ${hh}" width="100%">`;

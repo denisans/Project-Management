@@ -15,3 +15,11 @@
 
 ## v0.2.1 (13 Nov 2026)
 - Dokumentasi: README diperbarui, ditambah `docs/SISTEM.md` (penjelasan sistem) dan `docs/WORKFLOW.md` (alur kerja, aturan GitHub, versioning).
+
+## v0.3 (10 Des 2026)
+- Kartu "Jadwal 8 hari" diganti menjadi **Jadwal tim** dengan pilihan periode: Minggu berjalan, Bulan, 3 Bulan, Semester.
+- Skala kolom menyesuaikan periode: harian, mingguan (W45, W46, ...), atau bulanan.
+- Navigasi periode sebelum/berikutnya dan tombol "Hari ini".
+- Garis hari ini, penanda target go-live per project, tanda tugas yang melewati batas periode, dan tanda tugas terlambat.
+- Periode panjang dikelompokkan per project dengan tombol "Tampilkan semua".
+- Tanggal mulai tugas yang sedang berjalan kini mundur sesuai progresnya, sehingga timeline lebih realistis.
