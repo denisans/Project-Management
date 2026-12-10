@@ -30,3 +30,8 @@
 - **Filter S-curve**: seluruh portfolio, per klien, per project, atau bandingkan beberapa project. Tooltip angka saat kursor diarahkan.
 - Filter kartu Semua project berdasarkan On track / Waspada / Berisiko.
 - Perbaikan: klik di mana saja tidak lagi memuat ulang seluruh halaman (bug di tombol mode terang/gelap).
+
+## v0.5 (10 Des 2026)
+- **Perlu perhatian** kini disusun otomatis dari data: project berisiko/berpotensi mundur, bug kritis, tugas terlambat (yang menahan tugas lain ditandai kritis), over-alokasi anggota tim, dan PRD yang menunggu persetujuan. Diurutkan dari yang paling kritis.
+- Daftar Perlu perhatian bisa di-scroll, dengan tombol **Lihat semua (N)** yang membuka semua item di panel samping. Setiap item bisa diklik.
+- **Tugas berjalan** menampilkan semua tugas aktif dalam baris yang bisa digeser ke samping, dengan tombol ‹ › dan **Lihat semua (N)** yang membuka daftar per project.

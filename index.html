@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM Tracker v0.4</title>
+<title>PM Tracker v0.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -306,6 +306,11 @@ button.tl-dh:hover{background:var(--surface-2)}
 .hov span b{color:var(--ink)}
 .hov i{width:8px;height:8px;border-radius:2px;display:inline-block}
 .hovl{position:absolute;top:12px;height:200px;width:1px;background:var(--muted);opacity:0;pointer-events:none}
+.scrolly{max-height:300px;overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+.runx{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/3.3);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.runx > *{scroll-snap-align:start}
+@media (max-width:1250px){.runx{grid-auto-columns:calc((100% - 12px)/2.2)}}
+@media (max-width:820px){.runx{grid-auto-columns:85%}}
 /* drawer */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -681,7 +686,7 @@ function renderSide(){
     <div class="sec">Tampilan</div>
     <div class="modes"><button data-mode="light" class="${state.mode==='light'?'on':''}" aria-label="Mode terang">${ico('sun',16)}</button><button data-mode="dark" class="${state.mode==='dark'?'on':''}" aria-label="Mode gelap">${ico('moon',16)}</button></div>
     <button class="newp" id="newp"><span class="plus">+</span><b>Tambah project baru</b><small>Hubungkan repo GitHub klien</small></button>
-    <span class="muted mono" style="font-size:11px">v0.4 · prototype · data contoh</span>
+    <span class="muted mono" style="font-size:11px">v0.5 · prototype · data contoh</span>
    </div>`;
   const qi=document.getElementById('q'); qi.oninput=()=>{state.q=qi.value;renderSide();const n=document.getElementById('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   document.querySelectorAll('[data-cli]').forEach(b=>b.onclick=()=>openClient(b.dataset.cli));
@@ -1055,13 +1060,31 @@ function bindSC(){
   drawSC();
 }
 
+/* ====================== PERLU PERHATIAN OTOMATIS (v0.5) ====================== */
+function attentionItems(){
+  const A=[]; const its=allItems();
+  PROJECTS.forEach(p=>{const s=stats(p);
+    if(s.rag==='r') A.push({sev:0,c:'var(--crit)',t:`${co(p.co).name} · ${p.name} mundur ${Math.max(0,s.slip)} hari`,s:`Forecast P80 ${fmt(s.p80)} vs target ${fmt(s.target)} · SPI ${p.spi.toFixed(2)} · ${p.bugs.crit} bug kritis`,go:()=>{state.pid=p.id;go('gantt')}});
+    else if(s.slip>0) A.push({sev:1,c:'var(--warn)',t:`${p.name} berpotensi mundur ${s.slip} hari`,s:`${co(p.co).name} · P80 ${fmt(s.p80)} vs target ${fmt(s.target)}`,go:()=>{state.pid=p.id;go('simulator')}});
+    if(p.bugs.crit>0) A.push({sev:p.bugs.crit>=3?0:1,c:p.bugs.crit>=3?'var(--crit)':'var(--warn)',t:`${p.bugs.crit} bug kritis terbuka di ${p.code}`,s:`${co(p.co).name} · ${p.name} · total ${p.bugs.open} bug`,go:()=>{state.pid=p.id;go('qa')}});
+  });
+  its.filter(isLate).forEach(it=>{const blocked=it._p.items.filter(x=>x.deps.includes(it.id)&&x.status!=='Done').length;const late=daysBetween(it.due,TODAY);
+    A.push({sev:blocked?0:1,c:blocked?'var(--crit)':'var(--warn)',t:blocked?`${it.id} menahan ${blocked} backlog lain`:`${it.id} terlambat ${late} hari`,s:`${it.title} · ${co(it._p.co).name} · PIC ${mem(it.who).name}${blocked?' · jalur kritis':''}`,go:()=>openTask(it.id)})});
+  MEMBERS.forEach(m=>{const tot=Object.values(ASSIGN).flat().filter(a=>a[0]===m.id).reduce((x,a)=>x+a[1],0);
+    if(tot>100) A.push({sev:tot>150?0:2,c:'var(--accent)',t:`${m.name} teralokasi ${tot}%`,s:`${m.role} · ${Object.values(ASSIGN).filter(a=>a.some(x=>x[0]===m.id)).length} project sekaligus`,go:()=>openMember(m.id)})});
+  DOCS.filter(d=>d.st==='Menunggu persetujuan').forEach(d=>{const p=PROJECTS.find(x=>x.id===d.pid);A.push({sev:2,c:'var(--accent)',t:`${d.type} "${d.title}" menunggu persetujuan Anda`,s:`${co(p.co).name} · ${p.name} · ${d.date}`,go:()=>{state.doc=d.id;go('docs')}})});
+  return A.sort((a,b)=>a.sev-b.sev);
+}
+let ATT=[];
+function attBtn(a,i){return `<button data-ai="${i}" style="--c:${a.c}"><b>${a.t}</b><small>${a.s}</small></button>`}
 /* ====================== VIEW: DASHBOARD ====================== */
 function vDash(){
   const all=PROJECTS.map(p=>({p,s:stats(p)})); const items=allItems();
   const done=items.filter(i=>i.status==='Done').length, prog=items.filter(i=>['In Progress','Review','QA'].includes(i.status)).length;
   const late=items.filter(isLate), risk=all.filter(x=>x.s.rag==='r').length, ok=all.filter(x=>x.s.rag==='g').length;
   const bugs=PROJECTS.reduce((a,p)=>a+p.bugs.open,0);
-  const running=items.filter(i=>['In Progress','Review','QA'].includes(i.status)).sort((a,b)=>a.due-b.due).slice(0,3);
+  const running=items.filter(i=>['In Progress','Review','QA'].includes(i.status)).sort((a,b)=>a.due-b.due);
+  ATT=attentionItems(); const attCrit=ATT.filter(a=>a.sev===0).length;
   return `<div class="hello"><div><h1>Halo, Denis!</h1><p>${fmt(TODAY)} · ${PROJECTS.length} project berjalan di ${COMPANIES.length} klien</p></div><span class="demo">Data contoh</span></div>
   <div class="grid dash1">
    <div class="card feat"><header><h2>Ringkasan portfolio</h2><span class="muted" style="font-size:12px">semua klien</span></header>
@@ -1075,14 +1098,11 @@ function vDash(){
     <button class="btn" style="margin-top:14px" id="rpt">${ico('doc',15)}Buat laporan mingguan</button></div>
   </div>
   <div class="grid dash2">
-   <div class="card"><header><h2>Perlu perhatian</h2><span class="chip r">${risk} berisiko</span></header>
-    <div class="act">
-     <button data-att="ark" style="--c:var(--crit)"><b>Bank Arunika · eKYC mundur ${stats(PROJECTS[2]).slip} hari</b><small>4 bug kritis di modul liveness. Usulan: tunda 2 fitur Low ke fase 2.</small></button>
-     <button data-att="nfp" style="--c:var(--warn)"><b>NFP-104 menahan 3 backlog lain</b><small>Menunggu akses API GIS dari klien sejak 9 Nov · jalur kritis</small></button>
-     <button data-att="hana" style="--c:var(--accent)"><b>Hana Wibowo teralokasi 220%</b><small>BA di 6 project sekaligus. Cek halaman Members.</small></button>
-    </div></div>
-   <div class="card"><header><div><h2>Tugas berjalan (${prog})</h2><p>Yang tenggatnya paling dekat</p></div><a class="btn sm" href="#mytasks">Lihat semua</a></header>
-    <div class="run">${running.map(taskCard).join('')}<button class="addcard" id="addc"><span class="plus">+</span><b>Tambah tugas</b></button></div></div>
+   <div class="card"><header><div><h2>Perlu perhatian</h2><p>Disusun otomatis dari data · ${ATT.length} item</p></div><span style="display:flex;gap:6px;align-items:center"><span class="chip r">${attCrit} kritis</span><button class="btn sm" id="attAll">Lihat semua (${ATT.length})</button></span></header>
+    <div class="act scrolly" tabindex="0" aria-label="Daftar perlu perhatian">${ATT.map(attBtn).join('')}</div>
+    ${ATT.length>3?`<p class="note" style="margin-top:8px;text-align:center">Scroll untuk melihat ${ATT.length-3} item lainnya</p>`:''}</div>
+   <div class="card"><header><div><h2>Tugas berjalan (${prog})</h2><p>Urut dari tenggat paling dekat · geser untuk melihat lainnya</p></div><span style="display:flex;gap:6px;align-items:center"><button class="iconbtn" id="runPrev" aria-label="Geser ke kiri" style="width:34px;height:34px">‹</button><button class="iconbtn" id="runNext" aria-label="Geser ke kanan" style="width:34px;height:34px">›</button><button class="btn sm" id="runAll">Lihat semua (${prog})</button></span></header>
+    <div class="runx" id="runx" tabindex="0" aria-label="Tugas berjalan">${running.map(taskCard).join('')}<button class="addcard" id="addc"><span class="plus">+</span><b>Tambah tugas</b></button></div></div>
   </div>
   <div class="card"><header><div><h2>Jadwal tim</h2><p>Tugas lintas klien, warna = jenis pekerjaan · <b id="spLabel"></b></p></div>
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg2" role="tablist" aria-label="Periode jadwal">${SP.map(([k,n])=>`<button data-sp="${k}" class="${state.sp===k?'on':''}">${n}</button>`).join('')}</div>
@@ -1128,7 +1148,10 @@ after.dashboard=()=>{
   document.querySelectorAll('[data-kpi]').forEach(b=>b.onclick=()=>{const k=b.dataset.kpi;if(k==='bugs')return openBugs();if(k==='proj'){state.rag=null;document.getElementById('projCard').scrollIntoView({behavior:'smooth',block:'start'});return}openList(K[k][0],null,K[k][1])});
   document.querySelectorAll('[data-rag]').forEach(b=>b.onclick=()=>{state.rag=state.rag===b.dataset.rag?null:b.dataset.rag;render();setTimeout(()=>document.getElementById('projCard').scrollIntoView({behavior:'smooth',block:'start'}),30)});
   const rc=document.getElementById('ragClr'); if(rc) rc.onclick=e=>{e.stopPropagation();state.rag=null;render()};
-  document.querySelectorAll('[data-att]').forEach(b=>b.onclick=()=>{const k=b.dataset.att;if(k==='ark'){state.pid='ark';go('qa')}else if(k==='nfp')openTask('NFP-104');else go('members')});
+  document.querySelectorAll('#main [data-ai]').forEach(b=>b.onclick=()=>ATT[+b.dataset.ai].go());
+  document.getElementById('attAll').onclick=()=>openPanel('Perlu perhatian',`${ATT.length} item · ${ATT.filter(a=>a.sev===0).length} kritis · klik untuk membuka`,`<div class="act">${ATT.map(attBtn).join('')}</div>`,(dr,close)=>dr.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{const a=ATT[+b.dataset.ai];close();a.go()}));
+  const rx=document.getElementById('runx'); document.getElementById('runPrev').onclick=()=>rx.scrollBy({left:-rx.clientWidth*.8,behavior:'smooth'}); document.getElementById('runNext').onclick=()=>rx.scrollBy({left:rx.clientWidth*.8,behavior:'smooth'});
+  document.getElementById('runAll').onclick=()=>openList('Tugas berjalan',null,its.filter(i=>['In Progress','Review','QA'].includes(i.status)).sort((a,b)=>a.due-b.due));
   document.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>openMember(b.dataset.pm));
   document.getElementById('wk').innerHTML=lineChart({w:460,h:200,series:[{data:[4,6,5,9,7,3,2],color:'var(--planned)',w:1.5},{data:[5,8,6,12,10,null,null],color:'var(--actual)',w:2.5,area:true}],xLabels:['Sen','Sel','Rab','Kam','Jum','Sab','Min'],yMax:15,ySuffix:'',marker:4});
   { const wk=document.getElementById('wk'); wk.style.position='relative'; const vals=[5,8,6,12,10,0,0]; const doneIt=its.filter(i=>i.status==='Done'); const HR2=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];

@@ -27,8 +27,8 @@ Status tugas: `Backlog → To Do → In Progress → Review → QA → Done`.
 | Ringkasan portfolio | Backlog terbuka, tugas terlambat, bug terbuka, jumlah project, dikerjakan, selesai |
 | Progress mingguan | Tugas selesai per hari, minggu ini vs minggu lalu |
 | Kesehatan project | Jumlah project On track / Waspada / Berisiko |
-| Perlu perhatian | Hal yang butuh keputusan PM: project mundur, blocker jalur kritis, over-alokasi |
-| Tugas berjalan | Tugas aktif dengan tenggat terdekat |
+| Perlu perhatian | Disusun otomatis dari data: project berisiko atau berpotensi mundur, bug kritis, tugas terlambat (yang menahan tugas lain ditandai kritis), orang dengan alokasi > 100%, dan PRD/dokumen yang menunggu persetujuan. Diurutkan dari yang paling kritis, bisa di-scroll, tombol **Lihat semua (N)** membuka semua item di panel samping |
+| Tugas berjalan | Semua tugas aktif (In Progress, Review, QA), urut dari tenggat terdekat. Geser ke samping atau pakai tombol ‹ ›. **Lihat semua (N)** membuka daftar lengkap per project |
 | Jadwal tim | Timeline tugas lintas klien. Pilih periode **Minggu berjalan** (kolom harian Sen–Min), **Bulan** (kolom harian), **3 Bulan** (kolom mingguan) atau **Semester** (kolom bulanan). Tombol ‹ › menggeser periode, "Hari ini" kembali ke periode sekarang. Periode panjang dikelompokkan per project (3 tugas per project, tombol "Tampilkan semua"). Ada garis hari ini, penanda ◆ target go-live, tanda ◂ ▸ untuk tugas yang melewati batas periode, dan garis merah untuk tugas terlambat |
 | Semua project | Kartu atau tabel: progress, target vs forecast go-live, status |
 | S-curve | Rencana (baseline) vs aktual vs forecast. Filter chip: **Seluruh portfolio**, **per klien** (gabungan project klien itu), atau **per project**. Pilih 2–6 project untuk membandingkan kurvanya di satu sumbu waktu. Arahkan kursor untuk melihat persentase per minggu |

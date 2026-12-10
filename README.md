@@ -2,14 +2,14 @@
 
 Sistem tracking project untuk Project Manager yang memegang **banyak klien sekaligus**. Satu tempat untuk melihat semua project, backlog, jadwal go-live, kualitas (bug/QA), dokumen (MoM, PRD, FSD) dan beban kerja tim lintas klien.
 
-> Status: **prototype v0.4** dengan data contoh. Semua nama klien, orang dan angka adalah fiktif.
+> Status: **prototype v0.5** dengan data contoh. Semua nama klien, orang dan angka adalah fiktif.
 
 ## Cara membuka
 
 Buka `index.html` langsung di browser (double-click). Tidak perlu install apa pun.
 
 - `index.html`: versi terbaru
-- `versions/v0.1/`, `versions/v0.2/`, `versions/v0.3/`, `versions/v0.4/`: salinan tiap versi untuk perbandingan atau rollback
+- `versions/v0.1/`, `versions/v0.2/`, `versions/v0.3/`, `versions/v0.4/`, `versions/v0.5/`: salinan tiap versi untuk perbandingan atau rollback
 
 ## Isi dokumentasi
 
@@ -19,9 +19,10 @@ Buka `index.html` langsung di browser (double-click). Tidak perlu install apa pu
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) | Alur kerja: dari MoM sampai go-live, integrasi GitHub, aturan branch/commit, versioning |
 | [CHANGELOG.md](CHANGELOG.md) | Perubahan di setiap versi |
 
-## Ringkasan fitur (v0.4)
+## Ringkasan fitur (v0.5)
 
 - **Dashboard portfolio**: ringkasan semua klien, kesehatan project, tugas terlambat, S-curve, top performer. Semua angka, grafik, dan kartu bisa diklik untuk melihat daftar tugas di baliknya.
+- **Perlu perhatian otomatis**: disusun dari data (project berisiko, bug kritis, tugas terlambat yang menahan tugas lain, over-alokasi, PRD menunggu persetujuan), bisa di-scroll dan dibuka semua.
 - **S-curve dengan filter**: seluruh portfolio, per klien, per project, atau bandingkan beberapa project sekaligus, dengan angka saat kursor diarahkan.
 - **Jadwal tim**: timeline tugas lintas klien per Minggu berjalan, Bulan, 3 Bulan, atau Semester, dengan navigasi periode, garis hari ini dan target go-live.
 - **Per project**: Board, Tabel, Kalender, Timeline/Gantt, QA & bugs, Simulasi go-live.
@@ -39,6 +40,7 @@ Buka `index.html` langsung di browser (double-click). Tidak perlu install apa pu
 | v0.2 | Desain baru gelap/terang, board/tabel/kalender, detail tugas, Docs, Members |
 | v0.3 | Jadwal tim multi-periode: Minggu berjalan, Bulan, 3 Bulan, Semester |
 | v0.4 | Dashboard interaktif (semua elemen bisa diklik) dan filter S-curve per klien/project |
-| v0.5 | MVP: login, database, sinkron GitHub (`.gyro/`, commit, PR), MoM diproses sungguhan |
-| v0.6 | Bug triage otomatis dari GitHub Actions, traceability matrix nyata |
-| v0.7 | Laporan mingguan otomatis, portal klien read-only, simulasi belajar dari data aktual |
+| v0.5 | Perlu perhatian otomatis + scroll, Tugas berjalan geser ke samping, tombol Lihat semua |
+| v0.6 | MVP: login, database, sinkron GitHub (`.gyro/`, commit, PR), MoM diproses sungguhan |
+| v0.7 | Bug triage otomatis dari GitHub Actions, traceability matrix nyata |
+| v0.8 | Laporan mingguan otomatis, portal klien read-only, simulasi belajar dari data aktual |
