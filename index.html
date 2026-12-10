@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM Tracker v0.7.3</title>
+<title>PM Tracker v0.7.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -45,6 +45,11 @@ body[data-mode="light"]{
 .famc{padding:14px 18px}.famc header{margin-bottom:8px}.famc .lst{display:flex;flex-direction:column;gap:4px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}.swatches button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline-offset:2px}.swatches button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
 .in.pct{width:64px;padding:4px 8px}
+/* ===== v0.7.4: anggota ===== */
+.tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.55;border-radius:1px}
+tr.clk{cursor:pointer}tr.clk:hover td{background:var(--accent-soft)}
+.lnk{background:none;border:0;padding:0;color:var(--ink);font:inherit;cursor:pointer;text-align:left}.lnk:hover b{color:var(--accent);text-decoration:underline}
+#drawer h3{margin:18px 0 8px;font-size:14px}
 /* ===== v0.7.3: anggaran ===== */
 .kpis4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .pmis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
@@ -845,7 +850,7 @@ function renderSide(){
     <div class="sec">Tampilan</div>
     <div class="modes"><button data-mode="light" class="${state.mode==='light'?'on':''}" aria-label="Mode terang">${ico('sun',16)}</button><button data-mode="dark" class="${state.mode==='dark'?'on':''}" aria-label="Mode gelap">${ico('moon',16)}</button></div>
     <button class="newp" id="newp"><span class="plus">+</span><b>Tambah project baru</b><small>Klien, project, atau sub project · hubungkan repo GitHub</small></button>
-    <span class="muted mono" style="font-size:11px">v0.7.3 · prototype · data contoh</span>
+    <span class="muted mono" style="font-size:11px">v0.7.4 · prototype · data contoh</span>
    </div>`;
   const qi=document.getElementById('q'); qi.oninput=()=>{state.q=qi.value;renderSide();const n=document.getElementById('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   document.querySelectorAll('[data-cli]').forEach(b=>b.onclick=()=>openClient(b.dataset.cli));
@@ -863,11 +868,13 @@ function renderTop(){
    <div class="crumb"><span class="t">${pv?`<span class="ring-dot" style="color:${co(p.co).color};width:14px;height:14px"></span>`:''}${title} <button class="avbtn" id="teamBtn" aria-label="Lihat tim">${avs(team,26,4)}</button></span><span class="p">${crumb}</span></div>
    <span class="sp"></span>
    <button class="iconbtn" aria-label="Notifikasi" id="bell">${ico('bell')}<span class="dot"></span></button>
+   ${pv?'<button class="btn" id="editp">Ubah project</button>':''}
    <button class="btn" id="share">${ico('share',15)}Bagikan ke klien</button>
    <button class="btn pri" id="addt">+ Tambah tugas</button>`;
   document.getElementById('sub').innerHTML = pv ? `<nav class="tabs">${PVIEWS.map(([k,n])=>`<a href="#${k}" class="${state.view===k?'on':''}">${n}${k==='qa'?` <span class="mono" style="opacity:.7">${p.bugs.open}</span>`:''}</a>`).join('')}</nav><span class="chip x">${ico('git',13)} ${p.custom?(p.repo?esc(p.repo)+' · belum sinkron (v0.8)':'Belum terhubung ke GitHub'):'Sinkron GitHub · 12 menit lalu'}</span>` : '';
   document.getElementById('bell').onclick=openNotif;
   document.getElementById('teamBtn').onclick=()=>openTeam(team,pv?`Tim ${p.name}`:'Semua anggota tim');
+  if(pv)document.getElementById('editp').onclick=()=>openEditP(p.id);
   document.getElementById('share').onclick=()=>toast('Di versi nyata: link portal read-only untuk klien');
   document.getElementById('addt').onclick=()=>openAdd({pid:pv?p.id:null});
 }
@@ -1233,7 +1240,7 @@ function attentionItems(){
   its.filter(isLate).forEach(it=>{const blocked=it._p.items.filter(x=>x.deps.includes(it.id)&&x.status!=='Done').length;const late=daysBetween(it.due,TODAY);
     A.push({sev:blocked?0:1,c:blocked?'var(--crit)':'var(--warn)',t:blocked?`${it.id} menahan ${blocked} backlog lain`:`${it.id} terlambat ${late} hari`,s:`${it.title} · ${co(it._p.co).name} · PIC ${mem(it.who).name}${blocked?' · jalur kritis':''}`,go:()=>openTask(it.id)})});
   MEMBERS.forEach(m=>{const tot=Object.values(ASSIGN).flat().filter(a=>a[0]===m.id).reduce((x,a)=>x+a[1],0);
-    if(tot>100) A.push({sev:tot>150?0:2,c:'var(--accent)',t:`${m.name} teralokasi ${tot}%`,s:`${m.role} · ${Object.values(ASSIGN).filter(a=>a.some(x=>x[0]===m.id)).length} project sekaligus`,go:()=>openMember(m.id)})});
+    if(workload(m).lv>=3) A.push({sev:tot>150?0:2,c:'var(--accent)',t:`${m.name} teralokasi ${tot}%`,s:`${m.role} · ${Object.values(ASSIGN).filter(a=>a.some(x=>x[0]===m.id)).length} project sekaligus`,go:()=>openMemberDetail(m.id)})});
   DOCS.filter(d=>d.st==='Menunggu persetujuan').forEach(d=>{const p=PROJECTS.find(x=>x.id===d.pid);A.push({sev:2,c:'var(--accent)',t:`${d.type} "${d.title}" menunggu persetujuan Anda`,s:`${co(p.co).name} · ${p.name} · ${d.date}`,go:()=>{state.doc=d.id;go('docs')}})});
   return A.sort((a,b)=>a.sev-b.sev);
 }
@@ -1546,6 +1553,7 @@ function famCard(p){
 function bindFam(){document.querySelectorAll('[data-gopj]').forEach(b=>b.onclick=()=>{state.pid=b.dataset.gopj;go(isP(state.view)?state.view:'board')});document.querySelectorAll('[data-newsub]').forEach(b=>b.onclick=()=>openNewP({parent:b.dataset.newsub}))}
 
 /* penyimpanan permanen: satu dokumen per klien / project buatan Anda */
+let LOAD_SAVED='';
 const WS={loaded:false,sub:false,timer:null,werr:false};
 const serC=c=>({kind:'company',id:c.id,name:c.name,color:c.color});
 function serP(p){return {kind:'project',id:p.id,code:p.code,co:p.co,name:p.name,start:p.start,target:p.target,parent:p.parent||'',repo:p.repo||'',team:p.team,alloc:p.alloc,members:ASSIGN[p.id]||[],noUI:!!p.noUI,bud:p.bud||null,pmi:p.pmi||{},phaseSet:p.phaseSet==null?'':p.phaseSet,
@@ -1557,10 +1565,16 @@ const modalOpen=()=>document.getElementById('modal').classList.contains('on');
 function watchWorkspace(){if(!DB||WS.sub)return;WS.sub=true;const t=setTimeout(()=>{WS.loaded=true},10000);
   try{DB.collection('workspace').onSnapshot(snap=>{clearTimeout(t);const docs=snap.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))}));let ch=false;
     docs.filter(d=>d.kind==='company'&&!COMPANIES.some(c=>c.id===d.id)).forEach(d=>{COMPANIES.push({id:d.id,name:d.name,color:d.color,custom:true,_saved:1});ch=true});
+    docs.filter(d=>d.kind==='member'&&d.deleted&&!DELM.includes(d.id)).forEach(d=>DELM.push(d.id));
+    docs.filter(d=>d.kind==='member'&&!d.deleted&&!MEMBERS.some(m=>m.id===d.id)).forEach(d=>{MEMBERS.push({id:d.id,name:d.name,role:d.role,c:d.c,custom:true,_saved:JSON.stringify(serM(d))});ch=true});
+    docs.filter(d=>d.kind==='loadcfg').forEach(d=>{try{const v=JSON.parse(d.v);if(JSON.stringify(v)!==JSON.stringify(LOAD)){LOAD=v;ch=true}LOAD_SAVED=JSON.stringify(LOAD)}catch(e){}});
     docs.filter(d=>d.kind==='project'&&!PROJECTS.some(p=>p.id===d.id)&&co(d.co)).forEach(d=>{const p=hydP(d);PROJECTS.push(p);p._saved=JSON.stringify(serP(p));ch=true});
     WS.loaded=true; if(ch&&!modalOpen())render(); syncCustom()},()=>{clearTimeout(t)})}catch(e){clearTimeout(t)}}
 function syncCustom(){if(!DB||!WS.loaded)return;clearTimeout(WS.timer);WS.timer=setTimeout(()=>{
   COMPANIES.filter(c=>c.custom&&!c._saved).forEach(c=>{c._saved=1;Promise.resolve(DB.doc('workspace/'+c.id).set(serC(c))).catch(()=>{WS.werr=true})});
+  MEMBERS.filter(m=>m.custom).forEach(m=>{const j=JSON.stringify(serM(m));if(j!==m._saved){m._saved=j;Promise.resolve(DB.doc('workspace/'+m.id).set(JSON.parse(j))).catch(()=>{WS.werr=true})}});
+  DELM.splice(0).forEach(id=>Promise.resolve(DB.doc('workspace/'+id).set({kind:'member',id,deleted:true,name:'',role:'',c:''})).catch(()=>{}));
+  {const j=JSON.stringify(LOAD);if(j!==LOAD_SAVED&&j!==JSON.stringify(LOAD_DEF)||(j!==LOAD_SAVED&&LOAD_SAVED)){LOAD_SAVED=j;Promise.resolve(DB.doc('workspace/loadcfg').set({kind:'loadcfg',v:j})).catch(()=>{})}}
   PROJECTS.filter(p=>p.custom).forEach(p=>{const j=JSON.stringify(serP(p));if(j!==p._saved){p._saved=j;Promise.resolve(DB.doc('workspace/'+p.id).set(JSON.parse(j))).catch(()=>{WS.werr=true})}})},1200)}
 
 /* form tambah project / sub project */
@@ -1579,7 +1593,7 @@ function renderNP(){const d=NP,box=document.getElementById('mbox');
   const par=PROJECTS.find(x=>x.id===d.parent);if(!d.codeTouched)d.code=d.name.trim()?autoCode(d.name):'';
   const cnt={ba:0,design:0,dev:0,qa:0};Object.keys(d.team).forEach(id=>{const k=ROLEK(mem(id).role);if(k)cnt[k]++});
   const tops=PROJECTS.filter(p=>!p.parent);
-  const body=`<div class="fgrid">
+  let body=`<div class="fgrid">
    <label class="full">Jenis<div class="segs" id="n_mode"><button data-v="project" class="${d.mode==='project'?'on':''}">Project baru</button><button data-v="sub" class="${d.mode==='sub'?'on':''}">Sub project (fase / modul)</button></div><small class="muted">${d.mode==='sub'?'Sub project punya backlog, Gantt, dan simulasi sendiri. Ringkasannya naik ke project induk.':'Project berada di bawah satu klien. Fase atau modul bisa ditambahkan sebagai sub project nanti.'}</small></label>
    ${d.mode==='sub'?`<label class="full">Project induk<select id="n_par"><option value="">Pilih project induk</option>${tops.map(p=>`<option value="${p.id}" ${d.parent===p.id?'selected':''}>${esc(co(p.co).name)} · ${esc(p.name)}</option>`).join('')}</select></label>`
     :`<label>Klien<select id="n_co"><option value="">Pilih klien</option>${COMPANIES.map(c=>`<option value="${c.id}" ${!d.newCo&&d.co===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}<option value="__new" ${d.newCo?'selected':''}>+ Klien baru…</option></select></label>
@@ -1593,8 +1607,9 @@ function renderNP(){const d=NP,box=document.getElementById('mbox');
     <small class="muted">Tim: ${cnt.ba} BA · ${cnt.design} designer · ${cnt.dev} developer · ${cnt.qa} QA. Simulasi go-live dihitung dari komposisi ini.${cnt.dev?'':' <b style="color:var(--warn)">Belum ada developer, tambahkan agar simulasi realistis.</b>'}</small></div>
    </div>${d.err?`<p style="color:var(--crit);font-weight:700;margin:10px 0 0">${d.err}</p>`:''}
    <p class="note" style="margin-top:12px">Backlog awalnya kosong. Isi lewat <b>Docs → MoM → PRD</b> atau <b>+ Tambah tugas</b>. Forecast go-live muncul setelah ada backlog.</p>
-   <div class="mfoot"><button class="btn" id="n_x">Batal</button><button class="btn pri" id="n_save">Buat ${d.mode==='sub'?'sub project':'project'}</button></div>`;
-  box.innerHTML=`<div class="mh"><div><h2>Tambah ${d.mode==='sub'?'sub project':'project'}</h2></div><button class="iconbtn" id="xm" aria-label="Tutup">✕</button></div><div class="mb">${body}</div>`;bindNP()}
+   <div class="mfoot"><button class="btn" id="n_x">Batal</button><button class="btn pri" id="n_save">${d.edit?'Simpan perubahan':'Buat '+(d.mode==='sub'?'sub project':'project')}</button></div>`;
+  if(d.edit){body=body.replace(/<label class="full">Jenis[\s\S]*?<\/label>/,'').replace(/<label>Klien<select id="n_co">[\s\S]*?<\/select><\/label>/,`<label>Klien<input class="in" value="${esc(co(d.co).name)}" disabled></label>`).replace(/<label class="full">Project induk<select id="n_par">[\s\S]*?<\/select><\/label>/,`<label class="full">Project induk<input class="in" value="${esc(par?par.name:'')}" disabled></label>`).replace(/<p class="note" style="margin-top:12px">Backlog awalnya[\s\S]*?<\/p>/,'<p class="note" style="margin-top:12px">Mengubah tim memperbarui komposisi simulasi go-live dan hitungan anggaran. Anggota yang masih punya tugas terbuka di project ini tidak bisa dilepas.</p>')}
+  box.innerHTML=`<div class="mh"><div><h2>${d.edit?'Ubah '+(d.mode==='sub'?'sub project':'project'):'Tambah '+(d.mode==='sub'?'sub project':'project')}</h2></div><button class="iconbtn" id="xm" aria-label="Tutup">✕</button></div><div class="mb">${body}</div>`;bindNP()}
 function bindNP(){const d=NP,q=s=>document.querySelector('#mbox '+s),qa=s=>document.querySelectorAll('#mbox '+s);
   const close=()=>{document.getElementById('modal').classList.remove('on');NP=null};q('#xm').onclick=close;q('#n_x').onclick=close;
   qa('#n_mode button').forEach(b=>b.onclick=e=>{e.preventDefault();readNP();d.mode=b.dataset.v;d.err='';if(d.mode==='sub'&&!d.parent){const t=PROJECTS.find(p=>!p.parent&&p.id===state.pid)||PROJECTS.find(p=>!p.parent);}renderNP()});
@@ -1605,15 +1620,17 @@ function bindNP(){const d=NP,q=s=>document.querySelector('#mbox '+s),qa=s=>docum
   ['#n_code','#n_repo','#n_start','#n_target'].forEach(s=>q(s).onchange=()=>{readNP();renderNP()});
   qa('[data-nm]').forEach(c=>c.onchange=()=>{readNP();const id=c.dataset.nm;if(c.checked)d.team[id]=({ba:50,design:50,dev:100,qa:100})[ROLEK(mem(id).role)]||20;else delete d.team[id];renderNP()});
   qa('[data-np]').forEach(i=>i.onchange=()=>{readNP()});
-  q('#n_save').onclick=()=>{readNP();const err=checkNP();if(err){d.err=err;return renderNP()}const p=createProject(d);document.getElementById('modal').classList.remove('on');NP=null;state.pid=p.id;go('board');
+  q('#n_save').onclick=()=>{readNP();const err=checkNP();if(err){d.err=err;return renderNP()}if(d.edit){const p=updateProject(d);document.getElementById('modal').classList.remove('on');NP=null;render();toast(`${p.name} diperbarui`+(p.custom&&DB?'':' (data contoh: belum permanen)'));return}
+    const p=createProject(d);document.getElementById('modal').classList.remove('on');NP=null;state.pid=p.id;go('board');
     toastAction(`${esc(p.name)} dibuat${DB?'':' (belum tersimpan permanen di tampilan ini)'}`,'Tambah tugas',()=>openAdd({pid:p.id}))}}
 function checkNP(){const d=NP;
   if(d.mode==='sub'){if(!d.parent)return 'Pilih project induk dulu.'}else if(d.newCo){if(d.coName.trim().length<2)return 'Isi nama klien baru.'}else if(!d.co)return 'Pilih klien dulu.';
   if(d.name.trim().length<2)return 'Nama wajib diisi.';
   if(!/^[A-Z0-9]{2,5}$/.test(d.code))return 'Kode tiket 2–5 huruf atau angka.';
-  if(PROJECTS.some(p=>p.code===d.code))return `Kode ${d.code} sudah dipakai project lain.`;
+  if(PROJECTS.some(p=>p.code===d.code&&p.id!==d.edit))return `Kode ${d.code} sudah dipakai project lain.`;
   if(!d.start||!d.target)return 'Tanggal mulai dan target go-live wajib diisi.';
   if(D(d.target)<=D(d.start))return 'Target go-live harus setelah tanggal mulai.';
+  if(d.edit){const pj=PROJECTS.find(x=>x.id===d.edit);for(const [id] of (ASSIGN[pj.id]||[])){if(d.team[id]==null){const n=pj.items.filter(i=>i.who===id&&i.status!=='Done').length;if(n)return `${mem(id).name} masih punya ${n} tugas terbuka di project ini. Alihkan dulu sebelum dilepas.`}}}
   if(d.repo&&!/^(https:\/\/)?(www\.)?(github\.com\/)?[\w.-]+\/[\w.-]+?(\.git)?\/?$/.test(d.repo))return 'Format repo: github.com/pemilik/nama-repo';
   return ''}
 function createProject(d){let c;
@@ -1946,18 +1963,118 @@ function vMy(){
 after.mytasks=()=>{document.querySelectorAll('[data-mt]').forEach(c=>c.onchange=()=>{MYTASKS[c.dataset.mt].done=c.checked;render();toast(c.checked?'Ditandai selesai':'Dibuka kembali')})};
 
 /* ====================== VIEW: MEMBERS ====================== */
+/* ====================== v0.7.4: ANGGOTA (CRUD), BEBAN KERJA, EDIT PROJECT ====================== */
+const ROLES=['Project Manager','Business Analyst','UI/UX Designer','Lead Developer','Frontend Developer','Backend Developer','Mobile Developer','QA Engineer'];
+const MEM_COL=['#f5e17c','#a3e4b9','#f29bdc','#b9b4ff','#9fcbff','#ffb38a','#c9e87d','#8fe0de','#e7b7ff','#ffd38a','#b8d0e0','#f4a6a6'];
+const LOAD_DEF={ba:{ideal:100,max:120,tasks:8},design:{ideal:100,max:120,tasks:8},dev:{ideal:100,max:120,tasks:10},qa:{ideal:90,max:110,tasks:12},pm:{ideal:110,max:130,tasks:20}};
+let LOAD=JSON.parse(JSON.stringify(LOAD_DEF));
+const DELM=[];
+const LVL=[['Ringan','n','Masih longgar, bisa mengambil tugas tambahan.'],['Pas','g','Beban sesuai kapasitas.'],['Padat','a','Sudah penuh. Hindari menambah tugas atau project baru.'],['Overload','r','Melebihi kapasitas. Kurangi alokasi atau pindahkan tugas, kalau tidak project terkait berisiko tertunda.']];
+const mAssign=id=>PROJECTS.map(p=>{const a=(ASSIGN[p.id]||[]).find(x=>x[0]===id);return a?{p,pct:a[1]}:null}).filter(Boolean);
+function workload(m){const k=roleOf(m),T=LOAD[k]||LOAD.dev;const as=mAssign(m.id),tot=as.reduce((s,a)=>s+a.pct,0);
+  const its=allItems().filter(i=>i.who===m.id&&i.status!=='Done'),late=its.filter(isLate).length;
+  const pd=its.reduce((s,i)=>s+((i._p.cfg&&i._p.cfg.size[i.size])||0),0);
+  let lv=!tot?0:tot<=T.ideal*.6?0:tot<=T.ideal?1:tot<=T.max?2:3;const rs=[];
+  if(tot>T.max)rs.push(`alokasi ${tot}% di atas batas ${T.max}% untuk ${RLAB[k]}`);else if(tot>T.ideal)rs.push(`alokasi ${tot}% di atas ideal ${T.ideal}%`);
+  if(its.length>T.tasks){lv=Math.min(3,lv+1);rs.push(`${its.length} tugas terbuka (batas ${T.tasks})`)}
+  if(late)rs.push(`${late} tugas terlambat`);
+  if(as.length>=4)rs.push(`terbagi ke ${as.length} project (konteks berpindah-pindah)`);
+  const wk=tot?pd/(tot*5/100):null;
+  return {m,k,as,tot,its,late,pd,wk,lv,rs,T}}
+const lvChip=w=>`<span class="chip ${LVL[w.lv][1]}">${LVL[w.lv][0]}</span>`;
+function recalcTeam(p){const team={ba:0,design:0,dev:0,qa:0},sum={ba:0,design:0,dev:0,qa:0};(ASSIGN[p.id]||[]).forEach(([id,pct])=>{const m=mem(id),k=m&&ROLEK(m.role);if(k){team[k]++;sum[k]+=pct}});
+  const alloc={};Object.keys(team).forEach(k=>alloc[k]=team[k]?Math.round(sum[k]/team[k]):0);
+  p.team=team;p.alloc=alloc;if(p.cfg){p.cfg.team={...team};p.cfg.alloc={...alloc};p.cfg.base={...team}}else p.cfg=defaultCfg(p);p._bc=null;p._sc=null}
+const serM=m=>({kind:'member',id:m.id,name:m.name,role:m.role,c:m.c,deleted:false});
+
 function vMembers(){
-  const rows=MEMBERS.map(m=>{const as=Object.entries(ASSIGN).flatMap(([pid,a])=>a.filter(x=>x[0]===m.id).map(x=>({p:PROJECTS.find(p=>p.id===pid),pct:x[1]})));const tot=as.reduce((s,a)=>s+a.pct,0);
-    const open=allItems().filter(i=>i.who===m.id&&i.status!=='Done').length;return {m,as,tot,open}}).sort((a,b)=>b.tot-a.tot);
-  const over=rows.filter(r=>r.tot>100).length;
-  return `<div class="hello"><div><h1>Members</h1><p>Alokasi setiap orang lintas klien. Lebih dari 100% berarti ada project yang akan tertunda.</p></div><span class="chip ${over?'r':'g'}">${over} orang over-alokasi</span></div>
-  <div class="card"><div class="scroll-x"><table><thead><tr><th>Nama</th><th>Peran</th><th>Project & alokasi</th><th style="min-width:260px">Total alokasi</th><th class="num">Tugas terbuka</th></tr></thead><tbody>
-  ${rows.map(({m,as,tot,open})=>`<tr><td><span style="display:flex;align-items:center;gap:10px">${av(m.id,34)}<b>${m.name}</b></span></td><td class="muted">${m.role}</td>
-   <td><span style="display:flex;gap:6px;flex-wrap:wrap">${as.map(a=>`<span class="chip n"><span class="dotc" style="background:${co(a.p.co).color};width:7px;height:7px"></span>${a.p.code} ${a.pct}%</span>`).join('')}</span></td>
-   <td><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1;display:flex">${as.map(a=>`<i style="width:${a.pct/Math.max(100,tot)*100}%;background:${co(a.p.co).color};border-radius:0"></i>`).join('')}</div><span class="num" style="color:${tot>100?'var(--crit)':tot>85?'var(--warn)':'var(--good)'};font-weight:700">${tot}%</span><small class="muted" style="white-space:nowrap">≈ ${(tot*5/100).toFixed(1).replace('.',',')} mandays/minggu</small></div></td>
-   <td class="num">${open}</td></tr>`).join('')}</tbody></table></div>
-   <div class="legend" style="margin-top:12px">${COMPANIES.map(c=>`<span><i style="background:${c.color}"></i>${c.name}</span>`).join('')}</div></div>`;
+  const rows=MEMBERS.map(workload).sort((a,b)=>b.lv-a.lv||b.tot-a.tot);
+  const cnt=[0,1,2,3].map(l=>rows.filter(r=>r.lv===l).length);
+  return `<div class="hello"><div><h1>Members</h1><p>Alokasi dan beban kerja setiap orang lintas klien. Klik nama untuk melihat project yang bergantung pada orang itu.</p></div>
+   <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${LVL.map((l,i)=>`<span class="chip ${l[1]}">${cnt[i]} ${l[0]}</span>`).join('')}<button class="btn" id="thr">Ambang beban</button><button class="btn pri" id="addm">+ Tambah anggota</button></span></div>
+  <div class="card"><div class="scroll-x"><table><thead><tr><th>Nama</th><th>Peran</th><th>Project & alokasi</th><th style="min-width:230px">Total alokasi</th><th>Beban kerja</th><th class="num">Tugas terbuka</th><th></th></tr></thead><tbody>
+  ${rows.map(w=>{const {m,as,tot,its,T}=w,sc=Math.max(150,tot);return `<tr class="clk" data-mm="${m.id}"><td><span style="display:flex;align-items:center;gap:10px">${av(m.id,34)}<b>${esc(m.name)}</b></span></td><td class="muted">${esc(m.role)}</td>
+   <td><span style="display:flex;gap:6px;flex-wrap:wrap">${as.map(a=>`<span class="chip n"><span class="dotc" style="background:${co(a.p.co).color};width:7px;height:7px"></span>${a.p.code} ${a.pct}%</span>`).join('')||'<span class="muted">Belum di project mana pun</span>'}</span></td>
+   <td><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1;display:flex;position:relative">${as.map(a=>`<i style="width:${a.pct/sc*100}%;background:${co(a.p.co).color};border-radius:0"></i>`).join('')}<u class="tick" style="left:${T.ideal/sc*100}%" title="Ideal ${T.ideal}%"></u></div><span class="num" style="color:${tot>T.max?'var(--crit)':tot>T.ideal?'var(--warn)':'var(--good)'};font-weight:700">${tot}%</span></div><small class="muted">≈ ${(tot*5/100).toFixed(1).replace('.',',')} mandays/minggu · ideal ${T.ideal}%</small></td>
+   <td>${lvChip(w)}<div class="muted" style="font-size:11.5px;margin-top:3px;max-width:230px">${w.rs[0]?esc(w.rs[0]):'Tidak ada catatan'}</div></td>
+   <td class="num">${its.length}</td><td><button class="btn sm" data-medit="${m.id}">Ubah</button></td></tr>`}).join('')}</tbody></table></div>
+   <div class="legend" style="margin-top:12px">${COMPANIES.map(c=>`<span><i style="background:${c.color}"></i>${esc(c.name)}</span>`).join('')}<span><i style="background:var(--ink);width:2px"></i>Garis = alokasi ideal sesuai peran</span></div></div>`;
 }
+after.members=()=>{
+  document.querySelectorAll('[data-mm]').forEach(r=>r.onclick=()=>openMemberDetail(r.dataset.mm));
+  document.querySelectorAll('[data-medit]').forEach(b=>b.onclick=e=>{e.stopPropagation();openMemberForm(b.dataset.medit)});
+  document.getElementById('addm').onclick=()=>openMemberForm(null);document.getElementById('thr').onclick=openLoadCfg};
+
+function openMemberDetail(id){const m=mem(id);if(!m)return;const w=workload(m),T=w.T;
+  const rowsP=w.as.map(({p,pct})=>{const mine=p.items.filter(i=>i.who===id&&i.status!=='Done'),ids=new Set(mine.map(i=>i.id));
+    const blk=p.items.filter(i=>i.status!=='Done'&&i.who!==id&&(i.deps||[]).some(d=>ids.has(d))).length;
+    const same=(ASSIGN[p.id]||[]).filter(a=>a[0]!==id&&mem(a[0])&&roleOf(mem(a[0]))===w.k).length;
+    const late=mine.filter(isLate).length;
+    return `<tr><td><button class="lnk" data-gop="${p.id}"><span class="dotc" style="background:${co(p.co).color}"></span> <b>${esc(projName(p))}</b></button><div class="muted" style="font-size:11.5px">${esc(co(p.co).name)}</div></td>
+     <td><span style="display:flex;align-items:center;gap:4px"><input type="number" class="in pct" data-ap="${p.id}" min="5" max="100" step="5" value="${pct}" aria-label="Alokasi di ${esc(p.name)}">%</span></td>
+     <td class="num">${mine.length}${late?` <span class="chip r">${late} telat</span>`:''}</td>
+     <td>${blk?`<span class="chip a">${blk} tugas menunggu</span>`:'<span class="muted">–</span>'}</td>
+     <td>${same?`<span class="muted">${same} rekan ${esc(RLAB[w.k])}</span>`:`<span class="chip r">Satu-satunya ${esc(RLAB[w.k])}</span>`}</td>
+     <td><button class="btn sm" data-rm="${p.id}">Lepas</button></td></tr>`}).join('');
+  const free=PROJECTS.filter(p=>!(ASSIGN[p.id]||[]).some(a=>a[0]===id));
+  const html=`<div class="card" style="padding:16px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${lvChip(w)}<b>${LVL[w.lv][2]}</b></div>
+   ${w.rs.length?`<ul class="note" style="margin:8px 0 0 18px">${w.rs.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}</div>
+   <div class="tiles" style="grid-template-columns:repeat(4,1fr)"><div class="tile"><b>${w.tot}%</b><small>Alokasi (ideal ${T.ideal}%)</small></div><div class="tile"><b>${(w.tot*5/100).toFixed(1).replace('.',',')}</b><small>Mandays / minggu</small></div><div class="tile"><b>${w.its.length}</b><small>Tugas terbuka (batas ${T.tasks})</small></div><div class="tile"><b>${w.pd}</b><small>Hari-orang tersisa${w.wk?` · ±${Math.ceil(w.wk)} minggu`:''}</small></div></div>
+   <h3>Project yang bergantung pada ${esc(m.name)}</h3>
+   ${w.as.length?`<div class="scroll-x"><table><thead><tr><th>Project</th><th>Alokasi</th><th class="num">Tugas</th><th>Menahan</th><th>Cadangan peran</th><th></th></tr></thead><tbody>${rowsP}</tbody></table></div>
+   <div class="mfoot" style="margin-top:10px;padding-top:10px"><span class="muted" style="font-size:12px">Ubah angka alokasi lalu simpan. Total saat ini ${w.tot}%.</span><button class="btn pri" id="ap_save">Simpan alokasi</button></div>`:'<p class="note">Belum dialokasikan ke project mana pun.</p>'}
+   <h3>Tambahkan ke project</h3>${free.length?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="ap_p" class="in" style="flex:1;min-width:180px">${free.map(p=>`<option value="${p.id}">${esc(co(p.co).name)} · ${esc(p.name)}</option>`).join('')}</select><input type="number" class="in pct" id="ap_n" min="5" max="100" step="5" value="${({ba:50,design:50,dev:100,qa:100})[w.k]||20}">%<button class="btn" id="ap_add">Tambah</button></div>`:'<p class="note">Sudah ada di semua project.</p>'}
+   <div class="mfoot"><button class="btn" id="ap_tasks">Lihat tugasnya</button><button class="btn" id="ap_edit">Ubah anggota</button></div>`;
+  openPanel(esc(m.name),`${esc(m.role)} · ${w.as.length} project`,html,(dr,close)=>{
+    dr.classList.add('wide');
+    const q=s=>dr.querySelector(s),reopen=()=>{render();openMemberDetail(id)};
+    dr.querySelectorAll('[data-gop]').forEach(b=>b.onclick=()=>{close();state.pid=b.dataset.gop;go('board')});
+    const sv=q('#ap_save');if(sv)sv.onclick=()=>{dr.querySelectorAll('[data-ap]').forEach(i=>{const a=(ASSIGN[i.dataset.ap]||[]).find(x=>x[0]===id);if(a)a[1]=Math.max(5,Math.min(100,+i.value||5))});
+      w.as.forEach(({p})=>recalcTeam(p));toast('Alokasi disimpan'+(DB?'':' (belum permanen untuk data contoh)'));reopen()};
+    dr.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const p=PROJECTS.find(x=>x.id===b.dataset.rm),n=p.items.filter(i=>i.who===id&&i.status!=='Done').length;
+      if(n){toast(`${m.name} masih punya ${n} tugas terbuka di ${p.code}. Alihkan tugasnya dulu.`);return}
+      ASSIGN[p.id]=ASSIGN[p.id].filter(a=>a[0]!==id);recalcTeam(p);toast(`${m.name} dilepas dari ${p.code}`);reopen()});
+    const ad=q('#ap_add');if(ad)ad.onclick=()=>{const p=PROJECTS.find(x=>x.id===q('#ap_p').value);ASSIGN[p.id].push([id,Math.max(5,Math.min(100,+q('#ap_n').value||5))]);recalcTeam(p);toast(`${m.name} ditambahkan ke ${p.code}`);reopen()};
+    q('#ap_tasks').onclick=()=>openMember(id);q('#ap_edit').onclick=()=>{close();openMemberForm(id)}})}
+
+let MF=null;
+function openMemberForm(id){const m=id?mem(id):null;MF={id,name:m?m.name:'',role:m?m.role:'Backend Developer',c:m?m.c:MEM_COL[MEMBERS.length%MEM_COL.length],err:'',del:false};document.getElementById('modal').classList.add('on');renderMF()}
+function renderMF(){const d=MF,box=document.getElementById('mbox'),m=d.id?mem(d.id):null,w=m?workload(m):null;
+  box.innerHTML=`<div class="mh"><div><h2>${d.id?'Ubah anggota':'Tambah anggota'}</h2></div><button class="iconbtn" id="xm" aria-label="Tutup">✕</button></div><div class="mb"><div class="fgrid">
+   <label class="full">Nama<input class="in" id="m_name" value="${esc(d.name)}" placeholder="mis. Rani Kusuma"></label>
+   <label class="full">Peran<select id="m_role">${ROLES.map(r=>`<option ${r===d.role?'selected':''}>${r}</option>`).join('')}</select><small class="muted">Peran menentukan tarif anggaran dan ambang beban kerja (${RLAB[ROLEK(d.role)||'pm']}: ideal ${(LOAD[ROLEK(d.role)||'pm']).ideal}%).</small></label>
+   <div class="full"><span>Warna avatar</span><div class="swatches">${MEM_COL.map(c=>`<button type="button" data-sw="${c}" class="${d.c===c?'on':''}" style="background:${c}" aria-label="Warna ${c}"></button>`).join('')}</div></div></div>
+   ${d.err?`<p style="color:var(--crit);font-weight:700;margin:10px 0 0">${d.err}</p>`:''}
+   <div class="mfoot"><span style="display:flex;gap:8px">${d.id&&d.id!=='me'?(d.del?`<button class="btn" id="m_del2" style="color:var(--crit)">Ya, hapus permanen</button><button class="btn" id="m_del0">Batal hapus</button>`:`<button class="btn" id="m_del">Hapus</button>`):''}</span><span style="display:flex;gap:8px"><button class="btn" id="m_x">Batal</button><button class="btn pri" id="m_save">${d.id?'Simpan':'Tambah'}</button></span></div></div>`;
+  const q=s=>box.querySelector(s),rd=()=>{d.name=q('#m_name').value;d.role=q('#m_role').value},close=()=>{document.getElementById('modal').classList.remove('on');MF=null};
+  q('#xm').onclick=close;q('#m_x').onclick=close;q('#m_role').onchange=()=>{rd();renderMF()};
+  box.querySelectorAll('[data-sw]').forEach(b=>b.onclick=e=>{e.preventDefault();rd();d.c=b.dataset.sw;renderMF()});
+  q('#m_save').onclick=()=>{rd();const nm=d.name.trim();if(nm.length<2){d.err='Nama minimal 2 huruf.';return renderMF()}
+    if(MEMBERS.some(x=>x.id!==d.id&&x.name.toLowerCase()===nm.toLowerCase())){d.err='Nama sudah dipakai anggota lain.';return renderMF()}
+    if(d.id){const mm=mem(d.id),roleChg=mm.role!==d.role;mm.name=nm;mm.role=d.role;mm.c=d.c;if(roleChg)mAssign(d.id).forEach(a=>recalcTeam(a.p))}
+    else MEMBERS.push({id:'m'+Date.now().toString(36),name:nm,role:d.role,c:d.c,custom:true});
+    close();render();toast(d.id?'Anggota diperbarui':`${nm} ditambahkan`+(DB?'':' (belum permanen di tampilan ini)'))};
+  const dl=q('#m_del');if(dl)dl.onclick=()=>{rd();const open=m?m.id&&allItems().filter(i=>i.who===m.id&&i.status!=='Done').length:0;if(open){d.err=`${m.name} masih punya ${open} tugas terbuka. Alihkan tugasnya dulu atau lepas dari project.`;return renderMF()}d.del=true;d.err='';renderMF()};
+  const d0=q('#m_del0');if(d0)d0.onclick=()=>{d.del=false;renderMF()};
+  const d2=q('#m_del2');if(d2)d2.onclick=()=>{const mm=mem(d.id);mAssign(d.id).forEach(a=>{ASSIGN[a.p.id]=ASSIGN[a.p.id].filter(x=>x[0]!==d.id);recalcTeam(a.p)});
+    MEMBERS.splice(MEMBERS.indexOf(mm),1);if(mm.custom)DELM.push(mm.id);close();render();toast(`${mm.name} dihapus`)}}
+
+function openLoadCfg(){const box=document.getElementById('mbox'),ks=['pm','ba','design','dev','qa'];document.getElementById('modal').classList.add('on');
+  box.innerHTML=`<div class="mh"><div><h2>Ambang beban kerja per peran</h2></div><button class="iconbtn" id="xm" aria-label="Tutup">✕</button></div><div class="mb">
+   <p class="note">Beban dinilai dari total alokasi dan jumlah tugas terbuka. Ringan: sampai 60% dari ideal. Pas: sampai ideal. Padat: sampai batas. Overload: di atas batas atau terlalu banyak tugas (naik satu tingkat).</p>
+   <table><thead><tr><th>Peran</th><th>Alokasi ideal (%)</th><th>Batas maks (%)</th><th>Maks tugas terbuka</th></tr></thead><tbody>${ks.map(k=>`<tr><td>${RLAB[k]}</td>${['ideal','max','tasks'].map(f=>`<td><input class="in pct" type="number" min="1" data-lc="${k}.${f}" value="${LOAD[k][f]}"></td>`).join('')}</tr>`).join('')}</tbody></table>
+   <div class="mfoot"><button class="btn" id="lc_reset">Kembalikan standar</button><span style="display:flex;gap:8px"><button class="btn" id="lc_x">Batal</button><button class="btn pri" id="lc_save">Simpan</button></span></div></div>`;
+  const close=()=>document.getElementById('modal').classList.remove('on');box.querySelector('#xm').onclick=close;box.querySelector('#lc_x').onclick=close;
+  box.querySelector('#lc_reset').onclick=()=>{LOAD=JSON.parse(JSON.stringify(LOAD_DEF));close();render();toast('Ambang dikembalikan ke standar')};
+  box.querySelector('#lc_save').onclick=()=>{let bad=false;box.querySelectorAll('[data-lc]').forEach(i=>{const[k,f]=i.dataset.lc.split('.');LOAD[k][f]=Math.max(1,+i.value||1)});ks.forEach(k=>{if(LOAD[k].max<LOAD[k].ideal){LOAD[k].max=LOAD[k].ideal}});close();render();toast('Ambang disimpan')}}
+
+/* edit project (memakai form yang sama dengan tambah project) */
+function openEditP(id){const p=PROJECTS.find(x=>x.id===id);if(!p)return;const team={};(ASSIGN[id]||[]).forEach(a=>team[a[0]]=a[1]);
+  NP={edit:id,mode:p.parent?'sub':'project',co:p.co,newCo:false,coName:'',coColor:'',parent:p.parent||'',name:p.name,code:p.code,codeTouched:true,start:p.start,target:p.target,repo:p.repo||'',team,err:''};
+  document.getElementById('modal').classList.add('on');renderNP()}
+function updateProject(d){const p=PROJECTS.find(x=>x.id===d.edit);p.name=d.name.trim();p.code=d.code;p.start=d.start;p.target=d.target;
+  const r=d.repo.replace(/^https:\/\//,'').replace(/^www\./,'').replace(/^github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');p.repo=r?'github.com/'+r:'';
+  const nw=Object.entries(d.team).map(([m,pct])=>[m,pct]);if(JSON.stringify(nw)!==JSON.stringify(ASSIGN[p.id])){ASSIGN[p.id]=nw;recalcTeam(p)}p._bc=null;p._sc=null;return p}
 
 /* ====================== VIEW: DOCS ====================== */
 const DOCS=[

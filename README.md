@@ -2,14 +2,14 @@
 
 Sistem tracking project untuk Project Manager yang memegang **banyak klien sekaligus**. Satu tempat untuk melihat semua project, backlog, jadwal go-live, kualitas (bug/QA), dokumen (MoM, PRD, FSD) dan beban kerja tim lintas klien.
 
-> Status: **prototype v0.7.3** dengan data contoh. Semua nama klien, orang dan angka adalah fiktif.
+> Status: **prototype v0.7.4** dengan data contoh. Semua nama klien, orang dan angka adalah fiktif.
 
 ## Cara membuka
 
 Buka `index.html` langsung di browser (double-click). Tidak perlu install apa pun.
 
 - `index.html`: versi terbaru
-- `versions/v0.1/`, `versions/v0.2/`, `versions/v0.3/`, `versions/v0.4/`, `versions/v0.5/`, `versions/v0.5.1/`, `versions/v0.6/`, `versions/v0.7/`, `versions/v0.7.1/`, `versions/v0.7.2/`, `versions/v0.7.3/`: salinan tiap versi untuk perbandingan atau rollback
+- `versions/v0.1/`, `versions/v0.2/`, `versions/v0.3/`, `versions/v0.4/`, `versions/v0.5/`, `versions/v0.5.1/`, `versions/v0.6/`, `versions/v0.7/`, `versions/v0.7.1/`, `versions/v0.7.2/`, `versions/v0.7.3/`, `versions/v0.7.4/`: salinan tiap versi untuk perbandingan atau rollback
 
 ## Isi dokumentasi
 
@@ -19,7 +19,7 @@ Buka `index.html` langsung di browser (double-click). Tidak perlu install apa pu
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) | Alur kerja: dari MoM sampai go-live, integrasi GitHub, aturan branch/commit, versioning |
 | [CHANGELOG.md](CHANGELOG.md) | Perubahan di setiap versi |
 
-## Ringkasan fitur (v0.7.3)
+## Ringkasan fitur (v0.7.4)
 
 - **Dashboard portfolio**: ringkasan semua klien, kesehatan project, tugas terlambat, S-curve, top performer. Semua angka, grafik, dan kartu bisa diklik untuk melihat daftar tugas di baliknya.
 - **Perlu perhatian otomatis**: disusun dari data (project berisiko, bug kritis, tugas terlambat yang menahan tugas lain, over-alokasi, PRD menunggu persetujuan), bisa di-scroll dan dibuka semua.
@@ -48,6 +48,7 @@ Buka `index.html` langsung di browser (double-click). Tidak perlu install apa pu
 | v0.7.1 | Mode terang baru, tambah klien / project / sub project, tersimpan permanen |
 | v0.7.2 | Mode terang profesional (Slate + Indigo) |
 | v0.7.3 | Anggaran, mandays, EVM, dampak delay, fase PMI |
+| v0.7.4 | CRUD anggota, beban kerja per peran, edit project dan alokasi |
 | v0.8 | MVP: login, database, sinkron GitHub (`.gyro/`, commit, PR), MoM diproses sungguhan |
 | v0.9 | Bug triage otomatis dari GitHub Actions, traceability matrix nyata |
 | v1.0 | Laporan mingguan otomatis, portal klien read-only, simulasi belajar dari data aktual |

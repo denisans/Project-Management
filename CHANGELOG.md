@@ -79,3 +79,9 @@
 - Skenario what-if (9 pilihan) dan rekomendasi PMO otomatis.
 - Mandays per peran dan per anggota; halaman Members menampilkan perkiraan mandays per minggu.
 - Asumsi (tarif, overhead, penalti, cadangan) bisa diubah dan tersimpan untuk project buatan sendiri.
+
+## v0.7.4 (10 Des 2026)
+- Halaman Members: tambah, ubah (nama, peran, warna), dan hapus anggota. Anggota dengan tugas terbuka tidak bisa dihapus.
+- Panel detail per orang: project yang bergantung padanya, alokasi yang bisa diubah langsung, tugas rekan yang menunggu, penanda satu-satunya peran di project, lepas atau tambah ke project.
+- Indikator beban kerja per orang (Ringan, Pas, Padat, Overload) dari alokasi, tugas terbuka, dan keterlambatan, dengan ambang per peran yang bisa diubah.
+- Tombol Ubah project: nama, kode, repo, tanggal, tim dan alokasi. Komposisi simulasi dan anggaran ikut diperbarui.

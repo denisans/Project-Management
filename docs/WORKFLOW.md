@@ -181,3 +181,11 @@ Tombol **Lanjutkan di Claude ↗** memberi pesan siap tempel. Tempel di percakap
 5. Fase PMI berjalan otomatis dari tanggal dan progres, bisa diganti manual. Tiap fase punya checklist deliverable sebagai gate review.
 6. Skenario what-if membandingkan tindakan (tambah orang, geser go-live, kurangi scope, dll.) berdasarkan total biaya tim tambahan + dampak delay.
 7. Status: hijau jika proyeksi total <= BAC, kuning jika masih dalam anggaran disetujui, merah jika melebihi. Project merah muncul di Perlu perhatian.
+
+
+## 11. Anggota, beban kerja, dan edit project (v0.7.4)
+
+1. Menu **Members** → **+ Tambah anggota** atau **Ubah** di tiap baris. Peran menentukan tarif anggaran dan ambang beban.
+2. Klik nama untuk detail: project yang bergantung pada orang itu, alokasi (ubah lalu **Simpan alokasi**), tugas rekan yang menunggu, dan penanda bila ia satu-satunya di perannya.
+3. Beban kerja: Ringan (sampai 60% dari ideal), Pas (sampai ideal), Padat (sampai batas), Overload (di atas batas). Tugas terbuka di atas batas menaikkan satu tingkat. Ambang diatur lewat **Ambang beban**.
+4. Di halaman project, **Ubah project** untuk mengubah nama, kode, repo, tanggal, tim dan alokasi. Anggota yang masih punya tugas terbuka harus dialihkan dulu sebelum dilepas.
