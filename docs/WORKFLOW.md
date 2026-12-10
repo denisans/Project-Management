@@ -125,3 +125,40 @@ Setiap perubahan disimpan sebagai versi bernomor agar mudah dikembalikan.
 - Forecast go-live dan status project dihitung ulang.
 - Notifikasi muncul dengan tombol **Buka tugas**.
 - (Versi nyata) PIC mendapat notifikasi, dan file tiket dibuat di repo.
+
+## 8. MoM → PRD dibantu Claude
+
+### Ruang project
+Setiap project di tracker punya **Ruang project** (menu Docs, bagian atas daftar kiri). Isinya semua file project itu: MoM, Discovery (riwayat diskusi dengan Claude), PRD (dengan versi), dan catatan. File di sini **tersimpan permanen** dan menjadi bahan yang dibaca Claude setiap kali membantu project tersebut.
+
+### Alur
+```
+Tempel MoM baru (pilih project, judul, isi) → Simpan
+   │
+   ├── "Buat PRD otomatis"  → draft PRD dari template (poin bernomor di MoM jadi REQ), status Draft
+   │
+   └── "✦ Dibantu Claude"   → panel chat terbuka
+          1. Claude membaca MoM + file di ruang project + backlog project
+          2. Claude mengajukan maks. 5 pertanyaan discovery, masing-masing dengan rekomendasi
+          3. Anda menjawab / minta draft ("Buat draft PRD sekarang")
+          4. Claude menulis PRD lengkap: Objective, Success Metrics, User Journey,
+             Requirements (REQ/AC lanjut dari nomor terakhir), Di luar scope, Pertanyaan terbuka
+          5. Revisi lewat chat atau tombol cepat (sederhanakan bahasa, perjelas AC)
+          6. "Setujui draft terakhir sebagai PRD" → PRD vN tersimpan (status Disetujui)
+             + riwayat diskusi tersimpan sebagai file Discovery
+```
+
+### Revisi dan versi
+- Buka PRD di Ruang project → **✦ Revisi dengan Claude** → hasil yang disetujui menjadi **versi berikutnya** (v2, v3, ...). Versi lama tetap ada dan bisa dibuka dari baris "Versi".
+- Chat per MoM/PRD ikut tersimpan, jadi bisa dilanjutkan kapan saja.
+
+### Lanjutkan di Claude
+Tombol **Lanjutkan di Claude ↗** memberi pesan siap tempel. Tempel di percakapan Claude (Cowork). Claude membaca ruang project langsung dari database tracker, merapikan PRD bersama Anda, lalu setelah Anda oke:
+1. Menjadikan PRD **artifact dokumen** tersendiri (bisa dibagikan, unduh Word/PDF).
+2. Push PRD ke GitHub di `.gyro/<project>/prd.md` (tanpa credit Claude).
+
+### Catatan
+- Pertama kali tracker memanggil Claude akan muncul permintaan izin. Pemakaian dihitung ke akun Claude Anda.
+- Hanya pemilik dan editor artifact yang bisa menyimpan file di ruang project; orang yang diberi akses lihat hanya bisa membaca.
+- Claude tidak bisa membuat Claude Project baru di claude.ai secara otomatis, jadi Ruang project di tracker yang berfungsi sebagai "project" per klien.
+

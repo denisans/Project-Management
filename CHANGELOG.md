@@ -47,3 +47,11 @@
 - Sebelum simpan: ID tiket otomatis, saran nama branch GitHub, pergeseran go-live P80, dan peringatan.
 - Tugas baru langsung tampil di semua tampilan dan forecast dihitung ulang. Notifikasi dengan tombol "Buka tugas".
 - Dokumentasi alur di `docs/WORKFLOW.md` bagian 7.
+
+## v0.7 (10 Des 2026)
+- **Ruang project** di menu Docs: file per project (MoM, Discovery, PRD berversi) yang tersimpan permanen di database tracker.
+- **Tempel MoM baru** untuk project mana pun.
+- **✦ Dibantu Claude**: chat dengan Claude langsung di tracker. Claude membaca MoM dan file project, mengajukan pertanyaan discovery, menyusun PRD, dan merevisi lewat chat. Draft yang disetujui disimpan sebagai PRD vN.
+- **Buat PRD otomatis**: draft PRD dari template tanpa Claude.
+- **Revisi dengan Claude** membuat versi PRD berikutnya; versi lama tetap bisa dibuka.
+- **Lanjutkan di Claude**: pesan siap tempel untuk melanjutkan di percakapan Claude, lalu dijadikan artifact dokumen dan di-push ke GitHub.

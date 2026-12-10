@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM Tracker v0.6</title>
+<title>PM Tracker v0.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -357,6 +357,26 @@ button.tl-dh:hover{background:var(--surface-2)}
 .toast.act2{pointer-events:auto;display:flex;align-items:center;gap:10px}
 .toast button{border:0;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer}
 @media (max-width:820px){.mth,.fgrid{grid-template-columns:1fr}.bt{grid-template-columns:auto 1fr}}
+/* v0.7: ruang project + Claude */
+.drawer.wide{width:min(720px,calc(100% - 36px))}
+.roomh{display:flex;flex-direction:column;gap:6px;padding:2px 2px 4px}
+.roomh select{width:100%}
+.vers{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:12px}
+.vers button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer}
+.vers button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mdbody{border-top:1px solid var(--line);padding-top:6px}
+.mdh{margin:16px 0 8px}
+.chatlog{flex:1;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:92%;border-radius:16px;padding:10px 14px;font-size:13.5px;line-height:1.5}
+.bub p{margin:0 0 6px}.bub ul,.bub ol{margin:4px 0 8px;padding-left:18px}.bub table{font-size:12.5px}
+.bub.user{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}
+.bub.assistant{align-self:flex-start;background:var(--surface);border:1px solid var(--line)}
+.bub.busy{opacity:.7}
+.chatq{display:flex;gap:6px;flex-wrap:wrap;padding:8px 20px 0}
+.chatin{display:flex;gap:8px;padding:10px 20px;align-items:flex-end}
+.chatin textarea{min-height:60px;max-height:160px;flex:1;font-family:var(--font-body);font-size:13.5px}
+.chatft{display:flex;justify-content:space-between;gap:8px;padding:10px 20px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.cbox{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;white-space:pre-wrap}
 /* drawer */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -690,7 +710,7 @@ const isLate = it=>it.status!=='Done' && it.due<TODAY;
 const GLOBAL=[['dashboard','Dashboard','grid'],['mytasks','Tugas saya','check'],['docs','Docs','doc'],['members','Members','users']];
 const PVIEWS=[['board','Board'],['table','Tabel'],['calendar','Kalender'],['gantt','Timeline'],['qa','QA & bugs'],['simulator','Simulasi']];
 const ALLV=[...GLOBAL.map(v=>v[0]),...PVIEWS.map(v=>v[0])];
-let state={sc:{mode:'all',ids:[]},rag:null,sp:'week',spOff:0,spAll:false,view:'dashboard',pid:'nfp',scurve:'all',baseline:true,mode:'dark',q:'',pview:'grid',cal:{y:2026,m:10},collapsed:{},doc:'d1'};
+let state={room:'wms',comp:{title:'',body:''},sc:{mode:'all',ids:[]},rag:null,sp:'week',spOff:0,spAll:false,view:'dashboard',pid:'nfp',scurve:'all',baseline:true,mode:'dark',q:'',pview:'grid',cal:{y:2026,m:10},collapsed:{},doc:'d1'};
 function proj(){return PROJECTS.find(p=>p.id===state.pid)}
 function co(id){return COMPANIES.find(c=>c.id===id)}
 const isP = v=>PVIEWS.some(x=>x[0]===v);
@@ -733,7 +753,7 @@ function renderSide(){
     <div class="sec">Tampilan</div>
     <div class="modes"><button data-mode="light" class="${state.mode==='light'?'on':''}" aria-label="Mode terang">${ico('sun',16)}</button><button data-mode="dark" class="${state.mode==='dark'?'on':''}" aria-label="Mode gelap">${ico('moon',16)}</button></div>
     <button class="newp" id="newp"><span class="plus">+</span><b>Tambah project baru</b><small>Hubungkan repo GitHub klien</small></button>
-    <span class="muted mono" style="font-size:11px">v0.6 · prototype · data contoh</span>
+    <span class="muted mono" style="font-size:11px">v0.7 · prototype · data contoh</span>
    </div>`;
   const qi=document.getElementById('q'); qi.oninput=()=>{state.q=qi.value;renderSide();const n=document.getElementById('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   document.querySelectorAll('[data-cli]').forEach(b=>b.onclick=()=>openClient(b.dataset.cli));
@@ -769,7 +789,7 @@ function render(){
 /* ====================== DRAWER DETAIL TUGAS ====================== */
 function openTask(id){
   const f=findItem(id); if(!f) return; const {it,p}=f;
-  const dr=document.getElementById('drawer'), sc=document.getElementById('scrim');
+  const dr=document.getElementById('drawer'), sc=document.getElementById('scrim'); dr.classList.remove('wide');
   const pct=Math.round(it.pd/7*100);
   dr.innerHTML=`<div class="dh"><span style="display:flex;align-items:center;gap:10px"><span class="chip ${it.status==='Done'?'g':isLate(it)?'r':'x'}">${it.status==='Done'?'Selesai':isLate(it)?'Terlambat':it.status}</span><span class="mono muted">${it.id}</span>${backFn?'<button class="btn sm" id="bk">‹ Kembali</button>':''}</span><button class="iconbtn" id="xdr" aria-label="Tutup">✕</button></div>
   <div class="db">
@@ -805,7 +825,7 @@ function openTask(id){
   document.getElementById('dn').onclick=()=>{it.status=it.status==='Done'?'In Progress':'Done';it.pd=PHASE_DONE[it.status];p._fcKey=null;render();close();toast(it.status==='Done'?`${it.id} selesai`:`${it.id} dibuka kembali`)};
   dr.querySelectorAll('[data-ph]').forEach(c=>c.onchange=()=>{const n=dr.querySelectorAll('[data-ph]:checked').length;const st=n>=7?'Done':n>=4?'QA':n>=3?'Review':n>=2?'In Progress':n>=1?'To Do':'Backlog';it.status=st;it.pd=PHASE_DONE[st];p._fcKey=null;render();openTask(id)});
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('modal').classList.contains('on')){closeAdd();return}document.getElementById('drawer').classList.remove('on');document.getElementById('scrim').classList.remove('on')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(CH){CH.ctrl&&CH.ctrl.abort();CH=null}document.getElementById('drawer').classList.remove('wide');if(document.getElementById('modal').classList.contains('on')){closeAdd();return}document.getElementById('drawer').classList.remove('on');document.getElementById('scrim').classList.remove('on')}});
 
 /* ====================== VIEW: GANTT ====================== */
 function vGantt(){
@@ -1033,7 +1053,7 @@ function bindSched(){
 let backFn=null;
 const CMP=['#6c63ff','#d4980f','#e0564a','#2f9e63','#2f86d6','#b4589c'];
 function openPanel(title,sub,html,bind){
-  const dr=document.getElementById('drawer'), sc=document.getElementById('scrim');
+  const dr=document.getElementById('drawer'), sc=document.getElementById('scrim'); dr.classList.remove('wide');
   dr.innerHTML=`<div class="dh"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:17px">${title}</b>${sub?`<small class="muted">${sub}</small>`:''}</span><button class="iconbtn" id="xdr" aria-label="Tutup">✕</button></div><div class="db">${html}</div>`;
   dr.classList.add('on'); sc.classList.add('on');
   const close=()=>{dr.classList.remove('on');sc.classList.remove('on');backFn=null};
@@ -1245,6 +1265,169 @@ function bindAdd(){
 }
 function toastAction(msg,label,fn){const t=document.getElementById('toast');t.innerHTML=`${msg} <button id="tact">${label}</button>`;t.classList.add('on','act2');document.getElementById('tact').onclick=()=>{t.classList.remove('on');fn()};clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on','act2'),6000)}
 
+/* ====================== RUANG PROJECT + CLAUDE (v0.7) ====================== */
+let DB=null, SAMPLE=null; const ROOMS={}; let CH=null;
+(async()=>{ if(!(window.claude&&claude.use)) return; try{DB=await claude.use('db')}catch(e){} try{SAMPLE=await claude.use('sample')}catch(e){} if(state.view==='docs')render(); })();
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function md(src){const L=esc(src).split('\n');let h='',i=0;const inl=t=>t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<span class="mono">$1</span>');
+  while(i<L.length){const l=L[i];
+    if(/^\s*\|/.test(l)){const rows=[];while(i<L.length&&/^\s*\|/.test(L[i])){rows.push(L[i]);i++}const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());const body=rows.filter(r=>!/^\s*\|[\s:|-]+\|\s*$/.test(r));if(!body.length)continue;
+      h+=`<div class="scroll-x"><table><thead><tr>${cells(body[0]).map(c=>`<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${body.slice(1).map(r=>`<tr>${cells(r).map(c=>`<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;continue}
+    if(/^#{1,4} /.test(l)){const n=Math.min(l.match(/^#+/)[0].length+1,4);h+=`<h${n} class="mdh">${inl(l.replace(/^#+ /,''))}</h${n}>`}
+    else if(/^\s*([-*]|\d+\.) /.test(l)){const ol=/^\s*\d+\./.test(l);const it=[];while(i<L.length&&/^\s*([-*]|\d+\.) /.test(L[i])){it.push(L[i].replace(/^\s*([-*]|\d+\.) /,''));i++}h+=`<${ol?'ol':'ul'}>${it.map(x=>`<li>${inl(x)}</li>`).join('')}</${ol?'ol':'ul'}>`;continue}
+    else if(l.trim())h+=`<p>${inl(l)}</p>`;
+    i++}
+  return h}
+function watchRoom(pid){
+  if(ROOMS[pid]&&(ROOMS[pid].sub||!DB))return; const local=ROOMS[pid]?ROOMS[pid].files:[]; ROOMS[pid]={files:local,loaded:!DB,err:'',sub:!!DB}; if(!DB)return;
+  const t=setTimeout(()=>{if(!ROOMS[pid].loaded){ROOMS[pid].err='Ruang project belum bisa dimuat. Coba buka ulang halaman.';rr()}},10000);
+  try{DB.collection('rooms/'+pid+'/files').onSnapshot(snap=>{clearTimeout(t);ROOMS[pid].files=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));ROOMS[pid].loaded=true;ROOMS[pid].err='';rr()},err=>{clearTimeout(t);ROOMS[pid].err='Gagal memuat ruang project.';rr()})}catch(e){clearTimeout(t);ROOMS[pid].err='Gagal memuat ruang project.'}
+}
+function rr(){if(state.view==='docs'&&!document.activeElement?.closest?.('.comp'))render()}
+async function saveFile(pid,f){const id=f.id||('f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));const data={...f,at:new Date().toISOString(),by:'Denis'};delete data.id;
+  if(DB){await DB.doc('rooms/'+pid+'/files/'+id).set(data)} else {watchRoom(pid);const R=ROOMS[pid];R.files=R.files.filter(x=>x.id!==id);R.files.unshift({id,...data})}
+  return id}
+function roomFile(pid,id){return (ROOMS[pid]?.files||[]).find(f=>f.id===id)}
+function maxReq(p){let n=0;p.items.forEach(i=>{const m=/REQ-(\d+)/.exec(i.ref||'');if(m)n=Math.max(n,+m[1])});(ROOMS[p.id]?.files||[]).forEach(f=>{(String(f.body||'').match(/REQ-(\d+)/g)||[]).forEach(r=>n=Math.max(n,+r.slice(4)))});return n}
+function autoPRD(p,title,mom){let n=maxReq(p);const pts=mom.split('\n').map(l=>l.trim()).filter(l=>/^\d+\./.test(l)).map(l=>l.replace(/^\d+\.\s*/,''));
+  const rows=pts.filter(x=>!/^risiko/i.test(x)).map(x=>`| REQ-${String(++n).padStart(3,'0')} | ${x.replace(/\|/g,'/')} | (isi acceptance criteria) |`).join('\n');
+  const risk=pts.filter(x=>/risiko/i.test(x)).map(x=>`- ${x}`).join('\n');
+  return `# PRD: ${title}\n\n## Objective\n(Tulis satu kalimat tujuan utama.)\n\n## Success Metrics\n| Metrik | Baseline | Target |\n|---|---|---|\n| (isi metrik) | belum diketahui | (isi target) |\n\n## User Journey\n(Gambarkan alur pengguna dari awal sampai selesai.)\n\n## Requirements\n| ID | Requirement | Acceptance criteria |\n|---|---|---|\n${rows||'| REQ-'+String(n+1).padStart(3,'0')+' | (isi) | (isi) |'}\n\n## Di luar scope\n- (isi)\n\n## Pertanyaan terbuka\n- Baseline metrik belum diketahui\n${risk}`}
+const TYPEC={MoM:'p1',PRD:'p2',Discovery:'p4',Catatan:'p3'};
+function roomList(){const pid=state.room;watchRoom(pid);const R=ROOMS[pid];const p=PROJECTS.find(x=>x.id===pid);
+  let h=`<div class="roomh"><b>Ruang project</b><select id="roomSel" aria-label="Pilih ruang project">${PROJECTS.map(x=>`<option value="${x.id}" ${x.id===pid?'selected':''}>${x.name}</option>`).join('')}</select><small class="muted">${co(p.co).name} · file yang dibaca Claude untuk project ini${DB?'':' · penyimpanan permanen tidak tersedia di tampilan ini, file hanya bertahan selama halaman terbuka'}</small></div>
+   <button id="newMom" style="align-items:center;border-style:dashed;color:var(--muted)">+ Tempel MoM baru</button>`;
+  if(R.err)h+=`<p class="note" style="color:var(--crit)">${esc(R.err)}</p>`;else if(!R.loaded)h+=`<p class="note">Memuat ruang project…</p>`;
+  else if(!R.files.length)h+=`<p class="note">Belum ada file. Tempel MoM untuk memulai.</p>`;
+  else h+=R.files.map(f=>`<button data-rf="${esc(f.id)}" class="${state.doc==='f:'+f.id?'on':''}"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="chip" style="background:var(--${TYPEC[f.type]||'p2'});color:var(--p-ink);border:1px solid var(--line)">${esc(f.type)}${f.version?' v'+esc(f.version):''}</span><small>${esc(String(f.at||'').slice(0,10))}</small>${f.status?`<span class="chip ${f.status==='Disetujui'?'g':'n'}">${esc(f.status)}</span>`:''}</span><b>${esc(f.title)}</b></button>`).join('');
+  return h}
+function roomRight(){const pid=state.room;const p=PROJECTS.find(x=>x.id===pid);
+  if(state.doc==='new'){const c=state.comp;return `<div class="card doc comp"><span class="muted" style="font-size:12px">Ruang project · ${co(p.co).name} · ${p.name}</span><h2>Tempel MoM baru</h2>
+    <div class="fgrid" style="margin-top:12px"><label>Project<select id="c_pid">${PROJECTS.map(x=>`<option value="${x.id}" ${x.id===pid?'selected':''}>${x.name} · ${co(x.co).name}</option>`).join('')}</select></label><label>Judul meeting<input class="in" id="c_title" value="${esc(c.title)}" placeholder="mis. Weekly sync 18 Nov"></label>
+    <label class="full">Isi MoM<textarea id="c_body" style="min-height:240px" placeholder="Tempel notulen meeting di sini">${esc(c.body)}</textarea></label></div>
+    <div class="mfoot"><button class="btn" id="c_cancel">Batal</button><button class="btn pri" id="c_save">Simpan MoM</button></div></div>`}
+  const f=roomFile(pid,state.doc.slice(2)); if(!f) return `<div class="card doc"><p class="note">File tidak ditemukan atau masih dimuat.</p></div>`;
+  const vers=(ROOMS[pid].files||[]).filter(x=>x.type===f.type&&x.title===f.title).sort((a,b)=>(b.version||0)-(a.version||0));
+  const acts=f.type==='MoM'?`<button class="btn pri" data-ask="${esc(f.id)}">✦ Dibantu Claude</button><button class="btn" data-auto="${esc(f.id)}">Buat PRD otomatis</button>`
+    :f.type==='PRD'?`<button class="btn pri" data-rev="${esc(f.id)}">✦ Revisi dengan Claude</button>${f.status!=='Disetujui'?`<button class="btn" data-appr="${esc(f.id)}">Setujui PRD</button>`:''}<button class="btn" data-cont="${esc(f.id)}">Lanjutkan di Claude ↗</button>`:'';
+  return `<div class="card doc"><span class="muted" style="font-size:12px">Ruang project · ${co(p.co).name} · ${p.name} · ${esc(f.type)} · ${esc(String(f.at||'').slice(0,16).replace('T',' '))}</span>
+    <h2>${esc(f.title)}</h2><span style="display:flex;gap:6px;flex-wrap:wrap">${f.version?`<span class="chip x">Versi ${esc(f.version)}</span>`:''}${f.status?`<span class="chip ${f.status==='Disetujui'?'g':'a'}">${esc(f.status)}</span>`:''}${f.byClaude?'<span class="chip n">✦ disusun bersama Claude</span>':''}</span>
+    ${acts?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0">${acts}</div>`:''}
+    ${vers.length>1?`<div class="vers"><span class="muted">Versi:</span>${vers.map(v=>`<button data-rf="${esc(v.id)}" class="${v.id===f.id?'on':''}">v${esc(v.version)}</button>`).join('')}</div>`:''}
+    <div class="mdbody">${f.type==='MoM'?`<p style="white-space:pre-wrap">${esc(f.body)}</p>`:f.type==='Discovery'?(f.messages||[]).map(m=>`<div class="bub ${m.role}">${m.role==='user'?`<p style="white-space:pre-wrap">${esc(m.content)}</p>`:md(m.content)}</div>`).join(''):md(f.body||'')}</div></div>`}
+function bindRoom(){
+  const q=id=>document.getElementById(id);
+  const rs=q('roomSel');if(rs)rs.onchange=()=>{state.room=rs.value;if(state.doc.startsWith('f:'))state.doc='new';render()};
+  const nm=q('newMom');if(nm)nm.onclick=()=>{state.comp={title:'',body:''};state.doc='new';render()};
+  document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{state.doc='f:'+b.dataset.rf;render()});
+  if(q('c_save')){
+    const sync=()=>{state.comp={title:q('c_title').value,body:q('c_body').value}};q('c_title').oninput=sync;q('c_body').oninput=sync;
+    q('c_pid').onchange=()=>{sync();state.room=q('c_pid').value;render()};
+    q('c_cancel').onclick=()=>{state.doc='d1';render()};
+    q('c_save').onclick=async()=>{sync();const c=state.comp;if(!c.title.trim()||!c.body.trim()){toast('Isi judul dan MoM dulu');return}
+      q('c_save').disabled=true;try{const id=await saveFile(state.room,{type:'MoM',title:c.title.trim(),body:c.body});state.comp={title:'',body:''};state.doc='f:'+id;render();toast('MoM tersimpan di ruang project')}catch(e){q('c_save').disabled=false;toast('Gagal menyimpan. Coba lagi.')}}}
+  document.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{const f=roomFile(state.room,b.dataset.ask);openChat({pid:state.room,momId:f.id,momText:f.body,title:f.title})});
+  document.querySelectorAll('[data-auto]').forEach(b=>b.onclick=async()=>{const f=roomFile(state.room,b.dataset.auto);const p=PROJECTS.find(x=>x.id===state.room);const title=f.title;const v=1+Math.max(0,...ROOMS[state.room].files.filter(x=>x.type==='PRD'&&x.title===title).map(x=>+x.version||0));
+    const id=await saveFile(state.room,{type:'PRD',title,body:autoPRD(p,title,f.body),version:v,status:'Draft',from:f.id});state.doc='f:'+id;render();toast('Draft PRD dibuat dari template. Lengkapi atau revisi dengan Claude.')});
+  document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const f=roomFile(state.room,b.dataset.rev);openChat({pid:state.room,prd:f,title:f.title})});
+  document.querySelectorAll('[data-appr]').forEach(b=>b.onclick=async()=>{const f=roomFile(state.room,b.dataset.appr);await saveFile(state.room,{...f,status:'Disetujui'});toast(`PRD v${f.version} disetujui`)});
+  document.querySelectorAll('[data-cont]').forEach(b=>b.onclick=()=>openContinue(state.room,roomFile(state.room,b.dataset.cont)));
+}
+function openContinue(pid,f){const p=PROJECTS.find(x=>x.id===pid);
+  const txt=`Lanjutkan PRD "${f.title}" versi ${f.version} dari PM Tracker (ruang project: ${pid}, file: ${f.id}). Baca ruang project ${p.name} di tracker, rapikan PRD-nya bersama saya, lalu setelah saya oke jadikan artifact dokumen dan push ke GitHub (.gyro/).`;
+  openPanel('Lanjutkan di Claude',`${p.name} · PRD v${f.version}`,`<p style="margin:0">Salin pesan ini, lalu tempel di percakapan Claude (Cowork) tempat tracker ini dibuat. Claude akan membaca seluruh ruang project dari tracker, mengajak Anda merapikan PRD, dan setelah Anda oke menjadikannya <b>artifact dokumen</b> (bisa diunduh Word/PDF) serta push ke GitHub.</p>
+    <div class="cbox mono" id="contTxt"></div><button class="btn pri" id="cpy">Salin pesan</button>
+    <p class="note">Buka Claude: <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a>. Link tidak bisa mengisi pesan otomatis, jadi tempel pesannya manual.</p>`,
+    dr=>{dr.querySelector('#contTxt').textContent=txt;dr.querySelector('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Pesan disalin')}catch(e){toast('Tidak bisa menyalin otomatis. Blok teksnya lalu salin manual.')}}})}
+/* ---------- chat dengan Claude ---------- */
+function sysPrompt(p,ctx){const R=ROOMS[p.id]?.files||[];
+  const files=R.filter(f=>f.type!=='Discovery').slice(0,5).map(f=>`### ${f.type}${f.version?' v'+f.version:''}: ${f.title}\n${String(f.body||'').slice(0,2500)}`).join('\n\n');
+  return `Kamu adalah Business Analyst senior yang membantu Denis (Project Manager, non-teknis) menyusun PRD. Selalu jawab dalam Bahasa Indonesia yang ringkas dan jelas.
+
+KONTEKS PROJECT
+Klien: ${co(p.co).name}. Project: ${p.name} (kode ${p.code}). Target go-live: ${fmt(D(p.target))}.
+REQ terakhir yang sudah dipakai: REQ-${String(maxReq(p)).padStart(3,'0')}. Nomori requirement baru melanjutkan dari situ, AC juga bernomor (AC-xxx).
+Backlog yang sudah ada: ${p.items.map(i=>`${i.id} ${i.title} (${i.ref})`).slice(0,30).join('; ')}.
+
+FILE DI RUANG PROJECT
+${files||'(belum ada)'}
+
+${ctx}
+
+CARA KERJA
+1. Kalau informasi belum cukup, ajukan maksimal 5 pertanyaan discovery bernomor. Setiap pertanyaan disertai "Rekomendasi:" jawaban yang kamu sarankan.
+2. Kalau Denis menjawab, berkata lanjut, atau meminta draft, tulis PRD lengkap dalam Markdown dengan format persis:
+# PRD: <judul>
+## Objective
+<satu kalimat>
+## Success Metrics
+| Metrik | Baseline | Target |
+## User Journey
+## Requirements
+| ID | Requirement | Acceptance criteria |
+## Di luar scope
+## Pertanyaan terbuka
+3. Jangan mengarang angka baseline. Tulis "belum diketahui" dan masukkan ke Pertanyaan terbuka.
+4. Saat merevisi, tulis ulang PRD lengkap (bukan potongan) supaya bisa langsung disimpan.`}
+async function openChat(o){
+  const p=PROJECTS.find(x=>x.id===o.pid);const cid=o.momId?('c-'+o.momId):('c-'+(o.prd?o.prd.id:Date.now()));
+  CH={pid:o.pid,cid,title:o.title,momId:o.momId||o.prd?.from||null,messages:[],busy:false,ctx:o.prd?`PRD YANG SEDANG DIREVISI (versi ${o.prd.version}):\n${o.prd.body}`:`MoM YANG DIPROSES:\n${o.momText}`};
+  if(DB){try{const s=await DB.doc('rooms/'+o.pid+'/chats/'+cid).get();if(s.exists&&Array.isArray(s.data().messages))CH.messages=[...s.data().messages]}catch(e){}}
+  renderChat();
+  if(!CH.messages.length) sendChat(o.prd?'Saya ingin merevisi PRD ini. Ringkas isinya dalam 3 poin, lalu tanyakan apa yang mau diubah.':'Tolong pelajari MoM ini. Ajukan pertanyaan discovery yang perlu dijawab sebelum PRD disusun.');
+}
+function lastPRD(){for(let i=CH.messages.length-1;i>=0;i--){const m=CH.messages[i];if(m.role==='assistant'&&/^# PRD/m.test(m.content))return m.content.slice(m.content.search(/^# PRD/m))}return null}
+function renderChat(){
+  const dr=document.getElementById('drawer'),sc=document.getElementById('scrim');const p=PROJECTS.find(x=>x.id===CH.pid);
+  dr.classList.add('wide');
+  dr.innerHTML=`<div class="dh"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:17px">✦ Dibantu Claude</b><small class="muted">${esc(p.name)} · ${esc(CH.title)}</small></span><button class="iconbtn" id="xdr" aria-label="Tutup">✕</button></div>
+   <div class="chatlog" id="chatlog">${SAMPLE?'':`<p class="note" style="color:var(--crit)">Claude belum bisa dipanggil dari tampilan ini (izin belum diberikan atau sedang dibuka di luar claude.ai). Gunakan "Buat PRD otomatis", atau "Lanjutkan di Claude".</p>`}</div>
+   <div class="chatq"><button class="btn sm" data-qk="draft">Buat draft PRD sekarang</button><button class="btn sm" data-qk="simple">Sederhanakan bahasanya</button><button class="btn sm" data-qk="ac">Perjelas acceptance criteria</button></div>
+   <div class="chatin"><textarea id="chatTxt" placeholder="Jawab pertanyaan Claude atau minta perubahan…" aria-label="Pesan ke Claude"></textarea><button class="btn pri" id="chatSend">Kirim</button></div>
+   <div class="chatft"><button class="btn" id="chatSave" ${lastPRD()?'':'disabled'}>Setujui draft terakhir sebagai PRD</button><button class="btn" id="chatCont">Lanjutkan di Claude ↗</button></div>`;
+  dr.classList.add('on');sc.classList.add('on');
+  const log=dr.querySelector('#chatlog');
+  CH.messages.forEach(m=>log.appendChild(bubble(m)));log.scrollTop=log.scrollHeight;
+  const close=()=>{dr.classList.remove('on','wide');sc.classList.remove('on');if(CH&&CH.ctrl)CH.ctrl.abort();CH=null};
+  dr.querySelector('#xdr').onclick=close;sc.onclick=close;
+  const send=()=>{const t=dr.querySelector('#chatTxt').value.trim();if(!t||CH.busy)return;dr.querySelector('#chatTxt').value='';sendChat(t)};
+  dr.querySelector('#chatSend').onclick=send;dr.querySelector('#chatTxt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+  const QK={draft:'Saya rasa cukup. Tolong susun draft PRD lengkap sekarang dengan asumsi terbaikmu, dan catat yang belum pasti di Pertanyaan terbuka.',simple:'Tolong tulis ulang PRD lengkap dengan bahasa yang lebih sederhana untuk klien non-teknis.',ac:'Tolong tulis ulang PRD lengkap dengan acceptance criteria yang lebih spesifik dan bisa diuji (format Given/When/Then singkat).'};
+  dr.querySelectorAll('[data-qk]').forEach(b=>b.onclick=()=>{if(!CH.busy)sendChat(QK[b.dataset.qk])});
+  dr.querySelector('#chatSave').onclick=approveChat;
+  dr.querySelector('#chatCont').onclick=async()=>{const body=lastPRD();if(!body){toast('Belum ada draft PRD di chat. Minta Claude membuat draft dulu.');return}const f=await savePRDfromChat('Draft');const pid=CH.pid;close();openContinue(pid,f)};
+}
+function bubble(m){const d=document.createElement('div');d.className='bub '+m.role;if(m.role==='user'){const pp=document.createElement('p');pp.style.whiteSpace='pre-wrap';pp.textContent=m.content;d.appendChild(pp)}else d.innerHTML=md(m.content);return d}
+async function sendChat(text){
+  if(!CH)return; const dr=document.getElementById('drawer'),log=dr.querySelector('#chatlog');
+  CH.messages.push({role:'user',content:text});log.appendChild(bubble({role:'user',content:text}));
+  if(!SAMPLE){CH.messages.pop();toast('Claude belum bisa dipanggil dari tampilan ini');return}
+  const out=bubble({role:'assistant',content:'Claude sedang berpikir…'});out.classList.add('busy');log.appendChild(out);log.scrollTop=log.scrollHeight;
+  CH.busy=true;dr.querySelector('#chatSend').disabled=true;CH.ctrl=new AbortController();
+  const p=PROJECTS.find(x=>x.id===CH.pid);const sys=sysPrompt(p,CH.ctx);
+  const msgs=CH.messages.slice(-24).map((m,i)=>({role:m.role,content:m.content}));
+  while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+  msgs[0]={role:'user',content:sys+'\n\n---\nPESAN DENIS:\n'+msgs[0].content};
+  try{
+    const r=await SAMPLE(msgs,{cache:false,modelTier:'default',signal:CH.ctrl.signal,onText:({text})=>{out.innerHTML=md(text||'…');log.scrollTop=log.scrollHeight}});
+    if(!CH)return;
+    out.classList.remove('busy');out.innerHTML=md(r.text);CH.messages.push({role:'assistant',content:r.text});
+    if(DB){try{await DB.doc('rooms/'+CH.pid+'/chats/'+CH.cid).set({title:CH.title,momId:CH.momId,messages:CH.messages.slice(-40),at:new Date().toISOString()})}catch(e){}}
+    dr.querySelector('#chatSave').disabled=!lastPRD();
+  }catch(e){if(!CH)return;out.classList.remove('busy');CH.messages.pop();
+    out.innerHTML=`<p style="color:var(--crit)">${e&&e.code==='rate_limited'?'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.':e&&e.code==='not_granted'?'Izin memanggil Claude belum diberikan.':'Claude tidak bisa menjawab saat ini. Coba lagi.'}</p>`}
+  finally{if(CH){CH.busy=false;dr.querySelector('#chatSend').disabled=false}}
+}
+async function savePRDfromChat(status){
+  const body=lastPRD();const m=/^# PRD:\s*(.+)$/m.exec(body);const title=(m?m[1]:CH.title).trim();
+  const R=ROOMS[CH.pid]?.files||[];const v=1+Math.max(0,...R.filter(x=>x.type==='PRD'&&x.title===title).map(x=>+x.version||0));
+  const id=await saveFile(CH.pid,{type:'PRD',title,body,version:v,status,from:CH.momId,byClaude:true});
+  await saveFile(CH.pid,{id:'disc-'+CH.cid,type:'Discovery',title:'Diskusi: '+CH.title,messages:CH.messages.slice(-40),body:''});
+  return {id,title,version:v}}
+async function approveChat(){if(!lastPRD()){toast('Belum ada draft PRD di chat');return}
+  const pid=CH.pid;const f=await savePRDfromChat('Disetujui');const dr=document.getElementById('drawer');dr.classList.remove('on','wide');document.getElementById('scrim').classList.remove('on');CH=null;
+  state.room=pid;state.doc='f:'+f.id;go('docs');toast(`PRD "${f.title}" v${f.version} disetujui dan tersimpan di ruang project`)}
+
 /* ====================== VIEW: DASHBOARD ====================== */
 function vDash(){
   const all=PROJECTS.map(p=>({p,s:stats(p)})); const items=allItems();
@@ -1440,13 +1623,16 @@ Action:
 - Eka siapkan skenario test stock opname (27 Nov)`;
 const RETRO=[{t:'Notifikasi WhatsApp rilis tepat waktu',c:true},{t:'Feedback UAT internal terkumpul sebelum sprint review',c:true},{t:'Bug kritis selesai dalam 48 jam',c:false},{t:'Estimasi item L lebih akurat (meleset 40%)',c:false}];
 const BAST=[['Semua skenario UAT tertulis',1],['Data uji dari klien tersedia',1],['Lingkungan UAT siap',1],['Akun user UAT dibuat',1],['Bug kritis = 0',1],['Dokumen BAST disiapkan',0],['Jadwal sign-off dengan klien',0],['Rencana hypercare 2 minggu',0]];
+function docsShell(right){const typeC={MoM:'p1',PRD:'p2',FSD:'p5',Retrospective:'p3',Checklist:'p4'};
+  return `<div class="docs"><div class="dl">${roomList()}<div class="lgrp" style="padding-top:16px">Contoh dokumen</div>${DOCS.map(x=>{const pp=PROJECTS.find(q=>q.id===x.pid);return `<button data-doc="${x.id}" class="${x.id===state.doc?'on':''}"><span style="display:flex;gap:6px;align-items:center"><span class="chip" style="background:var(--${typeC[x.type]});color:var(--p-ink);border:1px solid var(--line)">${x.type}</span><small>${x.date}</small></span><b>${x.title}</b><small>${co(pp.co).name} · ${pp.name}</small></button>`}).join('')}</div>${right}</div>`}
 function vDocs(){
+  if(state.doc==='new'||state.doc.startsWith('f:')) return docsShell(roomRight());
   const d=DOCS.find(x=>x.id===state.doc); const p=PROJECTS.find(x=>x.id===d.pid);
   const typeC={MoM:'p1',PRD:'p2',FSD:'p5',Retrospective:'p3',Checklist:'p4'};
   let body='';
   if(d.type==='MoM') body=`<p class="muted">Tempel notulen meeting, lalu proses. Sistem mengekstrak keputusan, action item dan risiko, lalu menjalankan skill Gyrospec (discovery → PRD → FSD).</p>
    <label for="momTxt" class="note" style="display:block;margin:10px 0 6px">Isi MoM</label><textarea id="momTxt">${SAMPLE_MOM}</textarea>
-   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" id="proc">Proses MoM</button><span class="demo">Hasil di prototype ini contoh tetap</span></div><div id="momOut"></div>`;
+   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="askSample">✦ Buat PRD dibantu Claude</button><button class="btn" id="proc">Proses MoM (contoh tetap)</button></div><div id="momOut"></div>`;
   if(d.type==='PRD') body=`<div class="pipe" style="margin:8px 0 14px"><span class="stp done">MoM</span><span class="arr">→</span><span class="stp done">Discovery</span><span class="arr">→</span><span class="stp wait">PRD menunggu persetujuan</span><span class="arr">→</span><span class="stp">Prototype</span><span class="arr">→</span><span class="stp">FSD</span><span class="arr">→</span><span class="stp">Tiket</span></div>
    <h3>Objective</h3><p>Petugas gudang bisa melakukan stock opname dengan scan barcode di HP, termasuk di area tanpa sinyal, dan hasilnya tersinkron otomatis ke ERP.</p>
    <h3>Success metrics</h3><table><thead><tr><th>Metrik</th><th>Baseline</th><th>Target</th></tr></thead><tbody><tr><td>Durasi stock opname per gudang</td><td class="num">2 hari</td><td class="num">4 jam</td></tr><tr><td>Selisih stok setelah opname</td><td class="num">3,1%</td><td class="num">&lt; 0,5%</td></tr></tbody></table>
@@ -1462,13 +1648,12 @@ function vDocs(){
    <h3>Yang perlu diperbaiki</h3><ul><li>Dependensi ke klien (akses API GIS) baru ketahuan di tengah sprint. Masukkan ke RAID log saat refinement.</li><li>Item ukuran L dipecah lagi sebelum masuk sprint.</li></ul>
    <h3>Dokumen ringkasan</h3><div class="files"><span class="file"><i>PDF</i>sprint-6-summary.pdf</span><span class="file"><i>XLS</i>velocity-sprint-1-6.xlsx</span></div>`;
   if(d.type==='Checklist') body=`<p class="muted">Syarat sebelum BAST UAT dan penagihan termin 3.</p><div class="chk" style="margin-top:10px">${BAST.map((b,i)=>`<label><input type="checkbox" data-bt="${i}" ${b[1]?'checked':''}><span>${b[0]}</span></label>`).join('')}</div>`;
-  return `<div class="docs"><div class="dl">${DOCS.map(x=>{const pp=PROJECTS.find(q=>q.id===x.pid);return `<button data-doc="${x.id}" class="${x.id===state.doc?'on':''}"><span style="display:flex;gap:6px;align-items:center"><span class="chip" style="background:var(--${typeC[x.type]});color:var(--p-ink);border:1px solid var(--line)">${x.type}</span><small>${x.date}</small></span><b>${x.title}</b><small>${co(pp.co).name} · ${pp.name}</small></button>`}).join('')}
-   <button id="newdoc" style="align-items:center;border-style:dashed;color:var(--muted)">+ Dokumen baru</button></div>
-   <div class="card doc"><span class="muted" style="font-size:12px">${co(p.co).name} · ${p.name} · ${d.type} · ${d.date}</span><h2>${d.title}</h2><span class="chip ${d.st==='Disetujui'?'g':d.st==='Draft'||d.st.includes('/')?'n':'a'}">${d.st}</span>${body}</div></div>`;
+  return docsShell(`<div class="card doc"><span class="muted" style="font-size:12px">${co(p.co).name} · ${p.name} · ${d.type} · ${d.date}</span><h2>${d.title}</h2><span class="chip ${d.st==='Disetujui'?'g':d.st==='Draft'||d.st.includes('/')?'n':'a'}">${d.st}</span>${body}</div>`);
 }
 after.docs=()=>{
   document.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{state.doc=b.dataset.doc;render()});
-  document.getElementById('newdoc').onclick=()=>toast('Di versi nyata: pilih jenis dokumen (MoM, PRD, FSD, Retrospective, Checklist)');
+  bindRoom();
+  const asS=document.getElementById('askSample'); if(asS) asS.onclick=async()=>{const body=document.getElementById('momTxt').value;state.room='wms';watchRoom('wms');const ex=(ROOMS.wms.files||[]).find(f=>f.type==='MoM'&&f.body===body);const id=ex?ex.id:await saveFile('wms',{type:'MoM',title:'Weekly sync tim dev & klien',body});openChat({pid:'wms',momId:id,momText:body,title:'Weekly sync tim dev & klien'})};
   document.querySelectorAll('[data-rt]').forEach(c=>c.onchange=()=>{RETRO[c.dataset.rt].c=c.checked});
   document.querySelectorAll('[data-bt]').forEach(c=>c.onchange=()=>{BAST[c.dataset.bt][1]=c.checked?1:0;DOCS[4].st=`${BAST.filter(b=>b[1]).length}/8 selesai`;render()});
   const a=document.getElementById('apr'); if(a){a.onclick=()=>{DOCS[1].st='Disetujui';render();toast('PRD disetujui. Di versi nyata: lanjut ke /gyro-prototype')};document.getElementById('rev').onclick=()=>toast('Di versi nyata: tulis catatan revisi untuk BA')}
