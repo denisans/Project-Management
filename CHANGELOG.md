@@ -55,3 +55,10 @@
 - **Buat PRD otomatis**: draft PRD dari template tanpa Claude.
 - **Revisi dengan Claude** membuat versi PRD berikutnya; versi lama tetap bisa dibuka.
 - **Lanjutkan di Claude**: pesan siap tempel untuk melanjutkan di percakapan Claude, lalu dijadikan artifact dokumen dan di-push ke GitHub.
+
+## v0.7.1 (10 Des 2026)
+- Mode terang didesain ulang: latar putih bersih, aksen ungu, kartu pastel, kartu ringkasan bergradasi, bayangan lembut, grafik berwarna.
+- Tambah klien, project, dan sub project (fase / modul) lewat form di sidebar: klien baru dengan warna, kode tiket otomatis, tanggal, repo GitHub, tim dan alokasi.
+- Sub project punya backlog, Gantt, dan simulasi sendiri. Angkanya digabung ke project induk (badge sidebar dan kartu "Fase / modul" di Board).
+- Klien dan project buatan sendiri tersimpan permanen di database tracker (koleksi `workspace`).
+- Project kosong aman di semua halaman (Board, Tabel, Kalender, Timeline, QA, Simulasi, Dashboard).

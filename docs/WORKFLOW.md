@@ -162,3 +162,11 @@ Tombol **Lanjutkan di Claude ↗** memberi pesan siap tempel. Tempel di percakap
 - Hanya pemilik dan editor artifact yang bisa menyimpan file di ruang project; orang yang diberi akses lihat hanya bisa membaca.
 - Claude tidak bisa membuat Claude Project baru di claude.ai secara otomatis, jadi Ruang project di tracker yang berfungsi sebagai "project" per klien.
 
+## 9. Tambah klien, project, dan sub project (v0.7.1)
+1. Klik **Tambah project baru** di bawah sidebar, atau tombol **+** di samping nama klien.
+2. Pilih jenis: **Project baru** (pilih klien yang ada atau buat klien baru dengan warna) atau **Sub project** (pilih project induk, klien mengikuti induk).
+3. Isi nama, kode tiket (otomatis, bisa diubah), tanggal mulai dan target go-live, repo GitHub (opsional), lalu centang anggota tim dan atur alokasinya.
+4. Project dibuat dengan backlog kosong. Isi lewat Docs (MoM → PRD) atau **+ Tambah tugas**. Forecast go-live dan S-curve muncul setelah ada backlog.
+5. Sub project muncul menjorok di bawah induk. Di halaman Board induk ada kartu **Fase / modul** berisi progres tiap sub project dan total gabungan. Satu tingkat saja: sub project tidak punya sub project lagi.
+6. Data buatan sendiri disimpan di database tracker (koleksi `workspace`). Hanya pemilik dan editor yang bisa menyimpan. Sinkron repo GitHub baru di v0.8.
+

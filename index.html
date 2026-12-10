@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM Tracker v0.7</title>
+<title>PM Tracker v0.7.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Layout: rounded app shell on a backdrop; light sidebar column + topbar + card grid. Dark = graphite with pastel task cards, Light = monochrome with black feature cards. */
+/* Layout: rounded app shell on a backdrop; light sidebar column + topbar + card grid. Dark = graphite with pastel task cards, Light = putih bersih, aksen ungu, kartu pastel. */
 :root{
   --font-display:"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
   --font-body:"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
@@ -26,18 +26,46 @@ body[data-mode="dark"]{
   color-scheme:dark;
 }
 body[data-mode="light"]{
-  --backdrop:#dcdcdf; --shell:#ececee; --side:#ffffff; --surface:#ffffff; --surface-2:#f2f2f4; --ink:#121214; --muted:#6c6c74; --line:#e1e1e5;
-  --accent:#121214; --accent-ink:#ffffff; --accent-soft:#e6e6ea;
-  --feat:#121214; --feat-ink:#ffffff; --feat-tile:#d9d9de;
-  --p1:#121214; --p2:#ffffff; --p3:#ffffff; --p4:#ffffff; --p5:#ffffff; --p-ink:#121214;
-  --good:#1e7a46; --warn:#9a6205; --crit:#b42f25; --good-bg:#e1f2e7; --warn-bg:#f8edd6; --crit-bg:#f8e0dd;
-  --ph-analysis:#8e93a3; --ph-uiux:#b4589c; --ph-dev:#121214; --ph-review:#5b7fb0; --ph-qa:#c08a12; --ph-bugfix:#c2513f; --ph-uat:#4f9566;
-  --planned:#9a9aa3; --actual:#121214;
+  --backdrop:#e3e0f6; --shell:#f5f4fc; --side:#ffffff; --surface:#ffffff; --surface-2:#f0eefb; --ink:#1a1833; --muted:#6b6989; --line:#e7e4f5;
+  --accent:#6c63ff; --accent-ink:#ffffff; --accent-soft:#e8e6ff;
+  --feat:linear-gradient(135deg,#8176ff 0%,#5f52ea 55%,#4b3fd2 100%); --feat-ink:#ffffff; --feat-tile:rgba(255,255,255,.2);
+  --p1:#fdeb9e; --p2:#dcd8ff; --p3:#fcd0ee; --p4:#c9f0d7; --p5:#c8e2ff; --p-ink:#1a1833;
+  --good:#12915a; --warn:#b4720a; --crit:#d33a2c; --good-bg:#dff5e8; --warn-bg:#fbefd2; --crit-bg:#fde2de;
+  --ph-analysis:#9aa0bd; --ph-uiux:#e26ec3; --ph-dev:#6c63ff; --ph-review:#58a0ee; --ph-qa:#e5a919; --ph-bugfix:#ef7a68; --ph-uat:#3fb27f;
+  --planned:#b7b1dd; --actual:#6c63ff;
   color-scheme:light;
 }
-body[data-mode="light"] .pc.p1{color:#fff}
-body[data-mode="light"] .pc.p1 .muted, body[data-mode="light"] .pc.p1 .tg{color:#c9c9d0}
-body[data-mode="light"] .pc:not(.p1){border:1px solid var(--line)}
+.crit-n{color:var(--crit)}
+body[data-mode="light"] .feat .crit-n{color:#ffb8ae}
+/* ===== v0.7.1: project & sub project */
+.cnrow{display:flex;align-items:center;gap:4px}.cnrow .cname{flex:1;min-width:0}
+.addp{border:0;background:var(--surface-2);color:var(--muted);width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1;display:grid;place-items:center;opacity:.55;flex:none}
+.addp:hover,.cli:hover .addp{opacity:1;background:var(--accent);color:var(--accent-ink)}
+.pj.subp{margin-left:22px;width:calc(100% - 22px);font-size:13px;position:relative}
+.pj.subp::before{content:"";position:absolute;left:-12px;top:50%;width:9px;height:1px;background:var(--line)}
+.famc{padding:14px 18px}.famc header{margin-bottom:8px}.famc .lst{display:flex;flex-direction:column;gap:4px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}.swatches button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline-offset:2px}.swatches button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
+.in.pct{width:64px;padding:4px 8px}
+/* ===== v0.7.1: mode terang ungu segar + pastel ===== */
+body[data-mode="light"] .card{box-shadow:0 1px 2px rgba(70,55,160,.05),0 10px 28px rgba(70,55,160,.07);border-color:transparent}
+body[data-mode="light"] .shell{box-shadow:0 30px 70px rgba(70,55,160,.18)}
+body[data-mode="light"] .side{box-shadow:1px 0 0 var(--line)}
+body[data-mode="light"] .feat{background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.28),transparent 46%),var(--feat);box-shadow:0 16px 34px rgba(95,82,234,.32)}
+body[data-mode="light"] .pj-card{background:radial-gradient(circle at 90% -10%,rgba(255,255,255,.26),transparent 48%),var(--feat);box-shadow:0 12px 26px rgba(95,82,234,.26);transition:transform .15s,box-shadow .15s}
+body[data-mode="light"] .pj-card:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(95,82,234,.34)}
+body[data-mode="light"] .pc,body[data-mode="light"] .pill,body[data-mode="light"] .cal .ev{box-shadow:0 2px 8px rgba(70,55,160,.10)}
+body[data-mode="light"] .nav a.on{box-shadow:0 8px 18px rgba(108,99,255,.38)}
+body[data-mode="light"] .nav a:hover:not(.on){background:var(--accent-soft)}
+body[data-mode="light"] .btn.pri{box-shadow:0 6px 16px rgba(108,99,255,.35)}
+body[data-mode="light"] .btn{background:var(--surface)}
+body[data-mode="light"] .btn.pri{background:var(--accent)}
+body[data-mode="light"] .search{background:var(--surface-2)}
+body[data-mode="light"] .newp{background:linear-gradient(180deg,#faf9ff,#f0eefb);border-color:#cfc9f5}
+body[data-mode="light"] .newp .plus{box-shadow:0 6px 14px rgba(108,99,255,.4)}
+body[data-mode="light"] .modes button.on{background:var(--accent);color:#fff}
+body[data-mode="light"] .tile{background:var(--feat-tile);backdrop-filter:blur(2px)}
+body[data-mode="light"] .drawer{box-shadow:-20px 0 50px rgba(70,55,160,.2)}
+body[data-mode="light"] .mbox{box-shadow:0 30px 80px rgba(70,55,160,.3)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--backdrop);color:var(--ink);font:14px/1.45 var(--font-body);padding:18px}
@@ -159,7 +187,6 @@ input[type=number]{width:72px;text-align:right;font-family:var(--font-mono)}
 .cb{width:13px;height:13px;border:1.5px solid currentColor;border-radius:3px;display:inline-grid;place-items:center;font-size:9px;flex:none}
 .cb.on{background:currentColor}
 .cb.on::after{content:"";width:6px;height:3px;border:solid var(--surface);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
-body[data-mode="light"] .pc.p1 .cb.on::after{border-color:#121214}
 .addcard{border:1.5px dashed var(--line);border-radius:var(--r-lg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;background:none;cursor:pointer;color:var(--ink);width:100%}
 .addcard .plus{width:36px;height:36px;border-radius:50%;background:var(--good);color:#111;display:grid;place-items:center;font-size:20px}
 /* dashboard */
@@ -169,7 +196,6 @@ body[data-mode="light"] .pc.p1 .cb.on::after{border-color:#121214}
 .dash2{grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr)}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
 .tile{background:var(--feat-tile);color:var(--feat-ink);border-radius:var(--r-md);padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:2px}
-body[data-mode="light"] .tile{color:#121214}
 .tile b{font-size:26px;font-family:var(--font-display)}
 .tile small{font-size:11.5px;opacity:.8}
 .big{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
@@ -194,8 +220,6 @@ body[data-mode="light"] .sched .dh.today b{text-decoration:underline;text-underl
 .tl-body{isolation:isolate}
 .pill .pct{margin-left:auto;font-family:var(--font-mono);font-size:11px;background:rgba(0,0,0,.12);border-radius:999px;padding:2px 7px}
 .pill.p1{background:var(--p1)}.pill.p2{background:var(--p2)}.pill.p3{background:var(--p3)}.pill.p4{background:var(--p4)}.pill.p5{background:var(--p5)}
-body[data-mode="light"] .pill:not(.p1){border:1px solid var(--line)}
-body[data-mode="light"] .pill.p1{color:#fff}
 .projs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .pj-card{background:var(--feat);color:var(--feat-ink);border-radius:var(--r-lg);padding:18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;border:0;text-align:left;width:100%}
 .pj-card:hover{filter:brightness(1.08)}
@@ -230,8 +254,6 @@ body[data-mode="light"] .pill.p1{color:#fff}
 .cal .c .d{font-family:var(--font-mono);font-size:12px;display:flex;justify-content:space-between;gap:4px}
 .cal .c .d small{font-family:var(--font-body);font-size:10px;color:var(--warn);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cal .ev{font-size:11px;border-radius:6px;padding:2px 6px;color:var(--p-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border:0;text-align:left}
-body[data-mode="light"] .cal .ev:not(.p1){border:1px solid var(--line)}
-body[data-mode="light"] .cal .ev.p1{color:#fff}
 .ev.p1{background:var(--p1)}.ev.p2{background:var(--p2)}.ev.p3{background:var(--p3)}.ev.p4{background:var(--p4)}.ev.p5{background:var(--p5)}
 .ev.late{outline:2px solid var(--crit)}
 /* timeline multi-periode */
@@ -594,10 +616,10 @@ function stats(p){
   const w={S:1,M:2,L:4}; const tw=p.items.reduce((a,i)=>a+w[i.size],0);
   const dw=p.items.reduce((a,i)=>a+w[i.size]*({Done:1,QA:.8,Review:.65,'In Progress':.35}[i.status]||0),0);
   const {mc}=forecast(p); const target=D(p.target);
-  const p80=wd(mc.p80), p50=wd(mc.p50);
+  const p80=tot?wd(mc.p80):target, p50=tot?wd(mc.p50):target;
   const slip=daysBetween(target,p80);
   const rag = (p.spi<0.88||slip>20||p.bugs.crit>=3)?'r':(p.spi<0.95||slip>0||p.bugs.crit>=1)?'a':'g';
-  return {tot,done,open:tot-done,pct:Math.round(dw/tw*100),p50,p80,slip,rag,target};
+  return {tot,done,open:tot-done,pct:tw?Math.round(dw/tw*100):0,tw,dw,p50,p80,slip,rag,target};
 }
 const RAGTXT={g:'On track',a:'Waspada',r:'Berisiko'};
 
@@ -637,7 +659,7 @@ function sCurve(p){
 function portfolioCurve(list=PROJECTS){
   const st=new Date(2026,5,1), en=new Date(2027,5,4); const weeks=Math.ceil(daysBetween(st,en)/7)+1;
   const labels=[],plan=[],act=[],fc=[]; const curves=list.map(p=>({p,c:sCurve(p),off:Math.round(daysBetween(st,D(p.start))/7),w:p.items.length}));
-  const tw=curves.reduce((a,c)=>a+c.w,0); const nowW=daysBetween(st,TODAY)/7;
+  const tw=curves.reduce((a,c)=>a+c.w,0)||1; const nowW=daysBetween(st,TODAY)/7;
   for(let i=0;i<weeks;i++){
     const d=new Date(st);d.setDate(d.getDate()+i*7);labels.push(`${BLN[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`);
     let pl=0,ac=0,f=0,okA=true,okF=true;
@@ -748,18 +770,21 @@ function renderSide(){
    <div class="sec">Overview</div>
    <nav class="nav">${GLOBAL.map(([k,n,i])=>`<a href="#${k}" class="${state.view===k?'on':''}">${ico(i)}${n}${k==='mytasks'?`<span class="badge">${MYTASKS.filter(t=>!t.done).length}</span>`:''}</a>`).join('')}</nav>
    <div class="sec">Klien & project</div>
-   <div>${COMPANIES.map(c=>{const ps=PROJECTS.filter(p=>p.co===c.id&&(!q||p.name.toLowerCase().includes(q)||c.name.toLowerCase().includes(q)));if(!ps.length)return'';return `<div class="cli"><button class="cname" data-cli="${c.id}" title="Ringkasan ${c.name}"><span class="dotc" style="background:${c.color}"></span>${c.name}</button>${ps.map(p=>{const s=stats(p);return `<button class="pj ${p.id===state.pid&&isP(state.view)?'on':''}" data-pid="${p.id}"><span class="ring-dot" style="color:${s.rag==='r'?'var(--crit)':s.rag==='a'?'var(--warn)':'var(--good)'}"></span>${p.name}<span class="n">${s.open}</span></button>`}).join('')}</div>`}).join('')}</div>
+   <div>${COMPANIES.map(c=>{const m=p=>!q||p.name.toLowerCase().includes(q)||c.name.toLowerCase().includes(q);const tops=PROJECTS.filter(p=>p.co===c.id&&!p.parent&&(m(p)||kids(p).some(m)));if(!tops.length&&!(c.custom&&!q))return'';
+     const btn=(p,sub)=>{const s=stats(p);const n=(!sub&&kids(p).length)?rollup(p).open:s.open;return `<button class="pj ${sub?'subp':''} ${p.id===state.pid&&isP(state.view)?'on':''}" data-pid="${p.id}"><span class="ring-dot" style="color:${s.tot?(s.rag==='r'?'var(--crit)':s.rag==='a'?'var(--warn)':'var(--good)'):'var(--muted)'}"></span>${esc(p.name)}<span class="n" ${(!sub&&kids(p).length)?'title="Gabungan dengan sub project"':''}>${n}</span></button>`};
+     return `<div class="cli"><span class="cnrow"><button class="cname" data-cli="${c.id}" title="Ringkasan ${esc(c.name)}"><span class="dotc" style="background:${c.color}"></span>${esc(c.name)}</button><button class="addp" data-addp="${c.id}" title="Tambah project di ${esc(c.name)}" aria-label="Tambah project di ${esc(c.name)}">+</button></span>${tops.map(p=>btn(p,false)+kids(p).filter(k=>m(p)||m(k)).map(k=>btn(k,true)).join('')).join('')}${tops.length?'':'<span class="muted" style="font-size:12px;padding:2px 10px 6px 26px">Belum ada project</span>'}</div>`}).join('')}</div>
    <div style="margin-top:auto;display:flex;flex-direction:column;gap:12px">
     <div class="sec">Tampilan</div>
     <div class="modes"><button data-mode="light" class="${state.mode==='light'?'on':''}" aria-label="Mode terang">${ico('sun',16)}</button><button data-mode="dark" class="${state.mode==='dark'?'on':''}" aria-label="Mode gelap">${ico('moon',16)}</button></div>
-    <button class="newp" id="newp"><span class="plus">+</span><b>Tambah project baru</b><small>Hubungkan repo GitHub klien</small></button>
-    <span class="muted mono" style="font-size:11px">v0.7 · prototype · data contoh</span>
+    <button class="newp" id="newp"><span class="plus">+</span><b>Tambah project baru</b><small>Klien, project, atau sub project · hubungkan repo GitHub</small></button>
+    <span class="muted mono" style="font-size:11px">v0.7.1 · prototype · data contoh</span>
    </div>`;
   const qi=document.getElementById('q'); qi.oninput=()=>{state.q=qi.value;renderSide();const n=document.getElementById('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   document.querySelectorAll('[data-cli]').forEach(b=>b.onclick=()=>openClient(b.dataset.cli));
   document.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{state.pid=b.dataset.pid; go(isP(state.view)?state.view:'board')});
   document.querySelectorAll('.modes [data-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;document.body.dataset.mode=state.mode;render()});
-  document.getElementById('newp').onclick=()=>toast('Di versi nyata: pilih klien, nama project, dan repo GitHub');
+  document.getElementById('newp').onclick=()=>openNewP();
+  document.querySelectorAll('[data-addp]').forEach(b=>b.onclick=e=>{e.stopPropagation();openNewP({co:b.dataset.addp})});
 }
 function renderTop(){
   const p=proj(); const pv=isP(state.view);
@@ -772,7 +797,7 @@ function renderTop(){
    <button class="iconbtn" aria-label="Notifikasi" id="bell">${ico('bell')}<span class="dot"></span></button>
    <button class="btn" id="share">${ico('share',15)}Bagikan ke klien</button>
    <button class="btn pri" id="addt">+ Tambah tugas</button>`;
-  document.getElementById('sub').innerHTML = pv ? `<nav class="tabs">${PVIEWS.map(([k,n])=>`<a href="#${k}" class="${state.view===k?'on':''}">${n}${k==='qa'?` <span class="mono" style="opacity:.7">${p.bugs.open}</span>`:''}</a>`).join('')}</nav><span class="chip x">${ico('git',13)} Sinkron GitHub · 12 menit lalu</span>` : '';
+  document.getElementById('sub').innerHTML = pv ? `<nav class="tabs">${PVIEWS.map(([k,n])=>`<a href="#${k}" class="${state.view===k?'on':''}">${n}${k==='qa'?` <span class="mono" style="opacity:.7">${p.bugs.open}</span>`:''}</a>`).join('')}</nav><span class="chip x">${ico('git',13)} ${p.custom?(p.repo?esc(p.repo)+' · belum sinkron (v0.8)':'Belum terhubung ke GitHub'):'Sinkron GitHub · 12 menit lalu'}</span>` : '';
   document.getElementById('bell').onclick=openNotif;
   document.getElementById('teamBtn').onclick=()=>openTeam(team,pv?`Tim ${p.name}`:'Semua anggota tim');
   document.getElementById('share').onclick=()=>toast('Di versi nyata: link portal read-only untuk klien');
@@ -784,6 +809,7 @@ function render(){
   const views={dashboard:vDash,mytasks:vMy,docs:vDocs,members:vMembers,board:vBoard,table:vTable,calendar:vCal,gantt:vGantt,qa:vQA,simulator:vSim};
   const m=document.getElementById('main'); m.innerHTML=views[state.view](); after[state.view]&&after[state.view](); m.scrollTop=0;
   document.querySelectorAll('[data-task]').forEach(el=>el.onclick=e=>{e.stopPropagation();openTask(el.dataset.task)});
+  syncCustom();
 }
 
 /* ====================== DRAWER DETAIL TUGAS ====================== */
@@ -833,11 +859,11 @@ function vGantt(){
   return `<div class="head"><div><h1>Timeline & Gantt</h1><p>${p.items.length} backlog · target go-live <b>${fmt(s.target)}</b></p></div>
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="blT" ${state.baseline?'checked':''}> Tampilkan baseline</label><a class="btn" href="#simulator">Atur simulasi tim</a></div></div>
   <div class="grid three">
-   <div class="card kpi"><div class="l">Rencana selesai (estimasi wajar)</div><div class="v" style="font-size:22px">${fmt(wd(forecast(p).plan.golive))}</div><div class="s" style="color:var(--muted)">termasuk buffer deploy ${p.cfg.buffer} hari kerja</div></div>
+   <div class="card kpi"><div class="l">Rencana selesai (estimasi wajar)</div><div class="v" style="font-size:22px">${p.items.length?fmt(wd(forecast(p).plan.golive)):'–'}</div><div class="s" style="color:var(--muted)">${p.items.length?`termasuk buffer deploy ${p.cfg.buffer} hari kerja`:'muncul setelah ada backlog'}</div></div>
    <div class="card kpi"><div class="l">Forecast P50 / P80</div><div class="v" style="font-size:22px">${fmtS(s.p50)} / ${fmt(s.p80)}</div><div class="s">${s.slip>0?`<span class="chip ${s.slip>20?'r':'a'}">P80 lewat target ${s.slip} hari</span>`:`<span class="chip g">P80 sebelum target</span>`}</div></div>
    <div class="card kpi"><div class="l">Tim saat ini</div><div class="v" style="font-size:22px">${p.cfg.team.dev} dev · ${p.cfg.team.qa} QA</div><div class="s" style="color:var(--muted)">${p.cfg.team.ba} BA · ${p.cfg.team.design} designer</div></div>
   </div>
-  <div class="card"><header><div><h2>Timeline backlog</h2><p>Setiap bar dipecah per tahap. Garis merah pada label = jalur kritis (terlambat di sini, go-live ikut mundur).</p></div>
+  <div class="card"><header><div><h2>Timeline backlog</h2><p>${p.items.length?'Setiap bar dipecah per tahap. Garis merah pada label = jalur kritis (terlambat di sini, go-live ikut mundur).':'Backlog masih kosong. Tambahkan tugas lewat Docs (MoM → PRD) atau tombol + Tambah tugas, lalu bar tahap dan jalur kritis muncul di sini.'}</p></div>
    <div class="legend">${PHASES.map(P=>`<span><i style="background:var(--ph-${P.k})"></i>${P.n}</span>`).join('')}<span><i style="background:var(--muted);opacity:.35"></i>Selesai</span></div></header>
    <div class="gantt" id="gantt"></div></div>`;
 }
@@ -1074,7 +1100,7 @@ function openMember(id){const m=mem(id);const its=allItems().filter(i=>i.who===i
   openList(`Tugas ${m.name}`,`${m.role} · ${its.filter(i=>i.status!=='Done').length} terbuka · alokasi: ${as.replace(/<[^>]+>/g,'').replace(/\s+/g,' ')}`,its)}
 function openClient(cid){const c=co(cid);const ps=PROJECTS.filter(p=>p.co===cid);const its=allItems().filter(i=>i._p.co===cid);
   const html=`<div class="tiles" style="margin:0"><div class="tile"><b>${ps.length}</b><small>Project</small></div><div class="tile"><b>${its.filter(i=>i.status!=='Done').length}</b><small>Backlog terbuka</small></div><div class="tile"><b>${ps.reduce((a,p)=>a+p.bugs.open,0)}</b><small>Bug terbuka</small></div></div>
-   <h3>Project</h3><div class="lst">${ps.map(p=>{const s=stats(p);return `<button class="lrow" data-gop="${p.id}"><span class="dotc" style="background:${s.rag==='r'?'var(--crit)':s.rag==='a'?'var(--warn)':'var(--good)'}"></span><span class="lt"><b>${p.name}</b><small>Progress ${s.pct}% · target ${fmtS(s.target)} · P80 ${fmtS(s.p80)}</small></span><span class="chip ${s.rag}">${RAGTXT[s.rag]}</span></button>`}).join('')}</div>
+   <h3>Project</h3><div class="lst">${ps.map(p=>{const s=stats(p);return `<button class="lrow" data-gop="${p.id}"><span class="dotc" style="background:${s.rag==='r'?'var(--crit)':s.rag==='a'?'var(--warn)':'var(--good)'}"></span><span class="lt"><b>${esc(projName(p))}</b><small>${s.tot?`Progress ${s.pct}% · target ${fmtS(s.target)} · P80 ${fmtS(s.p80)}`:`Backlog masih kosong · target ${fmtS(s.target)}`}</small></span><span class="chip ${s.rag}">${RAGTXT[s.rag]}</span></button>`}).join('')}</div>
    <h3>Tugas terlambat</h3><div class="lst">${its.filter(isLate).map(taskRow).join('')||'<p class="note">Tidak ada.</p>'}</div>`;
   openPanel(c.name,'Ringkasan klien',html,(dr,close)=>dr.querySelectorAll('[data-gop]').forEach(b=>b.onclick=()=>{close();state.pid=b.dataset.gop;go('board')}))}
 function openBugs(){const html=`<div class="lst">${PROJECTS.map(p=>`<button class="lrow" data-gq="${p.id}"><span class="dotc" style="background:${co(p.co).color}"></span><span class="lt"><b>${p.name}</b><small>${co(p.co).name}</small></span>${p.bugs.crit?`<span class="chip r">${p.bugs.crit} kritis</span>`:''}<span class="num" style="font-weight:700">${p.bugs.open}</span></button>`).join('')}</div><p class="note">Klik project untuk membuka halaman QA & bugs-nya.</p>`;
@@ -1149,7 +1175,7 @@ let AD=null;
 const TYPES=['Fitur','Bug','Improvement','Spike'];
 const ROLE4TAG={Frontend:/Frontend|Lead/,Backend:/Backend|Lead/,Mobile:/Mobile|Frontend/,Data:/Backend|Frontend/,Security:/Lead|Backend/};
 function totAlloc(id){return Object.values(ASSIGN).flat().filter(a=>a[0]===id).reduce((x,a)=>x+a[1],0)}
-function picOptions(pid,tag,type){const team=ASSIGN[pid].map(a=>mem(a[0]));let c=type==='Bug'||type==='Spike'?team.filter(m=>/Developer/.test(m.role)):team.filter(m=>ROLE4TAG[tag].test(m.role));if(!c.length)c=team.filter(m=>/Developer/.test(m.role));
+function picOptions(pid,tag,type){const team=ASSIGN[pid].map(a=>mem(a[0]));let c=type==='Bug'||type==='Spike'?team.filter(m=>/Developer/.test(m.role)):team.filter(m=>ROLE4TAG[tag].test(m.role));if(!c.length)c=team.filter(m=>/Developer/.test(m.role));if(!c.length)c=team.length?team:MEMBERS.filter(m=>/Developer/.test(m.role));
   return c.map(m=>({m,tot:totAlloc(m.id),open:allItems().filter(i=>i.who===m.id&&i.status!=='Done').length})).sort((a,b)=>(a.tot+a.open*10)-(b.tot+b.open*10))}
 function nextId(p){const n=Math.max(100,...p.items.map(i=>+i.id.split('-')[1]||0))+1;return `${p.code}-${n}`}
 function slug(t){return t.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,'').trim().split(/\s+/).slice(0,4).join('-')}
@@ -1196,7 +1222,7 @@ function renderAdd(){
     if(!d.desc) d.desc=`Sebagai pengguna, saya ingin ${d.title?d.title.toLowerCase():'…'} agar …\n\nAcceptance criteria:\n- \n- `;
     body=`<div class="fgrid">
      <label>Klien<select id="f_co"><option value="">Pilih klien</option>${COMPANIES.map(c=>`<option value="${c.id}" ${d.co===c.id?'selected':''}>${c.name}</option>`).join('')}</select></label>
-     <label>Project<select id="f_pid" ${d.co?'':'disabled'}><option value="">Pilih project</option>${ps.map(x=>`<option value="${x.id}" ${d.pid===x.id?'selected':''}>${x.name}</option>`).join('')}</select></label>
+     <label>Project<select id="f_pid" ${d.co?'':'disabled'}><option value="">Pilih project</option>${ps.map(x=>`<option value="${x.id}" ${d.pid===x.id?'selected':''}>${esc(projName(x))}</option>`).join('')}</select></label>
      <label class="full">Judul tugas<input class="in" id="f_title" value="${d.title.replace(/"/g,'&quot;')}" placeholder="mis. Filter tagihan per bulan"></label>
      <label>Jenis<div class="segs" id="f_type">${TYPES.map(t=>`<button data-v="${t}" class="${d.type===t?'on':''}">${t}</button>`).join('')}</div></label>
      <label>Prioritas<div class="segs" id="f_prio">${['High','Medium','Low'].map(t=>`<button data-v="${t}" class="${d.prio===t?'on':''}">${t}</button>`).join('')}</div></label>
@@ -1265,9 +1291,105 @@ function bindAdd(){
 }
 function toastAction(msg,label,fn){const t=document.getElementById('toast');t.innerHTML=`${msg} <button id="tact">${label}</button>`;t.classList.add('on','act2');document.getElementById('tact').onclick=()=>{t.classList.remove('on');fn()};clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on','act2'),6000)}
 
+/* ====================== KLIEN, PROJECT, SUB PROJECT (v0.7.1) ====================== */
+const ROLEK=r=>/Business Analyst/.test(r)?'ba':/Designer/.test(r)?'design':/Developer/.test(r)?'dev':/QA/.test(r)?'qa':null;
+const CO_COLORS=['#0b6670','#a8569b','#c88214','#4f9566','#4a6fd8','#c6513f','#7a5fb8','#2f8f9d'];
+const kids=p=>PROJECTS.filter(x=>x.parent===p.id);
+const projName=p=>{const par=p.parent&&PROJECTS.find(x=>x.id===p.parent);return par?`${par.name} › ${p.name}`:p.name};
+function rollup(p){const ss=[p,...kids(p)].map(stats);const rank={g:0,a:1,r:2};const tw=ss.reduce((a,s)=>a+s.tw,0),dw=ss.reduce((a,s)=>a+s.dw,0);
+  return {n:ss.length,tot:ss.reduce((a,s)=>a+s.tot,0),open:ss.reduce((a,s)=>a+s.open,0),pct:tw?Math.round(dw/tw*100):0,rag:ss.reduce((a,s)=>rank[s.rag]>rank[a]?s.rag:a,'g'),p80:ss.reduce((a,s)=>s.p80>a?s.p80:a,ss[0].p80),
+    bugs:[p,...kids(p)].reduce((a,x)=>a+x.bugs.open,0)}}
+function famCard(p){
+  if(p.parent){const par=PROJECTS.find(x=>x.id===p.parent);return par?`<div class="card famc"><span class="muted">Sub project (fase / modul) dari</span> <button class="linkb" data-gopj="${par.id}"><b>${esc(par.name)}</b></button><span class="muted"> · angka ringkasannya ikut naik ke project induk</span></div>`:''}
+  const ks=kids(p); const R=rollup(p);
+  if(!ks.length)return `<div class="card famc"><span class="muted">Belum ada fase / modul.</span> <button class="linkb" data-newsub="${p.id}">+ Tambah sub project</button></div>`;
+  return `<div class="card famc"><header><div><h3>Fase / modul · ${ks.length} sub project</h3><p>Gabungan induk + sub project: ${R.open} backlog terbuka · progress ${R.pct}% · P80 ${fmtS(R.p80)}</p></div><button class="btn sm" data-newsub="${p.id}">+ Sub project</button></header>
+   <div class="lst">${ks.map(k=>{const s=stats(k);return `<button class="lrow" data-gopj="${k.id}"><span class="dotc" style="background:${s.rag==='r'?'var(--crit)':s.rag==='a'?'var(--warn)':'var(--good)'}"></span><span class="lt"><b>${esc(k.name)}</b><small>${s.tot?`Progress ${s.pct}% · target ${fmtS(s.target)} · P80 ${fmtS(s.p80)}`:`Backlog masih kosong · target ${fmtS(s.target)}`}</small></span><span class="chip n">${s.open} terbuka</span></button>`}).join('')}</div></div>`}
+function bindFam(){document.querySelectorAll('[data-gopj]').forEach(b=>b.onclick=()=>{state.pid=b.dataset.gopj;go(isP(state.view)?state.view:'board')});document.querySelectorAll('[data-newsub]').forEach(b=>b.onclick=()=>openNewP({parent:b.dataset.newsub}))}
+
+/* penyimpanan permanen: satu dokumen per klien / project buatan Anda */
+const WS={loaded:false,sub:false,timer:null,werr:false};
+const serC=c=>({kind:'company',id:c.id,name:c.name,color:c.color});
+function serP(p){return {kind:'project',id:p.id,code:p.code,co:p.co,name:p.name,start:p.start,target:p.target,parent:p.parent||'',repo:p.repo||'',team:p.team,alloc:p.alloc,members:ASSIGN[p.id]||[],noUI:!!p.noUI,
+  items:JSON.stringify(p.items.map(i=>({...i,start:iso(i.start),due:iso(i.due)})))}}
+function hydP(d){const p={id:d.id,code:d.code,co:d.co,name:d.name,start:d.start,target:d.target,parent:d.parent||'',repo:d.repo||'',spi:1,cpi:1,cx:1.3,noUI:!!d.noUI,team:d.team,alloc:d.alloc,bugs:{open:0,crit:0},custom:true};
+  try{p.items=JSON.parse(d.items||'[]').map(i=>({...i,start:D(i.start),due:D(i.due)}))}catch(e){p.items=[]}
+  ASSIGN[p.id]=d.members||[];p.cfg=defaultCfg(p);return p}
+const modalOpen=()=>document.getElementById('modal').classList.contains('on');
+function watchWorkspace(){if(!DB||WS.sub)return;WS.sub=true;const t=setTimeout(()=>{WS.loaded=true},10000);
+  try{DB.collection('workspace').onSnapshot(snap=>{clearTimeout(t);const docs=snap.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))}));let ch=false;
+    docs.filter(d=>d.kind==='company'&&!COMPANIES.some(c=>c.id===d.id)).forEach(d=>{COMPANIES.push({id:d.id,name:d.name,color:d.color,custom:true,_saved:1});ch=true});
+    docs.filter(d=>d.kind==='project'&&!PROJECTS.some(p=>p.id===d.id)&&co(d.co)).forEach(d=>{const p=hydP(d);PROJECTS.push(p);p._saved=JSON.stringify(serP(p));ch=true});
+    WS.loaded=true; if(ch&&!modalOpen())render(); syncCustom()},()=>{clearTimeout(t)})}catch(e){clearTimeout(t)}}
+function syncCustom(){if(!DB||!WS.loaded)return;clearTimeout(WS.timer);WS.timer=setTimeout(()=>{
+  COMPANIES.filter(c=>c.custom&&!c._saved).forEach(c=>{c._saved=1;Promise.resolve(DB.doc('workspace/'+c.id).set(serC(c))).catch(()=>{WS.werr=true})});
+  PROJECTS.filter(p=>p.custom).forEach(p=>{const j=JSON.stringify(serP(p));if(j!==p._saved){p._saved=j;Promise.resolve(DB.doc('workspace/'+p.id).set(JSON.parse(j))).catch(()=>{WS.werr=true})}})},1200)}
+
+/* form tambah project / sub project */
+let NP=null;
+const ROLEPCT={ba:50,design:50,dev:100,qa:100};
+function autoCode(name){const ws=name.toUpperCase().replace(/[^A-Z0-9 ]/g,'').trim().split(/\s+/).filter(Boolean);let c=ws.length>=3?ws.slice(0,3).map(w=>w[0]).join(''):(ws.join('')+'XXX').slice(0,3);if(ws.length===1&&ws[0].length>=3)c=ws[0].slice(0,3);
+  let n=c,i=2;while(PROJECTS.some(p=>p.code===n)){n=c.slice(0,3)+i++}return n}
+function openNewP(pre={}){const par=pre.parent?PROJECTS.find(x=>x.id===pre.parent):null;
+  NP={mode:par?'sub':'project',co:par?par.co:(pre.co||''),newCo:false,coName:'',coColor:CO_COLORS[COMPANIES.length%CO_COLORS.length],parent:par?par.id:'',name:'',code:'',codeTouched:false,
+    start:iso(TODAY),target:par?par.target:iso(new Date(TODAY.getTime()+864e5*120)),repo:'',team:{me:20},err:''};
+  document.getElementById('modal').classList.add('on');renderNP()}
+function readNP(){const g=id=>document.getElementById(id),d=NP;if(!g('n_name'))return;d.name=g('n_name').value;const c=g('n_code');if(c){if(c.value.toUpperCase()!==d.code)d.codeTouched=true;d.code=c.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)}
+  d.err='';d.start=g('n_start').value;d.target=g('n_target').value;d.repo=g('n_repo').value.trim();const cn=g('n_coname');if(cn)d.coName=cn.value;
+  document.querySelectorAll('#mbox [data-np]').forEach(i=>{if(d.team[i.dataset.np]!=null)d.team[i.dataset.np]=Math.max(5,Math.min(100,+i.value||5))})}
+function renderNP(){const d=NP,box=document.getElementById('mbox');
+  const par=PROJECTS.find(x=>x.id===d.parent);if(!d.codeTouched)d.code=d.name.trim()?autoCode(d.name):'';
+  const cnt={ba:0,design:0,dev:0,qa:0};Object.keys(d.team).forEach(id=>{const k=ROLEK(mem(id).role);if(k)cnt[k]++});
+  const tops=PROJECTS.filter(p=>!p.parent);
+  const body=`<div class="fgrid">
+   <label class="full">Jenis<div class="segs" id="n_mode"><button data-v="project" class="${d.mode==='project'?'on':''}">Project baru</button><button data-v="sub" class="${d.mode==='sub'?'on':''}">Sub project (fase / modul)</button></div><small class="muted">${d.mode==='sub'?'Sub project punya backlog, Gantt, dan simulasi sendiri. Ringkasannya naik ke project induk.':'Project berada di bawah satu klien. Fase atau modul bisa ditambahkan sebagai sub project nanti.'}</small></label>
+   ${d.mode==='sub'?`<label class="full">Project induk<select id="n_par"><option value="">Pilih project induk</option>${tops.map(p=>`<option value="${p.id}" ${d.parent===p.id?'selected':''}>${esc(co(p.co).name)} · ${esc(p.name)}</option>`).join('')}</select></label>`
+    :`<label>Klien<select id="n_co"><option value="">Pilih klien</option>${COMPANIES.map(c=>`<option value="${c.id}" ${!d.newCo&&d.co===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}<option value="__new" ${d.newCo?'selected':''}>+ Klien baru…</option></select></label>
+     ${d.newCo?`<label>Nama klien baru<input class="in" id="n_coname" value="${esc(d.coName)}" placeholder="mis. PT Mitra Sentosa"></label><div class="full"><span>Warna klien</span><div class="swatches">${CO_COLORS.map(c=>`<button type="button" data-sw="${c}" class="${d.coColor===c?'on':''}" style="background:${c}" aria-label="Warna ${c}"></button>`).join('')}</div></div>`:'<span></span>'}`}
+   <label class="full">Nama ${d.mode==='sub'?'sub project':'project'}<input class="in" id="n_name" value="${esc(d.name)}" placeholder="${d.mode==='sub'?'mis. Fase 2 · Modul Billing':'mis. Portal Mitra Distributor'}"></label>
+   <label>Kode tiket<input class="in mono" id="n_code" value="${esc(d.code)}" maxlength="5" placeholder="mis. PMD"><small class="muted">Dipakai di nomor tugas, mis. ${esc(d.code||'PMD')}-101</small></label>
+   <label>Repo GitHub<input class="in" id="n_repo" value="${esc(d.repo)}" placeholder="github.com/klien/nama-repo"><small class="muted">Boleh dikosongkan dulu</small></label>
+   <label>Mulai<input type="date" id="n_start" value="${d.start}"></label>
+   <label>Target go-live<input type="date" id="n_target" value="${d.target}">${par?`<small class="muted">Induk: ${fmtS(D(par.start))} – ${fmtS(D(par.target))}</small>`:''}</label>
+   <div class="full"><span>Tim project <small class="muted">· centang anggota dan atur alokasi waktunya</small></span><div class="deps" style="max-height:210px">${MEMBERS.map(m=>{const on=d.team[m.id]!=null;return `<label class="dp"><input type="checkbox" data-nm="${m.id}" ${on?'checked':''}>${av(m.id,20)}<span>${m.name} <small class="muted">· ${m.role}</small></span>${on?`<span style="margin-left:auto;display:flex;align-items:center;gap:4px"><input type="number" class="in pct" data-np="${m.id}" min="5" max="100" step="5" value="${d.team[m.id]}" aria-label="Alokasi ${m.name}">%</span>`:''}</label>`}).join('')}</div>
+    <small class="muted">Tim: ${cnt.ba} BA · ${cnt.design} designer · ${cnt.dev} developer · ${cnt.qa} QA. Simulasi go-live dihitung dari komposisi ini.${cnt.dev?'':' <b style="color:var(--warn)">Belum ada developer, tambahkan agar simulasi realistis.</b>'}</small></div>
+   </div>${d.err?`<p style="color:var(--crit);font-weight:700;margin:10px 0 0">${d.err}</p>`:''}
+   <p class="note" style="margin-top:12px">Backlog awalnya kosong. Isi lewat <b>Docs → MoM → PRD</b> atau <b>+ Tambah tugas</b>. Forecast go-live muncul setelah ada backlog.</p>
+   <div class="mfoot"><button class="btn" id="n_x">Batal</button><button class="btn pri" id="n_save">Buat ${d.mode==='sub'?'sub project':'project'}</button></div>`;
+  box.innerHTML=`<div class="mh"><div><h2>Tambah ${d.mode==='sub'?'sub project':'project'}</h2></div><button class="iconbtn" id="xm" aria-label="Tutup">✕</button></div><div class="mb">${body}</div>`;bindNP()}
+function bindNP(){const d=NP,q=s=>document.querySelector('#mbox '+s),qa=s=>document.querySelectorAll('#mbox '+s);
+  const close=()=>{document.getElementById('modal').classList.remove('on');NP=null};q('#xm').onclick=close;q('#n_x').onclick=close;
+  qa('#n_mode button').forEach(b=>b.onclick=e=>{e.preventDefault();readNP();d.mode=b.dataset.v;d.err='';if(d.mode==='sub'&&!d.parent){const t=PROJECTS.find(p=>!p.parent&&p.id===state.pid)||PROJECTS.find(p=>!p.parent);}renderNP()});
+  const pr=q('#n_par');if(pr)pr.onchange=()=>{readNP();d.parent=pr.value;const par=PROJECTS.find(x=>x.id===d.parent);if(par){d.co=par.co;d.target=par.target}renderNP()};
+  const c=q('#n_co');if(c)c.onchange=()=>{readNP();if(c.value==='__new'){d.newCo=true;d.co=''}else{d.newCo=false;d.co=c.value}renderNP()};
+  qa('[data-sw]').forEach(b=>b.onclick=e=>{e.preventDefault();readNP();d.coColor=b.dataset.sw;renderNP()});
+  q('#n_name').onchange=()=>{readNP();renderNP()};
+  ['#n_code','#n_repo','#n_start','#n_target'].forEach(s=>q(s).onchange=()=>{readNP();renderNP()});
+  qa('[data-nm]').forEach(c=>c.onchange=()=>{readNP();const id=c.dataset.nm;if(c.checked)d.team[id]=({ba:50,design:50,dev:100,qa:100})[ROLEK(mem(id).role)]||20;else delete d.team[id];renderNP()});
+  qa('[data-np]').forEach(i=>i.onchange=()=>{readNP()});
+  q('#n_save').onclick=()=>{readNP();const err=checkNP();if(err){d.err=err;return renderNP()}const p=createProject(d);document.getElementById('modal').classList.remove('on');NP=null;state.pid=p.id;go('board');
+    toastAction(`${esc(p.name)} dibuat${DB?'':' (belum tersimpan permanen di tampilan ini)'}`,'Tambah tugas',()=>openAdd({pid:p.id}))}}
+function checkNP(){const d=NP;
+  if(d.mode==='sub'){if(!d.parent)return 'Pilih project induk dulu.'}else if(d.newCo){if(d.coName.trim().length<2)return 'Isi nama klien baru.'}else if(!d.co)return 'Pilih klien dulu.';
+  if(d.name.trim().length<2)return 'Nama wajib diisi.';
+  if(!/^[A-Z0-9]{2,5}$/.test(d.code))return 'Kode tiket 2–5 huruf atau angka.';
+  if(PROJECTS.some(p=>p.code===d.code))return `Kode ${d.code} sudah dipakai project lain.`;
+  if(!d.start||!d.target)return 'Tanggal mulai dan target go-live wajib diisi.';
+  if(D(d.target)<=D(d.start))return 'Target go-live harus setelah tanggal mulai.';
+  if(d.repo&&!/^(https:\/\/)?(www\.)?(github\.com\/)?[\w.-]+\/[\w.-]+?(\.git)?\/?$/.test(d.repo))return 'Format repo: github.com/pemilik/nama-repo';
+  return ''}
+function createProject(d){let c;
+  if(d.mode==='sub'){c=co(PROJECTS.find(x=>x.id===d.parent).co)}else if(d.newCo){c={id:'c'+Date.now().toString(36),name:d.coName.trim(),color:d.coColor,custom:true};COMPANIES.push(c)}else c=co(d.co);
+  const team={ba:0,design:0,dev:0,qa:0},sum={ba:0,design:0,dev:0,qa:0};Object.entries(d.team).forEach(([id,pct])=>{const k=ROLEK(mem(id).role);if(k){team[k]++;sum[k]+=pct}});
+  const alloc={};Object.keys(team).forEach(k=>alloc[k]=team[k]?Math.round(sum[k]/team[k]):0);
+  let id=d.code.toLowerCase();while(PROJECTS.some(p=>p.id===id))id+='x';
+  let repo=d.repo.replace(/^https:\/\//,'').replace(/^www\./,'').replace(/^github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');
+  const p={id,code:d.code,co:c.id,name:d.name.trim(),start:d.start,target:d.target,parent:d.mode==='sub'?d.parent:'',repo:repo?'github.com/'+repo:'',spi:1,cpi:1,cx:1.3,team,alloc,bugs:{open:0,crit:0},items:[],custom:true};
+  ASSIGN[id]=Object.entries(d.team).map(([m,pct])=>[m,pct]);p.cfg=defaultCfg(p);PROJECTS.push(p);return p}
+
 /* ====================== RUANG PROJECT + CLAUDE (v0.7) ====================== */
 let DB=null, SAMPLE=null; const ROOMS={}; let CH=null;
-(async()=>{ if(!(window.claude&&claude.use)) return; try{DB=await claude.use('db')}catch(e){} try{SAMPLE=await claude.use('sample')}catch(e){} if(state.view==='docs')render(); })();
+(async()=>{ if(!(window.claude&&claude.use)) return; try{DB=await claude.use('db')}catch(e){} try{SAMPLE=await claude.use('sample')}catch(e){} if(DB)watchWorkspace(); if(state.view==='docs')render(); })();
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function md(src){const L=esc(src).split('\n');let h='',i=0;const inl=t=>t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<span class="mono">$1</span>');
   while(i<L.length){const l=L[i];
@@ -1295,7 +1417,7 @@ function autoPRD(p,title,mom){let n=maxReq(p);const pts=mom.split('\n').map(l=>l
   return `# PRD: ${title}\n\n## Objective\n(Tulis satu kalimat tujuan utama.)\n\n## Success Metrics\n| Metrik | Baseline | Target |\n|---|---|---|\n| (isi metrik) | belum diketahui | (isi target) |\n\n## User Journey\n(Gambarkan alur pengguna dari awal sampai selesai.)\n\n## Requirements\n| ID | Requirement | Acceptance criteria |\n|---|---|---|\n${rows||'| REQ-'+String(n+1).padStart(3,'0')+' | (isi) | (isi) |'}\n\n## Di luar scope\n- (isi)\n\n## Pertanyaan terbuka\n- Baseline metrik belum diketahui\n${risk}`}
 const TYPEC={MoM:'p1',PRD:'p2',Discovery:'p4',Catatan:'p3'};
 function roomList(){const pid=state.room;watchRoom(pid);const R=ROOMS[pid];const p=PROJECTS.find(x=>x.id===pid);
-  let h=`<div class="roomh"><b>Ruang project</b><select id="roomSel" aria-label="Pilih ruang project">${PROJECTS.map(x=>`<option value="${x.id}" ${x.id===pid?'selected':''}>${x.name}</option>`).join('')}</select><small class="muted">${co(p.co).name} · file yang dibaca Claude untuk project ini${DB?'':' · penyimpanan permanen tidak tersedia di tampilan ini, file hanya bertahan selama halaman terbuka'}</small></div>
+  let h=`<div class="roomh"><b>Ruang project</b><select id="roomSel" aria-label="Pilih ruang project">${PROJECTS.map(x=>`<option value="${x.id}" ${x.id===pid?'selected':''}>${esc(projName(x))}</option>`).join('')}</select><small class="muted">${co(p.co).name} · file yang dibaca Claude untuk project ini${DB?'':' · penyimpanan permanen tidak tersedia di tampilan ini, file hanya bertahan selama halaman terbuka'}</small></div>
    <button id="newMom" style="align-items:center;border-style:dashed;color:var(--muted)">+ Tempel MoM baru</button>`;
   if(R.err)h+=`<p class="note" style="color:var(--crit)">${esc(R.err)}</p>`;else if(!R.loaded)h+=`<p class="note">Memuat ruang project…</p>`;
   else if(!R.files.length)h+=`<p class="note">Belum ada file. Tempel MoM untuk memulai.</p>`;
@@ -1303,7 +1425,7 @@ function roomList(){const pid=state.room;watchRoom(pid);const R=ROOMS[pid];const
   return h}
 function roomRight(){const pid=state.room;const p=PROJECTS.find(x=>x.id===pid);
   if(state.doc==='new'){const c=state.comp;return `<div class="card doc comp"><span class="muted" style="font-size:12px">Ruang project · ${co(p.co).name} · ${p.name}</span><h2>Tempel MoM baru</h2>
-    <div class="fgrid" style="margin-top:12px"><label>Project<select id="c_pid">${PROJECTS.map(x=>`<option value="${x.id}" ${x.id===pid?'selected':''}>${x.name} · ${co(x.co).name}</option>`).join('')}</select></label><label>Judul meeting<input class="in" id="c_title" value="${esc(c.title)}" placeholder="mis. Weekly sync 18 Nov"></label>
+    <div class="fgrid" style="margin-top:12px"><label>Project<select id="c_pid">${PROJECTS.map(x=>`<option value="${x.id}" ${x.id===pid?'selected':''}>${esc(projName(x))} · ${co(x.co).name}</option>`).join('')}</select></label><label>Judul meeting<input class="in" id="c_title" value="${esc(c.title)}" placeholder="mis. Weekly sync 18 Nov"></label>
     <label class="full">Isi MoM<textarea id="c_body" style="min-height:240px" placeholder="Tempel notulen meeting di sini">${esc(c.body)}</textarea></label></div>
     <div class="mfoot"><button class="btn" id="c_cancel">Batal</button><button class="btn pri" id="c_save">Simpan MoM</button></div></div>`}
   const f=roomFile(pid,state.doc.slice(2)); if(!f) return `<div class="card doc"><p class="note">File tidak ditemukan atau masih dimuat.</p></div>`;
@@ -1439,7 +1561,7 @@ function vDash(){
   return `<div class="hello"><div><h1>Halo, Denis!</h1><p>${fmt(TODAY)} · ${PROJECTS.length} project berjalan di ${COMPANIES.length} klien</p></div><span class="demo">Data contoh</span></div>
   <div class="grid dash1">
    <div class="card feat"><header><h2>Ringkasan portfolio</h2><span class="muted" style="font-size:12px">semua klien</span></header>
-    <div class="big"><button class="d kbtn" data-kpi="open"><span class="n">${items.length-done}</span><small class="muted">backlog<br>terbuka</small></button><button class="d kbtn" data-kpi="late"><span class="n" style="color:var(--crit)">${late.length}</span><small class="muted">tugas<br>terlambat</small></button><button class="d kbtn" data-kpi="bugs"><span class="n">${bugs}</span><small class="muted">bug<br>terbuka</small></button></div>
+    <div class="big"><button class="d kbtn" data-kpi="open"><span class="n">${items.length-done}</span><small class="muted">backlog<br>terbuka</small></button><button class="d kbtn" data-kpi="late"><span class="n crit-n">${late.length}</span><small class="muted">tugas<br>terlambat</small></button><button class="d kbtn" data-kpi="bugs"><span class="n">${bugs}</span><small class="muted">bug<br>terbuka</small></button></div>
     <div class="tiles"><button class="tile" data-kpi="proj"><b>${PROJECTS.length}</b><small>Project</small></button><button class="tile" data-kpi="prog"><b>${prog}</b><small>Dikerjakan</small></button><button class="tile" data-kpi="done"><b>${done}</b><small>Selesai</small></button></div></div>
    <div class="card"><header><div><h2>Progress mingguan</h2><p>Tugas selesai per hari · klik titik hari</p></div><span class="chip g">+24% vs minggu lalu</span></header><div id="wk"></div>
     <div class="legend"><span><i style="background:var(--actual)"></i>Minggu ini</span><span><i style="background:var(--planned)"></i>Minggu lalu</span></div></div>
@@ -1525,14 +1647,14 @@ after.dashboard=()=>{
 /* ====================== VIEW: BOARD ====================== */
 function vBoard(){
   const p=proj();
-  return `<div class="board">${STATUSES.map((st,i)=>{const its=p.items.filter(x=>x.status===st);return `<div class="col"><h3><span class="dotc" style="background:${statColor(i)}"></span>${st}<span class="n">${its.length}</span></h3>
+  return famCard(p)+`<div class="board">${STATUSES.map((st,i)=>{const its=p.items.filter(x=>x.status===st);return `<div class="col"><h3><span class="dotc" style="background:${statColor(i)}"></span>${st}<span class="n">${its.length}</span></h3>
    ${its.map(it=>{const pct=Math.round(it.pd/7*100);return `<button class="pc ${it.pc}" data-task="${it.id}"><span class="row" style="justify-content:space-between"><span class="tg">${it.tag}</span><span class="mono tg">${it.id}</span></span><span class="tt">${it.title}</span>
     ${st!=='Backlog'&&st!=='Done'?`<span class="row">Tahap ${it.pd}/7 · ${PHASES[Math.min(6,it.pd)].n}</span><span class="pb"><i style="width:${pct}%"></i></span>`:''}
     <span class="row" style="justify-content:space-between">${av(it.who,24)}<span><span class="mono">${it.ref}</span> · ${it.size}</span></span>
     <span class="row" style="justify-content:space-between"><span>${it.prio==='High'?'▲ High':it.prio==='Low'?'▽ Low':'◆ Medium'}</span><span style="${isLate(it)?'font-weight:800':''}">${st==='Done'?'Selesai '+fmtS(it.due):(isLate(it)?'Terlambat · ':'')+fmtS(it.due)}</span></span></button>`}).join('')}
    <button class="add" data-add="${st}">+ Tambah tugas</button></div>`}).join('')}</div>`;
 }
-after.board=()=>{document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openAdd({pid:state.pid,status:b.dataset.add==='Done'?'Backlog':b.dataset.add}))};
+after.board=()=>{bindFam();document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openAdd({pid:state.pid,status:b.dataset.add==='Done'?'Backlog':b.dataset.add}))};
 
 /* ====================== VIEW: TABLE ====================== */
 function vTable(){
