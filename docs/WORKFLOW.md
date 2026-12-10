@@ -189,3 +189,12 @@ Tombol **Lanjutkan di Claude ↗** memberi pesan siap tempel. Tempel di percakap
 2. Klik nama untuk detail: project yang bergantung pada orang itu, alokasi (ubah lalu **Simpan alokasi**), tugas rekan yang menunggu, dan penanda bila ia satu-satunya di perannya.
 3. Beban kerja: Ringan (sampai 60% dari ideal), Pas (sampai ideal), Padat (sampai batas), Overload (di atas batas). Tugas terbuka di atas batas menaikkan satu tingkat. Ambang diatur lewat **Ambang beban**.
 4. Di halaman project, **Ubah project** untuk mengubah nama, kode, repo, tanggal, tim dan alokasi. Anggota yang masih punya tugas terbuka harus dialihkan dulu sebelum dilepas.
+
+
+## 12. Rancangan anggaran end to end (v0.7.5)
+
+1. Data dasar: Ubah project (tanggal, tim, alokasi), menu Anggaran → Atur gaji (gaji per peran, beban %, hari kerja/bulan), Members → tarif khusus per orang.
+2. Tab Anggaran → Rancangan, isi berurutan: (1) jadwal fase, (2) biaya tim dari gaji, (3) overhead, cadangan, biaya non-tim, (4) anggaran per fase → Modal = biaya rencana + cadangan.
+3. (5) Kontrak dan profit: target margin → harga minimum = modal ÷ (1 − margin); atau isi nilai kontrak (sebelum PPN) → margin dan profit. PPN dan PPh 23 dihitung terpisah.
+4. (6) Deadline: lampu Aman/Terlambat/Rugi dan batas delay dalam hari kerja. (7) Termin dan arus kas: termin per akhir fase, mundur bila terlambat, modal kerja yang dibutuhkan.
+5. Saat berjalan: tab Realisasi untuk catat pengeluaran; tab Pemantauan memakai realisasi untuk AC, CPI, EAC; profit proyeksi = kontrak − (EAC + biaya delay).

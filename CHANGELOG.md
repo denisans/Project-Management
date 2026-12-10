@@ -85,3 +85,11 @@
 - Panel detail per orang: project yang bergantung padanya, alokasi yang bisa diubah langsung, tugas rekan yang menunggu, penanda satu-satunya peran di project, lepas atau tambah ke project.
 - Indikator beban kerja per orang (Ringan, Pas, Padat, Overload) dari alokasi, tugas terbuka, dan keterlambatan, dengan ambang per peran yang bisa diubah.
 - Tombol Ubah project: nama, kode, repo, tanggal, tim dan alokasi. Komposisi simulasi dan anggaran ikut diperbarui.
+
+## v0.7.5 (11 Des 2026)
+- Tab Anggaran dibagi tiga: Rancangan, Pemantauan (EVM), Realisasi.
+- Rancangan 7 langkah: jadwal awal dan akhir tiap fase PMI, biaya tim dari gaji per peran (beban % dan hari kerja per bulan), overhead, cadangan risiko, biaya non-tim, anggaran per fase (otomatis atau manual), nilai kontrak dan profit dua arah (target margin ke harga minimum, atau kontrak ke margin), PPN dan PPh 23, lampu deadline dan batas delay sebelum margin turun atau rugi, termin pembayaran dan arus kas bulanan.
+- Tarif harian khusus per orang (opsional) di form anggota.
+- Realisasi biaya: bila ada catatan, AC dan CPI memakai angka nyata.
+- Menu Anggaran global: tabel gaji per peran, kolom kontrak dan margin, KPI profit proyeksi.
+- Perbaikan: error replaceState di konsol saat pindah halaman.
