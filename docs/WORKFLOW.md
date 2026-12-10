@@ -207,3 +207,6 @@ Tombol **Lanjutkan di Claude ↗** memberi pesan siap tempel. Tempel di percakap
 3. Baca: plafon biaya = kontrak − profit; rencana vs pagu per pos/fase/peran; mandays dan orang maksimal; tanggal selesai maksimal.
 4. Klik Jadikan PPMP baseline anggaran agar EVM, lampu deadline, dan arus kas memakai pagu PPMP.
 5. Catat realisasi; pos atau fase yang lewat 80% pagu muncul di Perlu perhatian.
+
+
+> v0.7.7: klik + di samping judul KLIEN & PROJECT untuk memilih Klien baru, Project baru, atau Sub project.

@@ -99,3 +99,6 @@
 - PPMP: nilai kontrak dibagi % per pos (tim 55, overhead 8, non-tim 7, cadangan 5, profit 25), per fase PMI (5/15/55/10/15), dan per peran (proporsional komposisi tim x tarif, bisa manual).
 - Pembanding pagu vs rencana biaya per pos, fase, dan peran; mandays dan jumlah orang maksimal per peran; tanggal selesai maksimal sebelum pagu habis.
 - Tombol Jadikan PPMP baseline anggaran. Peringatan di Perlu perhatian saat realisasi pos/fase lewat 80% pagu.
+
+## v0.7.7 (11 Des 2026)
+- Tombol + di judul KLIEN & PROJECT dengan menu: Klien baru (nama, warna), Project baru, Sub project (induk otomatis dari project yang sedang dibuka).

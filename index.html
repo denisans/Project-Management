@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM Tracker v0.7.6</title>
+<title>PM Tracker v0.7.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -45,6 +45,11 @@ body[data-mode="light"]{
 .famc{padding:14px 18px}.famc header{margin-bottom:8px}.famc .lst{display:flex;flex-direction:column;gap:4px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}.swatches button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline-offset:2px}.swatches button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
 .in.pct{width:64px;padding:4px 8px}
+/* ===== v0.7.7: tambah dari judul klien & project ===== */
+.secrow{display:flex;align-items:center;justify-content:space-between;padding-right:4px}.addwrap{position:relative}
+.addall{opacity:1}.amenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:230px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:0 12px 32px rgba(0,0,0,.22);padding:6px;display:flex;flex-direction:column;gap:2px;text-transform:none;letter-spacing:0}
+.amenu[hidden]{display:none}.amenu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer}
+.amenu button b{font-size:13px}.amenu button small{font-size:11.5px;color:var(--muted);font-weight:500}.amenu button:hover,.amenu button:focus-visible{background:var(--accent-soft);outline:none}
 /* ===== v0.7.6: PPMP ===== */
 .h3s{margin:18px 0 8px;font-size:14px}.ppmp{border-color:var(--accent)}.modebox header{margin:0;align-items:center}.modebox{padding-top:16px;padding-bottom:16px}
 .fgrid > div b{font-weight:800}
@@ -855,7 +860,8 @@ function renderSide(){
    <label class="search">${ico('search',16)}<input id="q" placeholder="Cari project…" value="${state.q}" aria-label="Cari project"></label>
    <div class="sec">Overview</div>
    <nav class="nav">${GLOBAL.map(([k,n,i])=>`<a href="#${k}" class="${state.view===k?'on':''}">${ico(i)}${n}${k==='mytasks'?`<span class="badge">${MYTASKS.filter(t=>!t.done).length}</span>`:''}</a>`).join('')}</nav>
-   <div class="sec">Klien & project</div>
+   <div class="sec secrow"><span>Klien & project</span><span class="addwrap"><button class="addp addall" id="addAny" aria-haspopup="menu" aria-expanded="false" aria-label="Tambah klien atau project" title="Tambah klien, project, atau sub project">+</button>
+    <div class="amenu" id="amenu" role="menu" hidden><button role="menuitem" data-am="client"><b>Klien baru</b><small>Nama dan warna klien</small></button><button role="menuitem" data-am="project"><b>Project baru</b><small>Di bawah klien yang ada atau baru</small></button><button role="menuitem" data-am="sub"><b>Sub project</b><small>Fase atau modul di dalam project</small></button></div></span></div>
    <div>${COMPANIES.map(c=>{const m=p=>!q||p.name.toLowerCase().includes(q)||c.name.toLowerCase().includes(q);const tops=PROJECTS.filter(p=>p.co===c.id&&!p.parent&&(m(p)||kids(p).some(m)));if(!tops.length&&!(c.custom&&!q))return'';
      const btn=(p,sub)=>{const s=stats(p);const n=(!sub&&kids(p).length)?rollup(p).open:s.open;return `<button class="pj ${sub?'subp':''} ${p.id===state.pid&&isP(state.view)?'on':''}" data-pid="${p.id}"><span class="ring-dot" style="color:${s.tot?(s.rag==='r'?'var(--crit)':s.rag==='a'?'var(--warn)':'var(--good)'):'var(--muted)'}"></span>${esc(p.name)}<span class="n" ${(!sub&&kids(p).length)?'title="Gabungan dengan sub project"':''}>${n}</span></button>`};
      return `<div class="cli"><span class="cnrow"><button class="cname" data-cli="${c.id}" title="Ringkasan ${esc(c.name)}"><span class="dotc" style="background:${c.color}"></span>${esc(c.name)}</button><button class="addp" data-addp="${c.id}" title="Tambah project di ${esc(c.name)}" aria-label="Tambah project di ${esc(c.name)}">+</button></span>${tops.map(p=>btn(p,false)+kids(p).filter(k=>m(p)||m(k)).map(k=>btn(k,true)).join('')).join('')}${tops.length?'':'<span class="muted" style="font-size:12px;padding:2px 10px 6px 26px">Belum ada project</span>'}</div>`}).join('')}</div>
@@ -863,13 +869,18 @@ function renderSide(){
     <div class="sec">Tampilan</div>
     <div class="modes"><button data-mode="light" class="${state.mode==='light'?'on':''}" aria-label="Mode terang">${ico('sun',16)}</button><button data-mode="dark" class="${state.mode==='dark'?'on':''}" aria-label="Mode gelap">${ico('moon',16)}</button></div>
     <button class="newp" id="newp"><span class="plus">+</span><b>Tambah project baru</b><small>Klien, project, atau sub project · hubungkan repo GitHub</small></button>
-    <span class="muted mono" style="font-size:11px">v0.7.6 · prototype · data contoh</span>
+    <span class="muted mono" style="font-size:11px">v0.7.7 · prototype · data contoh</span>
    </div>`;
   const qi=document.getElementById('q'); qi.oninput=()=>{state.q=qi.value;renderSide();const n=document.getElementById('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   document.querySelectorAll('[data-cli]').forEach(b=>b.onclick=()=>openClient(b.dataset.cli));
   document.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{state.pid=b.dataset.pid; go(isP(state.view)?state.view:'board')});
   document.querySelectorAll('.modes [data-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;document.body.dataset.mode=state.mode;render()});
   document.getElementById('newp').onclick=()=>openNewP();
+  const ab=document.getElementById('addAny'),am=document.getElementById('amenu');
+  const shut=()=>{am.hidden=true;ab.setAttribute('aria-expanded','false');document.removeEventListener('click',outAM,true);document.removeEventListener('keydown',escAM)};
+  function outAM(e){if(!am.contains(e.target)&&e.target!==ab)shut()} function escAM(e){if(e.key==='Escape'){shut();ab.focus()}}
+  ab.onclick=e=>{e.stopPropagation();if(!am.hidden)return shut();am.hidden=false;ab.setAttribute('aria-expanded','true');am.querySelector('button').focus();setTimeout(()=>{document.addEventListener('click',outAM,true);document.addEventListener('keydown',escAM)})};
+  am.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{shut();const k=b.dataset.am;if(k==='client')openNewClient();else if(k==='project')openNewP();else{const cur=PROJECTS.find(x=>x.id===state.pid);const par=cur?(cur.parent||cur.id):(PROJECTS.find(x=>!x.parent)||{}).id;openNewP({parent:par})}});
   document.querySelectorAll('[data-addp]').forEach(b=>b.onclick=e=>{e.stopPropagation();openNewP({co:b.dataset.addp})});
 }
 function renderTop(){
@@ -2315,6 +2326,20 @@ function openLoadCfg(){const box=document.getElementById('mbox'),ks=['pm','ba','
   box.querySelector('#lc_save').onclick=()=>{let bad=false;box.querySelectorAll('[data-lc]').forEach(i=>{const[k,f]=i.dataset.lc.split('.');LOAD[k][f]=Math.max(1,+i.value||1)});ks.forEach(k=>{if(LOAD[k].max<LOAD[k].ideal){LOAD[k].max=LOAD[k].ideal}});close();render();toast('Ambang disimpan')}}
 
 /* edit project (memakai form yang sama dengan tambah project) */
+function openNewClient(){const box=document.getElementById('mbox');let d={name:'',color:CO_COLORS[COMPANIES.length%CO_COLORS.length],err:''};document.getElementById('modal').classList.add('on');
+  const draw=()=>{box.innerHTML=`<div class="mh"><div><h2>Tambah klien</h2></div><button class="iconbtn" id="xm" aria-label="Tutup">✕</button></div><div class="mb"><div class="fgrid">
+   <label class="full">Nama klien<input class="in" id="c_name" value="${esc(d.name)}" placeholder="mis. PT Mitra Sentosa"></label>
+   <div class="full"><span>Warna klien</span><div class="swatches">${CO_COLORS.map(c=>`<button type="button" data-sw="${c}" class="${d.color===c?'on':''}" style="background:${c}" aria-label="Warna ${c}"></button>`).join('')}</div><small class="muted">Dipakai di sidebar, grafik, dan alokasi anggota</small></div></div>
+   ${d.err?`<p style="color:var(--crit);font-weight:700;margin:10px 0 0">${d.err}</p>`:''}
+   <div class="mfoot"><button class="btn" id="c_x">Batal</button><button class="btn pri" id="c_save">Tambah klien</button></div></div>`;
+   const q=s=>box.querySelector(s),close=()=>document.getElementById('modal').classList.remove('on');q('#c_name').focus();
+   q('#xm').onclick=close;q('#c_x').onclick=close;
+   box.querySelectorAll('[data-sw]').forEach(b=>b.onclick=e=>{e.preventDefault();d.name=q('#c_name').value;d.color=b.dataset.sw;draw()});
+   q('#c_name').onkeydown=e=>{if(e.key==='Enter')q('#c_save').click()};
+   q('#c_save').onclick=()=>{d.name=q('#c_name').value.trim();if(d.name.length<2){d.err='Nama klien minimal 2 huruf.';return draw()}
+     if(COMPANIES.some(c=>c.name.toLowerCase()===d.name.toLowerCase())){d.err='Klien dengan nama ini sudah ada.';return draw()}
+     const c={id:'c'+Date.now().toString(36),name:d.name,color:d.color,custom:true};COMPANIES.push(c);close();render();
+     toastAction(`${esc(c.name)} ditambahkan${DB?'':' (belum tersimpan permanen di tampilan ini)'}`,'Tambah project',()=>openNewP({co:c.id}))}};draw()}
 function openEditP(id){const p=PROJECTS.find(x=>x.id===id);if(!p)return;const team={};(ASSIGN[id]||[]).forEach(a=>team[a[0]]=a[1]);
   NP={edit:id,mode:p.parent?'sub':'project',co:p.co,newCo:false,coName:'',coColor:'',parent:p.parent||'',name:p.name,code:p.code,codeTouched:true,start:p.start,target:p.target,repo:p.repo||'',team,err:'',bmode:bud(p).mode,contract:bud(p).contract||''};
   document.getElementById('modal').classList.add('on');renderNP()}
