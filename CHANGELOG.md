@@ -62,3 +62,11 @@
 - Sub project punya backlog, Gantt, dan simulasi sendiri. Angkanya digabung ke project induk (badge sidebar dan kartu "Fase / modul" di Board).
 - Klien dan project buatan sendiri tersimpan permanen di database tracker (koleksi `workspace`).
 - Project kosong aman di semua halaman (Board, Tabel, Kalender, Timeline, QA, Simulasi, Dashboard).
+
+## v0.7.2 (10 Des 2026)
+- Mode terang didesain ulang secara profesional: palet Slate + Indigo. Aksen indigo hanya untuk aksi (tombol, menu aktif, progres), kartu putih bersih, latar abu kebiruan, garis tipis.
+- Kartu tugas memakai tint pastel tipis dengan garis warna di kiri sesuai jenis pekerjaan (bukan blok warna penuh).
+- Kartu ringkasan portfolio diganti kartu putih dengan progres keseluruhan, tanpa ruang kosong.
+- Spasi memakai kelipatan 8px, huruf sumbu grafik lebih besar, label bulan Timeline tidak lagi bertumpuk.
+- Semua kombinasi teks dan latar memenuhi kontras WCAG AA. Warna grafik lolos uji buta warna.
+

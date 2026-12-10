@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM Tracker v0.7.1</title>
+<title>PM Tracker v0.7.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Layout: rounded app shell on a backdrop; light sidebar column + topbar + card grid. Dark = graphite with pastel task cards, Light = putih bersih, aksen ungu, kartu pastel. */
+/* Layout: rounded app shell on a backdrop; light sidebar column + topbar + card grid. Dark = graphite with pastel task cards, Light = Slate + Indigo (netral profesional, aksen indigo hanya untuk aksi). */
 :root{
   --font-display:"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
   --font-body:"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
@@ -26,17 +26,16 @@ body[data-mode="dark"]{
   color-scheme:dark;
 }
 body[data-mode="light"]{
-  --backdrop:#e3e0f6; --shell:#f5f4fc; --side:#ffffff; --surface:#ffffff; --surface-2:#f0eefb; --ink:#1a1833; --muted:#6b6989; --line:#e7e4f5;
-  --accent:#6c63ff; --accent-ink:#ffffff; --accent-soft:#e8e6ff;
-  --feat:linear-gradient(135deg,#8176ff 0%,#5f52ea 55%,#4b3fd2 100%); --feat-ink:#ffffff; --feat-tile:rgba(255,255,255,.2);
-  --p1:#fdeb9e; --p2:#dcd8ff; --p3:#fcd0ee; --p4:#c9f0d7; --p5:#c8e2ff; --p-ink:#1a1833;
-  --good:#12915a; --warn:#b4720a; --crit:#d33a2c; --good-bg:#dff5e8; --warn-bg:#fbefd2; --crit-bg:#fde2de;
-  --ph-analysis:#9aa0bd; --ph-uiux:#e26ec3; --ph-dev:#6c63ff; --ph-review:#58a0ee; --ph-qa:#e5a919; --ph-bugfix:#ef7a68; --ph-uat:#3fb27f;
-  --planned:#b7b1dd; --actual:#6c63ff;
+  --backdrop:#e6e9f1; --shell:#f4f5f9; --side:#ffffff; --surface:#ffffff; --surface-2:#f1f3f8; --ink:#12172b; --muted:#5b6478; --line:#e4e7ee;
+  --accent:#4f46e5; --accent-ink:#ffffff; --accent-soft:#eef0ff;
+  --feat:#ffffff; --feat-ink:#12172b; --feat-tile:#f4f5f9;
+  --p1:#fff8e6; --p2:#f2efff; --p3:#fff0f6; --p4:#e8f7ee; --p5:#e9f3ff; --p-ink:#12172b;
+  --p1s:#f2a600; --p2s:#6a4ce2; --p3s:#ee7fac; --p4s:#00b894; --p5s:#257de0;
+  --good:#0b7a3b; --warn:#a05a00; --crit:#b42318; --good-bg:#e3f6ea; --warn-bg:#fff1d6; --crit-bg:#ffe8ec;
+  --ph-analysis:#9aa3b8; --ph-uiux:#e0629f; --ph-dev:#4f46e5; --ph-review:#257de0; --ph-qa:#f2a600; --ph-bugfix:#f47230; --ph-uat:#00a884;
+  --planned:#b3bacb; --actual:#4f46e5;
   color-scheme:light;
 }
-.crit-n{color:var(--crit)}
-body[data-mode="light"] .feat .crit-n{color:#ffb8ae}
 /* ===== v0.7.1: project & sub project */
 .cnrow{display:flex;align-items:center;gap:4px}.cnrow .cname{flex:1;min-width:0}
 .addp{border:0;background:var(--surface-2);color:var(--muted);width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1;display:grid;place-items:center;opacity:.55;flex:none}
@@ -46,26 +45,65 @@ body[data-mode="light"] .feat .crit-n{color:#ffb8ae}
 .famc{padding:14px 18px}.famc header{margin-bottom:8px}.famc .lst{display:flex;flex-direction:column;gap:4px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}.swatches button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline-offset:2px}.swatches button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
 .in.pct{width:64px;padding:4px 8px}
-/* ===== v0.7.1: mode terang ungu segar + pastel ===== */
-body[data-mode="light"] .card{box-shadow:0 1px 2px rgba(70,55,160,.05),0 10px 28px rgba(70,55,160,.07);border-color:transparent}
-body[data-mode="light"] .shell{box-shadow:0 30px 70px rgba(70,55,160,.18)}
-body[data-mode="light"] .side{box-shadow:1px 0 0 var(--line)}
-body[data-mode="light"] .feat{background:radial-gradient(circle at 88% -10%,rgba(255,255,255,.28),transparent 46%),var(--feat);box-shadow:0 16px 34px rgba(95,82,234,.32)}
-body[data-mode="light"] .pj-card{background:radial-gradient(circle at 90% -10%,rgba(255,255,255,.26),transparent 48%),var(--feat);box-shadow:0 12px 26px rgba(95,82,234,.26);transition:transform .15s,box-shadow .15s}
-body[data-mode="light"] .pj-card:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(95,82,234,.34)}
-body[data-mode="light"] .pc,body[data-mode="light"] .pill,body[data-mode="light"] .cal .ev{box-shadow:0 2px 8px rgba(70,55,160,.10)}
-body[data-mode="light"] .nav a.on{box-shadow:0 8px 18px rgba(108,99,255,.38)}
-body[data-mode="light"] .nav a:hover:not(.on){background:var(--accent-soft)}
-body[data-mode="light"] .btn.pri{box-shadow:0 6px 16px rgba(108,99,255,.35)}
-body[data-mode="light"] .btn{background:var(--surface)}
-body[data-mode="light"] .btn.pri{background:var(--accent)}
-body[data-mode="light"] .search{background:var(--surface-2)}
-body[data-mode="light"] .newp{background:linear-gradient(180deg,#faf9ff,#f0eefb);border-color:#cfc9f5}
-body[data-mode="light"] .newp .plus{box-shadow:0 6px 14px rgba(108,99,255,.4)}
-body[data-mode="light"] .modes button.on{background:var(--accent);color:#fff}
-body[data-mode="light"] .tile{background:var(--feat-tile);backdrop-filter:blur(2px)}
-body[data-mode="light"] .drawer{box-shadow:-20px 0 50px rgba(70,55,160,.2)}
-body[data-mode="light"] .mbox{box-shadow:0 30px 80px rgba(70,55,160,.3)}
+/* ===== v0.7.2: mode terang profesional (Slate + Indigo), grid 8px ===== */
+aside{padding:24px 16px;gap:16px}
+.nav a,.nav button{padding:10px 12px}
+.cli .pj{padding:7px 12px 7px 30px}
+.top{padding:20px 32px 12px}.subbar{padding:0 32px 12px}
+#main{padding:16px 32px 40px;gap:24px}
+.grid{gap:20px}
+.card{padding:22px 24px}
+.card > header p{font-size:13px}
+svg text{font-size:12px}
+.hello h1,.head h1{letter-spacing:-.02em}
+.feat{display:flex;flex-direction:column}.feat .tiles{margin-top:auto;padding-top:18px}
+.crit-n{color:var(--crit)}
+.pfp{margin-top:22px;display:flex;flex-direction:column;gap:8px}.pfl{display:flex;justify-content:space-between;font-size:13px;font-weight:600}.pfl b{font-family:var(--font-mono)}.pfb{height:8px;border-radius:999px;background:var(--feat-tile);overflow:hidden}.pfb i{display:block;height:100%;background:var(--accent);border-radius:999px}.pfp small{font-size:12px}
+body[data-mode="light"] .shell{box-shadow:0 24px 60px rgba(18,23,43,.12);border:1px solid #dfe3ec}
+body[data-mode="light"] aside{border-right:1px solid var(--line)}
+body[data-mode="light"] .card,body[data-mode="light"] .feat,body[data-mode="light"] .pj-card{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 2px rgba(18,23,43,.05)}
+body[data-mode="light"] .pj-card{transition:border-color .15s,box-shadow .15s}
+body[data-mode="light"] .pj-card:hover{border-color:#c7cbf5;box-shadow:0 6px 18px rgba(79,70,229,.12)}
+body[data-mode="light"] .tile{background:var(--feat-tile);color:var(--ink);border:1px solid var(--line)}
+body[data-mode="light"] .nav a:hover:not(.on){background:var(--surface-2)}
+body[data-mode="light"] .nav a.on{background:var(--accent-soft);color:var(--accent)}
+body[data-mode="light"] .nav a.on .badge{color:var(--accent)}
+body[data-mode="light"] .cli .pj.on{background:var(--accent-soft);color:var(--accent)}
+body[data-mode="light"] .cli .pj.on .n{background:var(--accent);color:#fff}
+body[data-mode="light"] .search{background:var(--surface-2);border:1px solid var(--line)}
+body[data-mode="light"] .btn{background:var(--surface);border-color:#d5d9e4}
+body[data-mode="light"] .btn:hover{border-color:var(--accent);color:var(--accent)}
+body[data-mode="light"] .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(79,70,229,.3)}
+body[data-mode="light"] .btn.pri:hover{background:#4338ca;border-color:#4338ca;color:#fff;filter:none}
+body[data-mode="light"] .iconbtn{border-color:#d5d9e4}
+body[data-mode="light"] .tabs{background:var(--surface);border-color:var(--line)}
+body[data-mode="light"] .tabs a.on{background:var(--accent);color:#fff}
+body[data-mode="light"] .modes{border:1px solid var(--line)}
+body[data-mode="light"] .newp{background:transparent;border-color:#cdd2e0}
+body[data-mode="light"] .newp:hover{border-color:var(--accent);background:var(--accent-soft)}
+body[data-mode="light"] .pc,body[data-mode="light"] .pill,body[data-mode="light"] .cal .ev{border:1px solid var(--line);box-shadow:0 1px 2px rgba(18,23,43,.05)}
+body[data-mode="light"] .pc{border-radius:var(--r-md)}
+body[data-mode="light"] .pc:hover{box-shadow:0 6px 16px rgba(18,23,43,.10)}
+body[data-mode="light"] .pc .pb{background:rgba(18,23,43,.10)}
+body[data-mode="light"] .pc .pb i{background:var(--accent)}
+body[data-mode="light"] .pc .tg{opacity:1;color:var(--muted)}
+body[data-mode="light"] .drawer{box-shadow:-16px 0 40px rgba(18,23,43,.14)}
+body[data-mode="light"] .mbox{box-shadow:0 24px 64px rgba(18,23,43,.22)}
+body[data-mode="light"] .pc.p1{border-left:4px solid var(--p1s)}
+body[data-mode="light"] .pill.p1{border-color:color-mix(in srgb,var(--p1s) 45%,#fff)}
+body[data-mode="light"] .cal .ev.p1{border-left:3px solid var(--p1s)}
+body[data-mode="light"] .pc.p2{border-left:4px solid var(--p2s)}
+body[data-mode="light"] .pill.p2{border-color:color-mix(in srgb,var(--p2s) 45%,#fff)}
+body[data-mode="light"] .cal .ev.p2{border-left:3px solid var(--p2s)}
+body[data-mode="light"] .pc.p3{border-left:4px solid var(--p3s)}
+body[data-mode="light"] .pill.p3{border-color:color-mix(in srgb,var(--p3s) 45%,#fff)}
+body[data-mode="light"] .cal .ev.p3{border-left:3px solid var(--p3s)}
+body[data-mode="light"] .pc.p4{border-left:4px solid var(--p4s)}
+body[data-mode="light"] .pill.p4{border-color:color-mix(in srgb,var(--p4s) 45%,#fff)}
+body[data-mode="light"] .cal .ev.p4{border-left:3px solid var(--p4s)}
+body[data-mode="light"] .pc.p5{border-left:4px solid var(--p5s)}
+body[data-mode="light"] .pill.p5{border-color:color-mix(in srgb,var(--p5s) 45%,#fff)}
+body[data-mode="light"] .cal .ev.p5{border-left:3px solid var(--p5s)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--backdrop);color:var(--ink);font:14px/1.45 var(--font-body);padding:18px}
@@ -777,7 +815,7 @@ function renderSide(){
     <div class="sec">Tampilan</div>
     <div class="modes"><button data-mode="light" class="${state.mode==='light'?'on':''}" aria-label="Mode terang">${ico('sun',16)}</button><button data-mode="dark" class="${state.mode==='dark'?'on':''}" aria-label="Mode gelap">${ico('moon',16)}</button></div>
     <button class="newp" id="newp"><span class="plus">+</span><b>Tambah project baru</b><small>Klien, project, atau sub project · hubungkan repo GitHub</small></button>
-    <span class="muted mono" style="font-size:11px">v0.7.1 · prototype · data contoh</span>
+    <span class="muted mono" style="font-size:11px">v0.7.2 · prototype · data contoh</span>
    </div>`;
   const qi=document.getElementById('q'); qi.oninput=()=>{state.q=qi.value;renderSide();const n=document.getElementById('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   document.querySelectorAll('[data-cli]').forEach(b=>b.onclick=()=>openClient(b.dataset.cli));
@@ -879,7 +917,7 @@ after.gantt=()=>{
   let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
   // header bulan & minggu
   const m=new Date(start.getFullYear(),start.getMonth(),1);
-  while(m<endD){const x=Math.max(L,X(m));g+=`<line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="var(--line)"/><text x="${x+5}" y="16" style="fill:var(--ink);font-weight:600">${BLN[m.getMonth()]} ${m.getFullYear()}</text>`;m.setMonth(m.getMonth()+1)}
+  while(m<endD){const x=Math.max(L,X(m));const nx=new Date(m.getFullYear(),m.getMonth()+1,1);const wpx=Math.min(X(nx),X(endD))-x;const lab=wpx<78?BLN[m.getMonth()]:`${BLN[m.getMonth()]} ${m.getFullYear()}`;g+=`<line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="var(--line)"/>${wpx>=26?`<text x="${x+5}" y="16" style="fill:var(--ink);font-weight:600">${lab}</text>`:''}`;m.setMonth(m.getMonth()+1)}
   const wk=new Date(start);wk.setDate(wk.getDate()+((8-wk.getDay())%7));
   while(wk<endD){g+=`<line x1="${X(wk)}" x2="${X(wk)}" y1="${T-8}" y2="${H}" stroke="var(--line)" stroke-dasharray="1 3"/><text x="${X(wk)+2}" y="34" style="font-size:10px">${wk.getDate()}</text>`;wk.setDate(wk.getDate()+7)}
   HOLIDAYS.forEach(h=>{const d=D(h);if(d>start&&d<endD)g+=`<rect x="${X(d)}" y="${T-6}" width="${px}" height="${H-T}" fill="var(--warn)" opacity=".08"><title>Libur ${fmt(d)}</title></rect>`});
@@ -1562,6 +1600,7 @@ function vDash(){
   <div class="grid dash1">
    <div class="card feat"><header><h2>Ringkasan portfolio</h2><span class="muted" style="font-size:12px">semua klien</span></header>
     <div class="big"><button class="d kbtn" data-kpi="open"><span class="n">${items.length-done}</span><small class="muted">backlog<br>terbuka</small></button><button class="d kbtn" data-kpi="late"><span class="n crit-n">${late.length}</span><small class="muted">tugas<br>terlambat</small></button><button class="d kbtn" data-kpi="bugs"><span class="n">${bugs}</span><small class="muted">bug<br>terbuka</small></button></div>
+    <div class="pfp"><div class="pfl"><span>Progress seluruh backlog</span><b>${Math.round(done/Math.max(1,items.length)*100)}%</b></div><div class="pfb" role="img" aria-label="${done} dari ${items.length} backlog selesai"><i style="width:${Math.round(done/Math.max(1,items.length)*100)}%"></i></div><small class="muted">${done} dari ${items.length} backlog selesai di ${PROJECTS.length} project</small></div>
     <div class="tiles"><button class="tile" data-kpi="proj"><b>${PROJECTS.length}</b><small>Project</small></button><button class="tile" data-kpi="prog"><b>${prog}</b><small>Dikerjakan</small></button><button class="tile" data-kpi="done"><b>${done}</b><small>Selesai</small></button></div></div>
    <div class="card"><header><div><h2>Progress mingguan</h2><p>Tugas selesai per hari · klik titik hari</p></div><span class="chip g">+24% vs minggu lalu</span></header><div id="wk"></div>
     <div class="legend"><span><i style="background:var(--actual)"></i>Minggu ini</span><span><i style="background:var(--planned)"></i>Minggu lalu</span></div></div>
