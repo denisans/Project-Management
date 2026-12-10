@@ -70,3 +70,12 @@
 - Spasi memakai kelipatan 8px, huruf sumbu grafik lebih besar, label bulan Timeline tidak lagi bertumpuk.
 - Semua kombinasi teks dan latar memenuhi kontras WCAG AA. Warna grafik lolos uji buta warna.
 
+
+## v0.7.3 (10 Des 2026)
+- Tab baru **Anggaran** per project dan menu global **Anggaran** (ringkasan portofolio per klien dan sub project).
+- Biaya dihitung dari tarif harian per peran x alokasi x hari kerja + overhead harian. Ada anggaran disetujui (BAC + cadangan), biaya aktual, EAC, ETC, VAC, SPI, CPI, TCPI.
+- Lima fase PMI (Initiating, Planning, Executing, Monitoring & Controlling, Closing) dengan checklist deliverable dan anggaran per fase.
+- Dampak delay: biaya tim tertahan, overhead harian, penalti SLA (dengan batas), pemakaian cadangan, P50 dan P80.
+- Skenario what-if (9 pilihan) dan rekomendasi PMO otomatis.
+- Mandays per peran dan per anggota; halaman Members menampilkan perkiraan mandays per minggu.
+- Asumsi (tarif, overhead, penalti, cadangan) bisa diubah dan tersimpan untuk project buatan sendiri.

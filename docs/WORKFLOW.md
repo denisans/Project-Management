@@ -170,3 +170,14 @@ Tombol **Lanjutkan di Claude ↗** memberi pesan siap tempel. Tempel di percakap
 5. Sub project muncul menjorok di bawah induk. Di halaman Board induk ada kartu **Fase / modul** berisi progres tiap sub project dan total gabungan. Satu tingkat saja: sub project tidak punya sub project lagi.
 6. Data buatan sendiri disimpan di database tracker (koleksi `workspace`). Hanya pemilik dan editor yang bisa menyimpan. Sinkron repo GitHub baru di v0.8.
 
+
+
+## 10. Anggaran, mandays, dan dampak delay (v0.7.3)
+
+1. Buka project lalu tab **Anggaran**, atau menu **Anggaran** di sidebar untuk ringkasan semua klien.
+2. Biaya = jumlah orang x alokasi % x tarif harian peran x hari kerja + overhead harian. Tarif, overhead, penalti SLA, cadangan dan persentase tim tertahan bisa diubah di bagian Asumsi (nilai awal adalah contoh).
+3. Anggaran disetujui = BAC + cadangan kontingensi. EVM: EV = BAC x progres, AC = EV / CPI, EAC = AC + (BAC - EV) / CPI.
+4. Dampak delay = hari terlambat x (biaya tim tertahan + overhead) + penalti SLA (dibatasi persen BAC). Ditampilkan untuk P50 dan P80 beserta pemakaian cadangan.
+5. Fase PMI berjalan otomatis dari tanggal dan progres, bisa diganti manual. Tiap fase punya checklist deliverable sebagai gate review.
+6. Skenario what-if membandingkan tindakan (tambah orang, geser go-live, kurangi scope, dll.) berdasarkan total biaya tim tambahan + dampak delay.
+7. Status: hijau jika proyeksi total <= BAC, kuning jika masih dalam anggaran disetujui, merah jika melebihi. Project merah muncul di Perlu perhatian.

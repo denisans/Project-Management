@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM Tracker v0.7.2</title>
+<title>PM Tracker v0.7.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -45,6 +45,35 @@ body[data-mode="light"]{
 .famc{padding:14px 18px}.famc header{margin-bottom:8px}.famc .lst{display:flex;flex-direction:column;gap:4px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}.swatches button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline-offset:2px}.swatches button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
 .in.pct{width:64px;padding:4px 8px}
+/* ===== v0.7.3: anggaran ===== */
+.kpis4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pmis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.stp{border:1px solid var(--line);background:var(--surface);border-radius:var(--r-md);padding:14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;font:inherit;color:var(--ink)}
+.stp:hover{border-color:var(--accent)}
+.stp.act{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.stp.sel{background:var(--accent-soft)}
+.stp .no{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--surface-2);color:var(--ink)}
+.stp.done .no{background:var(--good);color:#fff}.stp.act .no{background:var(--accent);color:var(--accent-ink)}
+.stp small{color:var(--muted);font-size:11.5px}
+.pb2{height:5px;border-radius:999px;background:var(--surface-2);overflow:hidden;display:block}.pb2 i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.evm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.evm .ev{border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;display:flex;flex-direction:column;gap:3px;background:var(--surface-2)}
+.evm .ev b{font-size:17px}
+.recs{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.5}
+tr.best td{background:var(--good-bg)}
+tr.cogr td{background:var(--surface-2);padding-top:12px}
+.bgrs{display:flex;flex-direction:column;gap:8px}
+.bgr{display:grid;grid-template-columns:minmax(120px,190px) 1fr 84px;gap:10px;align-items:center;border:0;background:none;cursor:pointer;text-align:left;padding:6px 4px;border-radius:10px;font:inherit;color:var(--ink)}
+.bgr:hover{background:var(--surface-2)}
+.bgr .bl{display:flex;flex-direction:column;min-width:0}.bgr .bl b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgr .bt{position:relative;height:18px;display:block}
+.bgr .bb{position:absolute;left:0;top:0;height:18px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px}
+.bgr .ba{position:absolute;left:0;top:5px;height:8px;border-radius:999px;opacity:.9}
+.bgr .bm{position:absolute;top:-2px;width:2px;height:22px;background:var(--ink)}
+.bgr .bv{font-size:12px;text-align:right}
+.phd{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center}
+.phd div{background:var(--surface-2);border-radius:var(--r-md);padding:12px 6px;display:flex;flex-direction:column;gap:2px}.phd b{font-size:22px;font-family:var(--font-display)}.phd small{color:var(--muted);font-size:11px}
+@media (max-width:1100px){.kpis4,.evm{grid-template-columns:repeat(2,minmax(0,1fr))}.pmis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* ===== v0.7.2: mode terang profesional (Slate + Indigo), grid 8px ===== */
 aside{padding:24px 16px;gap:16px}
 .nav a,.nav button{padding:10px 12px}
@@ -189,7 +218,7 @@ body[data-mode="light"] .me small{color:var(--muted)}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
-td.num,th.num{text-align:right}
+td.num,th.num{text-align:right;white-space:nowrap}th.num{font-family:var(--font-body)}
 tr.click{cursor:pointer} tr.click:hover td{background:var(--surface-2)}
 .bar{height:7px;background:var(--surface-2);border-radius:999px;overflow:hidden;min-width:60px}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
@@ -767,8 +796,8 @@ enrich();
 const isLate = it=>it.status!=='Done' && it.due<TODAY;
 
 /* ====================== STATE, ROUTING, UI HELPERS ====================== */
-const GLOBAL=[['dashboard','Dashboard','grid'],['mytasks','Tugas saya','check'],['docs','Docs','doc'],['members','Members','users']];
-const PVIEWS=[['board','Board'],['table','Tabel'],['calendar','Kalender'],['gantt','Timeline'],['qa','QA & bugs'],['simulator','Simulasi']];
+const GLOBAL=[['dashboard','Dashboard','grid'],['mytasks','Tugas saya','check'],['docs','Docs','doc'],['members','Members','users'],['budgets','Anggaran','wallet']];
+const PVIEWS=[['board','Board'],['table','Tabel'],['calendar','Kalender'],['gantt','Timeline'],['qa','QA & bugs'],['simulator','Simulasi'],['budget','Anggaran']];
 const ALLV=[...GLOBAL.map(v=>v[0]),...PVIEWS.map(v=>v[0])];
 let state={room:'wms',comp:{title:'',body:''},sc:{mode:'all',ids:[]},rag:null,sp:'week',spOff:0,spAll:false,view:'dashboard',pid:'nfp',scurve:'all',baseline:true,mode:'dark',q:'',pview:'grid',cal:{y:2026,m:10},collapsed:{},doc:'d1'};
 function proj(){return PROJECTS.find(p=>p.id===state.pid)}
@@ -788,6 +817,7 @@ const ICO={
  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+ wallet:'<path d="M3 8a3 3 0 0 1 3-3h11v3"/><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M16.5 14h2"/>',
  share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
  git:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-10 5.5"/>'
@@ -815,7 +845,7 @@ function renderSide(){
     <div class="sec">Tampilan</div>
     <div class="modes"><button data-mode="light" class="${state.mode==='light'?'on':''}" aria-label="Mode terang">${ico('sun',16)}</button><button data-mode="dark" class="${state.mode==='dark'?'on':''}" aria-label="Mode gelap">${ico('moon',16)}</button></div>
     <button class="newp" id="newp"><span class="plus">+</span><b>Tambah project baru</b><small>Klien, project, atau sub project · hubungkan repo GitHub</small></button>
-    <span class="muted mono" style="font-size:11px">v0.7.2 · prototype · data contoh</span>
+    <span class="muted mono" style="font-size:11px">v0.7.3 · prototype · data contoh</span>
    </div>`;
   const qi=document.getElementById('q'); qi.oninput=()=>{state.q=qi.value;renderSide();const n=document.getElementById('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   document.querySelectorAll('[data-cli]').forEach(b=>b.onclick=()=>openClient(b.dataset.cli));
@@ -844,7 +874,7 @@ function renderTop(){
 function render(){
   document.body.dataset.mode=state.mode;
   renderSide(); renderTop();
-  const views={dashboard:vDash,mytasks:vMy,docs:vDocs,members:vMembers,board:vBoard,table:vTable,calendar:vCal,gantt:vGantt,qa:vQA,simulator:vSim};
+  const views={dashboard:vDash,mytasks:vMy,docs:vDocs,members:vMembers,board:vBoard,table:vTable,calendar:vCal,gantt:vGantt,qa:vQA,simulator:vSim,budget:vBudget,budgets:vBudgets};
   const m=document.getElementById('main'); m.innerHTML=views[state.view](); after[state.view]&&after[state.view](); m.scrollTop=0;
   document.querySelectorAll('[data-task]').forEach(el=>el.onclick=e=>{e.stopPropagation();openTask(el.dataset.task)});
   syncCustom();
@@ -1197,6 +1227,7 @@ function attentionItems(){
   PROJECTS.forEach(p=>{const s=stats(p);
     if(s.rag==='r') A.push({sev:0,c:'var(--crit)',t:`${co(p.co).name} · ${p.name} mundur ${Math.max(0,s.slip)} hari`,s:`Forecast P80 ${fmt(s.p80)} vs target ${fmt(s.target)} · SPI ${p.spi.toFixed(2)} · ${p.bugs.crit} bug kritis`,go:()=>{state.pid=p.id;go('gantt')}});
     else if(s.slip>0) A.push({sev:1,c:'var(--warn)',t:`${p.name} berpotensi mundur ${s.slip} hari`,s:`${co(p.co).name} · P80 ${fmt(s.p80)} vs target ${fmt(s.target)}`,go:()=>{state.pid=p.id;go('simulator')}});
+    {const B=bcalc(p);if(B.has&&B.status==='r')A.push({sev:0,c:'var(--crit)',t:`${co(p.co).name} · ${p.name}: proyeksi biaya ${rp(B.total)} melebihi anggaran`,s:`Anggaran disetujui ${rp(B.approved)} · dampak delay ${rp(B.dl.total)}`,go:()=>{state.pid=p.id;state.bg=null;go('budget')}})}
     if(p.bugs.crit>0) A.push({sev:p.bugs.crit>=3?0:1,c:p.bugs.crit>=3?'var(--crit)':'var(--warn)',t:`${p.bugs.crit} bug kritis terbuka di ${p.code}`,s:`${co(p.co).name} · ${p.name} · total ${p.bugs.open} bug`,go:()=>{state.pid=p.id;go('qa')}});
   });
   its.filter(isLate).forEach(it=>{const blocked=it._p.items.filter(x=>x.deps.includes(it.id)&&x.status!=='Done').length;const late=daysBetween(it.due,TODAY);
@@ -1329,6 +1360,175 @@ function bindAdd(){
 }
 function toastAction(msg,label,fn){const t=document.getElementById('toast');t.innerHTML=`${msg} <button id="tact">${label}</button>`;t.classList.add('on','act2');document.getElementById('tact').onclick=()=>{t.classList.remove('on');fn()};clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on','act2'),6000)}
 
+/* ====================== ANGGARAN & MANDAYS (v0.7.3) ======================
+   Model staffing: biaya = orang x alokasi % x tarif peran x hari kerja + overhead harian.
+   EVM (PMBOK): BAC, PV, EV, AC, SPI, CPI, EAC, ETC, VAC, TCPI. Delay = biaya tim tertahan + overhead + penalti (ber-cap). */
+const BUD_DEF={rates:{ba:1800000,design:1700000,dev:2000000,qa:1500000,pm:2500000},overhead:1200000,penalty:5000000,cap:10,reserve:10,retain:70};
+const RLAB={ba:'Business analyst',design:'UI/UX designer',dev:'Developer',qa:'QA engineer',pm:'Project manager'};
+const PMI=[{k:'init',n:'Initiating',id:'Inisiasi'},{k:'plan',n:'Planning',id:'Perencanaan'},{k:'exec',n:'Executing',id:'Pelaksanaan (development)'},{k:'mc',n:'Monitoring & Controlling',id:'Pemantauan & pengendalian'},{k:'close',n:'Closing',id:'Penutupan'}];
+const PMI_DEL={
+ init:['Project charter disetujui sponsor','Stakeholder register dan matriks pengaruh','Kick-off meeting dengan klien','Kontrak, anggaran, dan SLA disepakati'],
+ plan:['PRD / FSD disetujui klien','Jadwal dan baseline (WBS, Gantt) ditetapkan','Rencana anggaran dan cadangan kontingensi','Register risiko dan rencana respons','Rencana komunikasi dan jalur eskalasi'],
+ exec:['Backlog dikerjakan per iterasi','Code review dan merge ke main','Demo ke klien tiap iterasi','Tim dan alokasi sesuai rencana'],
+ mc:['Laporan status mingguan terkirim','Review EVM (SPI, CPI) mingguan','Change request dicatat dan dinilai dampaknya','QA dan triage bug berjalan','Register risiko diperbarui'],
+ close:['UAT disetujui klien (sign-off)','BAST / serah terima ditandatangani','Dokumentasi dan handover ke klien/ops','Lessons learned dicatat','Penutupan kontrak dan penagihan akhir']};
+const bud=p=>p.bud||(p.bud=JSON.parse(JSON.stringify(BUD_DEF)));
+const roleOf=m=>ROLEK(m.role)||'pm';
+function wdBetween(a,b){let n=0;const d=new Date(a);while(d<b){const w=d.getDay();if(w!==0&&w!==6&&!hol.has(iso(d)))n++;d.setDate(d.getDate()+1)}return n}
+const RPF=new Intl.NumberFormat('id-ID');
+function rp(v,short=true){const a=Math.abs(v),s=v<0?'−':'';if(!short)return s+'Rp '+RPF.format(Math.round(a));
+  if(a>=1e9)return s+'Rp '+(a/1e9).toFixed(2).replace('.',',')+' M';if(a>=1e6)return s+'Rp '+(a/1e6).toFixed(a>=1e8?0:1).replace('.',',')+' jt';return s+'Rp '+RPF.format(Math.round(a))}
+const num1=v=>(Math.round(v*10)/10).toLocaleString('id-ID');
+function pmPct(p){const a=(ASSIGN[p.id]||[]).find(x=>x[0]==='me');return a?a[1]:0}
+function dayMd(p,cfg){const o={};['ba','design','dev','qa'].forEach(k=>o[k]=(cfg.team[k]||0)*(cfg.alloc[k]||0)/100);o.pm=pmPct(p)/100;return o}
+function burn(p,cfg){const b=bud(p),m=dayMd(p,cfg);return Object.keys(m).reduce((t,k)=>t+m[k]*b.rates[k],0)}
+function interp(arr,x){const i=Math.max(0,Math.min(arr.length-1,Math.floor(x)));const a=arr[i]??0,b=arr[Math.min(arr.length-1,i+1)]??a;return a+(b-a)*(x-i)}
+function activePhase(p){if(p.phaseSet!=null)return p.phaseSet;if(D(p.start)>TODAY)return 0;if(!p.items.length)return 1;const s=stats(p);return s.pct>=95?4:s.pct<8?1:2}
+function delayCost(p,cfg,slipCal,slipWd,BAC){const b=bud(p);const team=slipWd*burn(p,cfg)*b.retain/100,ov=slipWd*b.overhead;const pen=Math.min(slipCal*b.penalty,BAC*b.cap/100);return {team,ov,pen,total:team+ov+pen,capped:slipCal*b.penalty>BAC*b.cap/100}}
+function bcalc(p){const key=JSON.stringify([p.cfg,p.bud,p.items.map(i=>i.status+i.size),p.target,p.start,ASSIGN[p.id],p.phaseSet,p.pmi]);if(p._bc&&p._bk===key)return p._bc;
+  const b=bud(p),c=p.cfg,s=stats(p),has=p.items.length>0;
+  const base={team:c.base,alloc:c.alloc};const W=Math.max(1,wdBetween(D(p.start),D(p.target)));
+  const BAC=(burn(p,base)+b.overhead)*W,reserve=BAC*b.reserve/100,approved=BAC+reserve;
+  const mdDay=dayMd(p,base),mdPlan={};let mdTot=0;Object.keys(mdDay).forEach(k=>{mdPlan[k]=mdDay[k]*W;mdTot+=mdPlan[k]});
+  const evPct=has?s.pct/100:0,EV=BAC*evPct,CPI=has?(p.cpi||1):1;let PV,SPI;
+  if(p.custom||!has){const sc=sCurve(p);PV=BAC*interp(sc.plan,sc.now)/100;SPI=has&&PV?EV/PV:null}else{SPI=p.spi;PV=EV/SPI}
+  const AC=EV/CPI,EAC=has?AC+(BAC-EV)/CPI:BAC,ETC=EAC-AC,VAC=BAC-EAC,TCPI=has&&(BAC-AC)>0?(BAC-EV)/(BAC-AC):null;
+  const slipCal=has?Math.max(0,s.slip):0,slipWd=slipCal>0?wdBetween(D(p.target),s.p80):0;
+  const dl=delayCost(p,c,slipCal,slipWd,BAC);
+  const sl50=has?Math.max(0,daysBetween(D(p.target),s.p50)):0,wd50=sl50>0?wdBetween(D(p.target),s.p50):0;const dl50=delayCost(p,c,sl50,wd50,BAC);
+  const over=Math.max(0,EAC-BAC),resUsed=reserve?(over+dl.total)/reserve:0,total=EAC+dl.total;
+  const status=total<=BAC?'g':total<=approved?'a':'r';
+  // pembagian per fase PMI: bobot dari asumsi simulasi + 3% inisiasi
+  const wt={init:3,plan:c.pct.analysis+c.pct.uiux,exec:c.pct.dev+c.pct.review,mc:c.pct.qa+c.pct.bugfix,close:c.pct.uat};const wsum=Object.values(wt).reduce((a,x)=>a+x,0)||1;
+  const tw=p.items.reduce((a,i)=>a+c.size[i.size],0)||1;const fr=PHASES.map((P,k)=>p.items.reduce((a,i)=>a+c.size[i.size]*(k<i.pd?1:0),0)/tw);
+  const cp=(ks)=>{const w=ks.reduce((a,k)=>a+c.pct[PHASES[k].k],0)||1;return ks.reduce((a,k)=>a+c.pct[PHASES[k].k]*fr[k],0)/w};
+  const comp={init:D(p.start)<=TODAY?1:0,plan:has?cp([0,1]):0,exec:has?cp([2,3]):0,mc:has?cp([4,5]):0,close:has?cp([6]):0};
+  let raw=0;PMI.forEach(g=>raw+=BAC*wt[g.k]/wsum*comp[g.k]);const f=raw>0?EV/raw:0;
+  const ph=PMI.map(g=>{const bg=BAC*wt[g.k]/wsum,e=bg*comp[g.k]*f;return {g,share:wt[g.k]/wsum,budget:bg,md:mdTot*wt[g.k]/wsum,comp:comp[g.k],ev:e,ac:e/CPI}});
+  const act=activePhase(p);
+  const out={W,BAC,reserve,approved,mdPlan,mdTot,mdDay,EV,PV,AC,SPI,CPI,EAC,ETC,VAC,TCPI,slipCal,slipWd,dl,dl50,over,resUsed,total,status,ph,act,has,s,burnNow:burn(p,c),burnBase:burn(p,base)};
+  p._bc=out;p._bk=key;return out}
+function scenarios(p){const key=JSON.stringify([p.cfg,p.bud,p.items.map(i=>i.status+i.size),p.target,ASSIGN[p.id]]);if(p._sc&&p._sk===key)return p._sc;
+  const B=bcalc(p),b=bud(p);const list=[['Kondisi sekarang',c=>{}],['+1 developer',c=>{c.team.dev++}],['+1 QA',c=>{c.team.qa++}],['+1 designer',c=>{c.team.design++}],['−1 developer',c=>{if(c.team.dev>1)c.team.dev--}],
+   ['Tunda backlog prioritas Low',c=>{c.deferLow=true}],['Buffer deploy 10 hari',c=>{c.buffer=10}],['Negosiasi geser go-live +14 hari',c=>{c._shift=14}],['+1 developer & tunda backlog Low',c=>{c.team.dev++;c.deferLow=true}]];
+  const rows=list.map(([n,m])=>{const c=JSON.parse(JSON.stringify(p.cfg));m(c);const mc=monteCarlo(p,c,150);const p80=wd(mc.p80);const tgt=new Date(D(p.target).getTime()+864e5*(c._shift||0));
+    const slipCal=Math.max(0,daysBetween(tgt,p80)),slipWd=slipCal>0?wdBetween(tgt,p80):0;const dl=delayCost(p,c,slipCal,slipWd,B.BAC);
+    const toGo=wdBetween(TODAY,p80),extra=Math.max(0,burn(p,c)-B.burnNow)*toGo;
+    return {n,p80,slipCal,extra,dl,total:extra+dl.total}});
+  const base=rows[0].total;rows.forEach(r=>r.delta=r.total-base);p._sc=rows;p._sk=key;return rows}
+function pmiDone(p,gi,i){const k=PMI[gi].k+i;if(p.pmi&&p.pmi[k]!=null)return !!p.pmi[k];const a=activePhase(p),n=PMI_DEL[PMI[gi].k].length;
+  if(gi===3)return a>=2?i<Math.ceil(n*.6):a===4;if(gi<a)return true;if(gi===a)return i<Math.ceil(n/2);return false}
+function pmiPct(p,gi){const n=PMI_DEL[PMI[gi].k].length;let d=0;for(let i=0;i<n;i++)if(pmiDone(p,gi,i))d++;return Math.round(d/n*100)}
+function insights(p,B){const o=[];const sc=scenarios(p);
+  if(!B.has)return ['Backlog masih kosong. Isi backlog (MoM → PRD) dulu supaya EVM, forecast go-live, dan dampak delay bisa dihitung.'];
+  if(B.status==='r')o.push(`Proyeksi biaya ${rp(B.total)} melewati anggaran disetujui ${rp(B.approved)}. Perlu <b>change request</b> atau eskalasi ke sponsor sebelum cadangan habis.`);
+  if(B.TCPI&&B.TCPI>1.1)o.push(`<b>TCPI ${B.TCPI.toFixed(2).replace('.',',')}</b>: sisa pekerjaan harus ${Math.round((B.TCPI-1)*100)}% lebih efisien dari saat ini agar tetap di BAC. Biasanya tidak realistis, jadi pertimbangkan revisi baseline.`);
+  if(B.CPI<0.95)o.push(`<b>CPI ${B.CPI.toFixed(2).replace('.',',')}</b>: biaya per output lebih tinggi dari rencana. Periksa rework, bug, dan perubahan scope yang tidak tercatat.`);
+  if(B.SPI!=null&&B.SPI<0.9)o.push(`<b>SPI ${B.SPI.toFixed(2).replace('.',',')}</b>: progres di belakang jadwal. Fokus ke jalur kritis dan hambatan antar-backlog, bukan menambah orang di peran yang bukan bottleneck.`);
+  if(B.resUsed>0.8)o.push(`Cadangan kontingensi terpakai <b>${Math.round(B.resUsed*100)}%</b>${B.resUsed>1?' (sudah terlampaui)':''}. Standar PMO: eskalasi saat pemakaian melewati 80%.`);
+  if(B.dl.capped)o.push(`Penalti SLA sudah menyentuh batas ${bud(p).cap}% dari BAC. Tiap hari tambahan tidak menambah denda, tetapi tetap menambah biaya tim dan overhead.`);
+  const best=sc.slice(1).filter(r=>r.delta<0).sort((a,b)=>a.delta-b.delta)[0];if(best)o.push(`Dari skenario what-if, <b>${best.n}</b> paling menghemat: total dampak turun ${rp(-best.delta)}${best.slipCal<B.slipCal?` dan go-live maju ${B.slipCal-best.slipCal} hari`:''}.`);
+  else if(B.slipCal>0)o.push('Tidak ada skenario tim yang menurunkan total biaya. Penyebab delay kemungkinan ada di jalur kritis atau scope, bukan jumlah orang. Pertimbangkan negosiasi tanggal atau scope.');
+  const ai=activePhase(p);if(ai>=2&&pmiPct(p,1)<100)o.push(`Fase Planning belum lengkap (${pmiPct(p,1)}%) padahal project sudah masuk Executing. Lengkapi register risiko dan rencana komunikasi.`);
+  const over=(ASSIGN[p.id]||[]).filter(a=>Object.values(ASSIGN).flat().filter(x=>x[0]===a[0]).reduce((t,x)=>t+x[1],0)>100).length;if(over)o.push(`${over} anggota tim over-alokasi lintas project. Risiko konflik sumber daya yang bisa memperpanjang delay.`);
+  if(!o.length)o.push('Biaya dan jadwal sesuai rencana. Pertahankan review EVM mingguan.');return o.slice(0,6)}
+const RAGC={g:'var(--good)',a:'var(--warn)',r:'var(--crit)'};
+const pctT=v=>Math.round(v*100)+'%';
+function vBudget(){
+  const p=proj(),B=bcalc(p),b=bud(p),c=p.cfg;const sel=state.bg!=null?state.bg:(B.act===3?2:B.act);
+  const stp=`<div class="pmis">${PMI.map((g,i)=>{const done=i<B.act&&i!==3,act=i===B.act||(i===3&&B.act>=1&&B.has);const pc=pmiPct(p,i);
+    return `<button class="stp ${done?'done':''} ${act?'act':''} ${sel===i?'sel':''}" data-pg="${i}"><span class="no">${done?'✓':i+1}</span><b>${g.n}</b><small>${g.id}${i===3?' · paralel':''}</small><span class="pb2"><i style="width:${pc}%"></i></span><small>${pc}% deliverable · ${rp(B.ph[i].budget)}</small></button>`}).join('')}</div>`;
+  const chk=`<div class="card" style="margin-top:12px"><header><div><h3>Deliverable fase ${PMI[sel].n}</h3><p>Centang yang sudah selesai. Dipakai sebagai gate review PMO sebelum pindah fase.</p></div><span class="chip ${pmiPct(p,sel)===100?'g':'n'}">${pmiPct(p,sel)}% selesai</span></header>
+   <div class="deps" style="max-height:none">${PMI_DEL[PMI[sel].k].map((t,i)=>`<label class="dp"><input type="checkbox" data-pk="${PMI[sel].k+i}" ${pmiDone(p,sel,i)?'checked':''}> ${t}</label>`).join('')}</div></div>`;
+  const team=(ASSIGN[p.id]||[]).map(a=>{const m=mem(a[0]),k=roleOf(m);return {m,k,pct:a[1],wk:a[1]*5/100,md:a[1]/100*B.W,cost:a[1]/100*B.W*b.rates[k]}});
+  const rolesRows=['ba','design','dev','qa','pm'].map(k=>{const plan=B.mdPlan[k],used=plan*(B.has?B.EV/B.BAC:0)/B.CPI,dly=B.slipWd*dayMd(p,c)[k]*b.retain/100,tot=plan/B.CPI+dly;
+    return `<tr><td>${RLAB[k]}</td><td class="num">${num1(plan)}</td><td class="num">${num1(used)}</td><td class="num">${num1(Math.max(0,tot-used))}</td><td class="num" style="color:${tot>plan*1.02?'var(--crit)':'var(--ink)'}">${num1(tot)}</td><td class="num">${rp(plan*b.rates[k])}</td></tr>`}).join('');
+  const sc=sCurve(p),n=sc.labels.length,jt=v=>Math.round(v/1e6);const nowI=Math.floor(sc.now);
+  const planS=sc.plan.map(v=>jt(B.BAC*v/100)),actS=sc.act.map((v,i)=>v==null?null:(i===nowI?jt(B.AC):jt(B.BAC*v/100/B.CPI)));const a0=B.s.pct;
+  const fcS=sc.fc.map((v,i)=>v==null||i<nowI?null:jt(B.AC+(100-a0>0?(v-a0)/(100-a0):0)*(B.EAC-B.AC)));
+  const ymax=Math.max(B.approved,B.total)*1.1/1e6;
+  const chart=B.has?lineChart({w:760,h:260,series:[{data:Array(n).fill(jt(B.approved)),color:'var(--warn)',dash:'3 4',w:1.4},{data:planS,color:'var(--planned)'},{data:actS,color:'var(--actual)',w:2.5,area:true},{data:fcS,color:'var(--actual)',dash:'5 4'}],xLabels:sc.labels,yMax:Math.ceil(ymax/100)*100,ySuffix:'',marker:Math.min(n-1,sc.now)}):'<p class="note">Kurva biaya muncul setelah ada backlog.</p>';
+  const evm=B.has?[['BAC (anggaran dasar)',rp(B.BAC),'Total biaya rencana sampai go-live'],['PV (biaya rencana s/d hari ini)',rp(B.PV),'Seharusnya sudah dikerjakan'],['EV (nilai pekerjaan selesai)',rp(B.EV),`Progres ${Math.round(B.EV/B.BAC*100)}% dari BAC`],['AC (biaya aktual)',rp(B.AC),'Perkiraan dari CPI'],
+     ['SV = EV − PV',rp(B.EV-B.PV),B.EV>=B.PV?'Di depan jadwal':'Di belakang jadwal'],['CV = EV − AC',rp(B.EV-B.AC),B.EV>=B.AC?'Hemat':'Boros'],['SPI',B.SPI==null?'–':B.SPI.toFixed(2).replace('.',','),'EV ÷ PV, ≥ 1 baik'],['CPI',B.CPI.toFixed(2).replace('.',','),'EV ÷ AC, ≥ 1 baik'],
+     ['EAC (perkiraan total)',rp(B.EAC),'AC + (BAC − EV) ÷ CPI'],['ETC (sisa biaya)',rp(B.ETC),'EAC − AC'],['VAC = BAC − EAC',rp(B.VAC),B.VAC>=0?'Di bawah BAC':'Melebihi BAC'],['TCPI',B.TCPI==null?'–':B.TCPI.toFixed(2).replace('.',','),'Efisiensi yang dibutuhkan agar tetap di BAC']]:[];
+  const sc2=scenarios(p),bestI=sc2.reduce((bi,r,i)=>r.total<sc2[bi].total?i:bi,0);
+  const dl=B.dl;
+  return `<div class="head"><div><h1>Anggaran & Mandays</h1><p>Rencana vs perkiraan biaya mengikuti lima fase PMI. Tarif dan asumsi bisa diubah di bagian bawah.</p></div><span class="chip ${B.status}">${B.status==='g'?'Dalam anggaran':B.status==='a'?'Memakai cadangan':'Melebihi anggaran'}</span></div>
+  <div class="grid kpis4">
+   <div class="card kpi"><div class="l">Anggaran disetujui</div><div class="v" style="font-size:24px">${rp(B.approved)}</div><div class="s muted">BAC ${rp(B.BAC)} + cadangan ${b.reserve}% (${rp(B.reserve)})</div></div>
+   <div class="card kpi"><div class="l">Biaya aktual s/d hari ini (AC)</div><div class="v" style="font-size:24px">${B.has?rp(B.AC):'–'}</div><div class="s muted">${B.has?`${Math.round(B.AC/B.approved*100)}% dari anggaran disetujui`:'muncul setelah ada backlog'}</div></div>
+   <div class="card kpi"><div class="l">Perkiraan akhir (EAC)</div><div class="v" style="font-size:24px;color:${B.VAC<0?'var(--crit)':'var(--ink)'}">${rp(B.EAC)}</div><div class="s"><span class="chip ${B.VAC>=0?'g':'r'}">${B.VAC>=0?'hemat':'lebih'} ${rp(Math.abs(B.VAC))} vs BAC</span></div></div>
+   <div class="card kpi"><div class="l">Dampak delay (P80)</div><div class="v" style="font-size:24px;color:${dl.total>0?'var(--crit)':'var(--good)'}">${rp(dl.total)}</div><div class="s muted">${B.slipCal?`${B.slipCal} hari terlambat · total proyeksi ${rp(B.total)}`:'tidak ada keterlambatan'}</div></div>
+  </div>
+  <div class="card"><header><div><h2>Fase proyek (PMI)</h2><p>Fase aktif: <b>${PMI[B.act].n}</b>. Monitoring & Controlling berjalan paralel sejak Planning sampai Closing.</p></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:12.5px">Fase aktif <select id="phs" aria-label="Ubah fase aktif"><option value="" ${p.phaseSet==null?'selected':''}>Otomatis</option>${[0,1,2,4].map(i=>`<option value="${i}" ${p.phaseSet===i?'selected':''}>${PMI[i].n}</option>`).join('')}</select></label></header>${stp}${chk}</div>
+  <div class="card"><header><div><h2>Anggaran dan realisasi per fase</h2><p>Bobot fase dari asumsi simulasi (analisis+UI/UX, development+review, QA+bug fixing, UAT) ditambah 3% inisiasi.</p></div></header>
+   <div class="scroll-x"><table><thead><tr><th>Fase</th><th class="num">Bobot</th><th class="num">Mandays</th><th class="num">Anggaran</th><th class="num">Selesai</th><th class="num">EV</th><th class="num">AC</th></tr></thead><tbody>
+   ${B.ph.map(r=>`<tr><td><b>${r.g.n}</b><br><small class="muted">${r.g.id}</small></td><td class="num">${Math.round(r.share*100)}%</td><td class="num">${num1(r.md)}</td><td class="num">${rp(r.budget)}</td><td class="num">${B.has||r.g.k==='init'?pctT(r.comp):'0%'}</td><td class="num">${rp(r.ev)}</td><td class="num">${rp(r.ac)}</td></tr>`).join('')}
+   <tr style="font-weight:700"><td>Total</td><td class="num">100%</td><td class="num">${num1(B.mdTot)}</td><td class="num">${rp(B.BAC)}</td><td class="num">${B.has?Math.round(B.EV/B.BAC*100)+'%':'0%'}</td><td class="num">${rp(B.EV)}</td><td class="num">${rp(B.AC)}</td></tr></tbody></table></div></div>
+  <div class="grid">
+   <div class="card"><header><div><h2>Mandays per peran</h2><p>Rencana = orang × alokasi % × ${B.W} hari kerja (${fmtS(D(p.start))} – ${fmtS(D(p.target))})</p></div></header>
+    <div class="scroll-x"><table><thead><tr><th>Peran</th><th class="num">Rencana</th><th class="num">Terpakai</th><th class="num">Sisa</th><th class="num">Perkiraan akhir</th><th class="num">Biaya rencana</th></tr></thead><tbody>${rolesRows}
+    <tr style="font-weight:700"><td>Total</td><td class="num">${num1(B.mdTot)}</td><td class="num">${num1(B.mdTot*(B.has?B.EV/B.BAC:0)/B.CPI)}</td><td colspan="2"></td><td class="num">${rp(B.BAC-B.W*b.overhead)}</td></tr></tbody></table></div>
+    <p class="note">Biaya overhead ${rp(b.overhead)}/hari × ${B.W} hari = ${rp(B.W*b.overhead)} di luar tabel. 1 manday = 1 orang bekerja 1 hari penuh.</p></div>
+   <div class="card"><header><div><h2>Per anggota</h2><p>Alokasi % diubah jadi mandays per minggu (5 hari kerja)</p></div></header>
+    <div class="scroll-x"><table><thead><tr><th>Nama</th><th class="num">Alokasi</th><th class="num">Mandays / minggu</th><th class="num">Mandays rencana</th><th class="num">Biaya rencana</th></tr></thead><tbody>
+    ${team.map(t=>`<tr><td><span style="display:flex;align-items:center;gap:8px">${av(t.m.id,24)}<span>${t.m.name}<br><small class="muted">${t.m.role}</small></span></span></td><td class="num">${t.pct}%</td><td class="num">${num1(t.wk)}</td><td class="num">${num1(t.md)}</td><td class="num">${rp(t.cost)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Belum ada anggota tim.</td></tr>'}</tbody></table></div></div>
+  </div>
+  <div class="card"><header><div><h2>Kurva biaya kumulatif (Rp juta)</h2><p>Garis abu-abu = rencana, ungu = aktual, putus-putus ungu = perkiraan, kuning = anggaran disetujui</p></div></header>${chart}</div>
+  <div class="card"><header><div><h2>Earned Value Management</h2><p>Indikator standar PMBOK untuk menilai biaya dan jadwal secara bersamaan</p></div></header>
+   ${B.has?`<div class="evm">${evm.map(([a,v,d])=>`<div class="ev"><small class="muted">${a}</small><b class="mono">${v}</b><small class="muted">${d}</small></div>`).join('')}</div>`:'<p class="note">EVM aktif setelah backlog terisi.</p>'}</div>
+  <div class="grid two">
+   <div class="card"><header><div><h2>Dampak delay ke anggaran</h2><p>${B.slipCal?`Forecast P80 lewat target ${B.slipCal} hari (${B.slipWd} hari kerja)`:'Forecast P80 masih sebelum target, tidak ada dampak delay'}</p></div></header>
+    <div class="scroll-x"><table><thead><tr><th>Komponen</th><th class="num">P50</th><th class="num">P80</th></tr></thead><tbody>
+    <tr><td>Tim tertahan (${b.retain}% tim masih bekerja)</td><td class="num">${rp(B.dl50.team)}</td><td class="num">${rp(dl.team)}</td></tr>
+    <tr><td>Overhead harian</td><td class="num">${rp(B.dl50.ov)}</td><td class="num">${rp(dl.ov)}</td></tr>
+    <tr><td>Penalti SLA${dl.capped?' (kena batas)':''}</td><td class="num">${rp(B.dl50.pen)}</td><td class="num">${rp(dl.pen)}</td></tr>
+    <tr style="font-weight:700"><td>Total dampak delay</td><td class="num">${rp(B.dl50.total)}</td><td class="num">${rp(dl.total)}</td></tr></tbody></table></div>
+    <div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600"><span>Cadangan kontingensi terpakai</span><span style="color:${B.resUsed>1?'var(--crit)':B.resUsed>.8?'var(--warn)':'var(--good)'}">${Math.round(B.resUsed*100)}%</span></div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,B.resUsed*100)}%;background:${B.resUsed>1?'var(--crit)':B.resUsed>.8?'var(--warn)':'var(--good)'}"></i></div><small class="muted">Overrun biaya ${rp(B.over)} + delay P80 ${rp(dl.total)} dari cadangan ${rp(B.reserve)}</small></div></div>
+   <div class="card"><header><div><h2>Rekomendasi PMO</h2><p>Dihasilkan otomatis dari angka di halaman ini</p></div></header><ul class="recs">${insights(p,B).map(t=>`<li>${t}</li>`).join('')}</ul></div>
+  </div>
+  <div class="card"><header><div><h2>Skenario what-if: biaya vs go-live</h2><p>Perbandingan tiap tindakan terhadap kondisi sekarang. Total = biaya tim tambahan + dampak delay. Terbaik ditandai.</p></div></header>
+   ${B.has?`<div class="scroll-x"><table><thead><tr><th>Skenario</th><th class="num">Go-live P80</th><th class="num">Lewat target</th><th class="num">Biaya tim tambahan</th><th class="num">Dampak delay</th><th class="num">Total</th><th class="num">Selisih</th></tr></thead><tbody>
+   ${sc2.map((r,i)=>`<tr class="${i===bestI?'best':''}"><td>${r.n}${i===bestI?' <span class="chip g">terbaik</span>':''}</td><td class="num">${fmtS(r.p80)}</td><td class="num">${r.slipCal?r.slipCal+' hari':'–'}</td><td class="num">${rp(r.extra)}</td><td class="num">${rp(r.dl.total)}</td><td class="num"><b>${rp(r.total)}</b></td><td class="num" style="color:${r.delta<0?'var(--good)':r.delta>0?'var(--crit)':'var(--muted)'}">${i?(r.delta>0?'+':'')+rp(r.delta):'–'}</td></tr>`).join('')}</tbody></table></div><p class="note">Simulasi 150 skenario per baris. Tim tambahan dihitung penuh sampai go-live, dengan produktivitas 75% setelah 6 hari adaptasi.</p>`:'<p class="note">Skenario muncul setelah ada backlog.</p>'}</div>
+  <div class="card"><header><div><h2>Asumsi anggaran</h2><p>Ubah sesuai kontrak. Angka awal hanya contoh. ${p.custom?'Tersimpan permanen bersama project.':'Project contoh: perubahan hanya berlaku selama halaman terbuka.'}</p></div></header>
+   <div class="fgrid">${['ba','design','dev','qa','pm'].map(k=>`<label>Tarif ${RLAB[k]} <small class="muted">(Rp per manday)</small><input class="in" type="number" min="0" step="50000" data-bs="rates.${k}" value="${b.rates[k]}"></label>`).join('')}
+    <label>Overhead harian <small class="muted">(tools, server, PMO)</small><input class="in" type="number" min="0" step="50000" data-bs="overhead" value="${b.overhead}"></label>
+    <label>Penalti SLA per hari terlambat<input class="in" type="number" min="0" step="250000" data-bs="penalty" value="${b.penalty}"></label>
+    <label>Batas penalti <small class="muted">(% dari BAC)</small><input class="in" type="number" min="0" max="100" data-bs="cap" value="${b.cap}"></label>
+    <label>Cadangan kontingensi <small class="muted">(% dari BAC)</small><input class="in" type="number" min="0" max="50" data-bs="reserve" value="${b.reserve}"></label>
+    <label>Tim tetap bekerja saat delay <small class="muted">(%)</small><input class="in" type="number" min="0" max="100" data-bs="retain" value="${b.retain}"></label></div></div>`}
+after.budget=()=>{const p=proj();
+  document.querySelectorAll('[data-pg]').forEach(x=>x.onclick=()=>{state.bg=+x.dataset.pg;render()});
+  document.querySelectorAll('[data-pk]').forEach(x=>x.onchange=()=>{(p.pmi||(p.pmi={}))[x.dataset.pk]=x.checked;render()});
+  const ph=document.getElementById('phs');if(ph)ph.onchange=()=>{p.phaseSet=ph.value===''?null:+ph.value;state.bg=null;render()};
+  document.querySelectorAll('[data-bs]').forEach(i=>i.onchange=()=>{const b=bud(p),k=i.dataset.bs.split('.');const v=Math.max(0,+i.value||0);if(k.length===2)b[k[0]][k[1]]=v;else b[k[0]]=v;render()})};
+function vBudgets(){
+  const rows=PROJECTS.map(p=>({p,B:bcalc(p)}));const tot=k=>rows.reduce((a,r)=>a+r.B[k],0);const totDl=rows.reduce((a,r)=>a+r.B.dl.total,0);
+  const approved=tot('approved'),totalP=tot('total'),res=tot('reserve');const risk=rows.filter(r=>r.B.status==='r').length,warn=rows.filter(r=>r.B.status==='a').length;
+  const mx=Math.max(...rows.map(r=>Math.max(r.B.approved,r.B.total)))||1;
+  const bars=rows.map(({p,B})=>{const w=v=>(v/mx*100).toFixed(1)+'%';return `<button class="bgr" data-gob="${p.id}"><span class="bl"><b>${esc(projName(p))}</b><small class="muted">${esc(co(p.co).name)}</small></span><span class="bt"><i class="bb" style="width:${w(B.BAC)}"></i><i class="ba" style="width:${w(B.total)};background:${RAGC[B.status]}"></i><i class="bm" style="left:${w(B.approved)}" title="Anggaran disetujui"></i></span><span class="bv mono">${rp(B.total)}</span></button>`}).join('');
+  const byCo=COMPANIES.map(c=>{const rs=rows.filter(r=>r.p.co===c.id);if(!rs.length)return '';const sum=k=>rs.reduce((a,r)=>a+r.B[k],0);
+    const line=({p,B})=>`<tr class="${p.parent?'subr':''}" data-gob="${p.id}" style="cursor:pointer"><td style="padding-left:${p.parent?28:8}px"><b>${esc(p.name)}</b><br><small class="muted">${PMI[B.act].n} · ${num1(B.mdTot)} mandays</small></td><td class="num">${rp(B.approved)}</td><td class="num">${B.has?rp(B.AC):'–'}</td><td class="num">${rp(B.EAC)}</td><td class="num">${B.has?B.CPI.toFixed(2).replace('.',','):'–'}</td><td class="num">${B.SPI==null?'–':B.SPI.toFixed(2).replace('.',',')}</td><td class="num" style="color:${B.dl.total?'var(--crit)':'var(--muted)'}">${B.dl.total?rp(B.dl.total):'–'}</td><td class="num"><b>${rp(B.total)}</b></td><td><span class="chip ${B.status}">${B.status==='g'?'Dalam anggaran':B.status==='a'?'Pakai cadangan':'Melebihi'}</span></td></tr>`;
+    return `<tr class="cogr"><td colspan="2"><span class="dotc" style="background:${c.color}"></span> <b>${esc(c.name)}</b></td><td class="num" colspan="5"></td><td class="num"><b>${rp(sum('total'))}</b></td><td></td></tr>${rs.map(line).join('')}`}).join('');
+  const phc=PMI.map((g,i)=>({g,n:rows.filter(r=>r.B.act===i).length}));
+  return `<div class="hello"><div><h1>Anggaran</h1><p>Ringkasan biaya semua klien dan project. Klik baris untuk membuka detail project.</p></div><span class="demo">Tarif contoh</span></div>
+  <div class="grid kpis4">
+   <div class="card kpi"><div class="l">Anggaran disetujui</div><div class="v" style="font-size:24px">${rp(approved)}</div><div class="s muted">${PROJECTS.length} project · cadangan ${rp(res)}</div></div>
+   <div class="card kpi"><div class="l">Proyeksi biaya akhir</div><div class="v" style="font-size:24px;color:${totalP>approved?'var(--crit)':'var(--ink)'}">${rp(totalP)}</div><div class="s muted">EAC + dampak delay</div></div>
+   <div class="card kpi"><div class="l">Dampak delay (P80)</div><div class="v" style="font-size:24px;color:${totDl?'var(--crit)':'var(--good)'}">${rp(totDl)}</div><div class="s muted">tim tertahan + overhead + penalti</div></div>
+   <div class="card kpi"><div class="l">Status anggaran</div><div class="v" style="font-size:24px">${risk} melebihi</div><div class="s"><span class="chip a">${warn} pakai cadangan</span> <span class="chip g">${rows.length-risk-warn} aman</span></div></div>
+  </div>
+  <div class="grid two">
+   <div class="card"><header><div><h2>Biaya per project</h2><p>Abu-abu = BAC, berwarna = proyeksi total, garis = anggaran disetujui</p></div></header><div class="bgrs">${bars}</div></div>
+   <div class="card"><header><div><h2>Fase PMI per project</h2><p>Jumlah project di tiap fase</p></div></header>
+    <div class="phd">${phc.map(x=>`<div><b>${x.n}</b><small>${x.g.n}</small></div>`).join('')}</div>
+    <p class="note" style="margin-top:12px">Fase ditentukan otomatis dari progres, dan bisa diubah per project di tab Anggaran.</p></div>
+  </div>
+  <div class="card"><header><div><h2>Rincian per klien</h2><p>Sub project tampil menjorok di bawah induknya. Total klien = jumlah proyeksi biaya project-nya.</p></div></header>
+   <div class="scroll-x"><table class="bt2"><thead><tr><th>Project</th><th class="num">Anggaran</th><th class="num">Aktual (AC)</th><th class="num">EAC</th><th class="num">CPI</th><th class="num">SPI</th><th class="num">Delay</th><th class="num">Proyeksi</th><th>Status</th></tr></thead><tbody>${byCo}</tbody></table></div></div>`}
+after.budgets=()=>{document.querySelectorAll('[data-gob]').forEach(x=>x.onclick=()=>{state.pid=x.dataset.gob;state.bg=null;go('budget')})};
+
 /* ====================== KLIEN, PROJECT, SUB PROJECT (v0.7.1) ====================== */
 const ROLEK=r=>/Business Analyst/.test(r)?'ba':/Designer/.test(r)?'design':/Developer/.test(r)?'dev':/QA/.test(r)?'qa':null;
 const CO_COLORS=['#0b6670','#a8569b','#c88214','#4f9566','#4a6fd8','#c6513f','#7a5fb8','#2f8f9d'];
@@ -1348,11 +1548,11 @@ function bindFam(){document.querySelectorAll('[data-gopj]').forEach(b=>b.onclick
 /* penyimpanan permanen: satu dokumen per klien / project buatan Anda */
 const WS={loaded:false,sub:false,timer:null,werr:false};
 const serC=c=>({kind:'company',id:c.id,name:c.name,color:c.color});
-function serP(p){return {kind:'project',id:p.id,code:p.code,co:p.co,name:p.name,start:p.start,target:p.target,parent:p.parent||'',repo:p.repo||'',team:p.team,alloc:p.alloc,members:ASSIGN[p.id]||[],noUI:!!p.noUI,
+function serP(p){return {kind:'project',id:p.id,code:p.code,co:p.co,name:p.name,start:p.start,target:p.target,parent:p.parent||'',repo:p.repo||'',team:p.team,alloc:p.alloc,members:ASSIGN[p.id]||[],noUI:!!p.noUI,bud:p.bud||null,pmi:p.pmi||{},phaseSet:p.phaseSet==null?'':p.phaseSet,
   items:JSON.stringify(p.items.map(i=>({...i,start:iso(i.start),due:iso(i.due)})))}}
 function hydP(d){const p={id:d.id,code:d.code,co:d.co,name:d.name,start:d.start,target:d.target,parent:d.parent||'',repo:d.repo||'',spi:1,cpi:1,cx:1.3,noUI:!!d.noUI,team:d.team,alloc:d.alloc,bugs:{open:0,crit:0},custom:true};
   try{p.items=JSON.parse(d.items||'[]').map(i=>({...i,start:D(i.start),due:D(i.due)}))}catch(e){p.items=[]}
-  ASSIGN[p.id]=d.members||[];p.cfg=defaultCfg(p);return p}
+  ASSIGN[p.id]=d.members||[];p.bud=d.bud||null;p.pmi=d.pmi||{};p.phaseSet=(d.phaseSet===''||d.phaseSet==null)?null:+d.phaseSet;p.cfg=defaultCfg(p);return p}
 const modalOpen=()=>document.getElementById('modal').classList.contains('on');
 function watchWorkspace(){if(!DB||WS.sub)return;WS.sub=true;const t=setTimeout(()=>{WS.loaded=true},10000);
   try{DB.collection('workspace').onSnapshot(snap=>{clearTimeout(t);const docs=snap.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))}));let ch=false;
@@ -1751,10 +1951,10 @@ function vMembers(){
     const open=allItems().filter(i=>i.who===m.id&&i.status!=='Done').length;return {m,as,tot,open}}).sort((a,b)=>b.tot-a.tot);
   const over=rows.filter(r=>r.tot>100).length;
   return `<div class="hello"><div><h1>Members</h1><p>Alokasi setiap orang lintas klien. Lebih dari 100% berarti ada project yang akan tertunda.</p></div><span class="chip ${over?'r':'g'}">${over} orang over-alokasi</span></div>
-  <div class="card"><div class="scroll-x"><table><thead><tr><th>Nama</th><th>Peran</th><th>Project & alokasi</th><th style="min-width:200px">Total alokasi</th><th class="num">Tugas terbuka</th></tr></thead><tbody>
+  <div class="card"><div class="scroll-x"><table><thead><tr><th>Nama</th><th>Peran</th><th>Project & alokasi</th><th style="min-width:260px">Total alokasi</th><th class="num">Tugas terbuka</th></tr></thead><tbody>
   ${rows.map(({m,as,tot,open})=>`<tr><td><span style="display:flex;align-items:center;gap:10px">${av(m.id,34)}<b>${m.name}</b></span></td><td class="muted">${m.role}</td>
    <td><span style="display:flex;gap:6px;flex-wrap:wrap">${as.map(a=>`<span class="chip n"><span class="dotc" style="background:${co(a.p.co).color};width:7px;height:7px"></span>${a.p.code} ${a.pct}%</span>`).join('')}</span></td>
-   <td><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1;display:flex">${as.map(a=>`<i style="width:${a.pct/Math.max(100,tot)*100}%;background:${co(a.p.co).color};border-radius:0"></i>`).join('')}</div><span class="num" style="color:${tot>100?'var(--crit)':tot>85?'var(--warn)':'var(--good)'};font-weight:700">${tot}%</span></div></td>
+   <td><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="flex:1;display:flex">${as.map(a=>`<i style="width:${a.pct/Math.max(100,tot)*100}%;background:${co(a.p.co).color};border-radius:0"></i>`).join('')}</div><span class="num" style="color:${tot>100?'var(--crit)':tot>85?'var(--warn)':'var(--good)'};font-weight:700">${tot}%</span><small class="muted" style="white-space:nowrap">≈ ${(tot*5/100).toFixed(1).replace('.',',')} mandays/minggu</small></div></td>
    <td class="num">${open}</td></tr>`).join('')}</tbody></table></div>
    <div class="legend" style="margin-top:12px">${COMPANIES.map(c=>`<span><i style="background:${c.color}"></i>${c.name}</span>`).join('')}</div></div>`;
 }
