@@ -31,7 +31,7 @@ Status tugas: `Backlog → To Do → In Progress → Review → QA → Done`.
 | Tugas berjalan | Tugas aktif dengan tenggat terdekat |
 | Jadwal tim | Timeline tugas lintas klien. Pilih periode **Minggu berjalan** (kolom harian Sen–Min), **Bulan** (kolom harian), **3 Bulan** (kolom mingguan) atau **Semester** (kolom bulanan). Tombol ‹ › menggeser periode, "Hari ini" kembali ke periode sekarang. Periode panjang dikelompokkan per project (3 tugas per project, tombol "Tampilkan semua"). Ada garis hari ini, penanda ◆ target go-live, tanda ◂ ▸ untuk tugas yang melewati batas periode, dan garis merah untuk tugas terlambat |
 | Semua project | Kartu atau tabel: progress, target vs forecast go-live, status |
-| S-curve | Rencana (baseline) vs aktual vs forecast, per project atau seluruh portfolio |
+| S-curve | Rencana (baseline) vs aktual vs forecast. Filter chip: **Seluruh portfolio**, **per klien** (gabungan project klien itu), atau **per project**. Pilih 2–6 project untuk membandingkan kurvanya di satu sumbu waktu. Arahkan kursor untuk melihat persentase per minggu |
 | Top performer | Tugas selesai per orang bulan ini |
 
 **Aturan status project (RAG):**
@@ -57,6 +57,25 @@ Total alokasi setiap orang dari semua project. Lebih dari 100% berarti ada proje
 
 ### Tugas saya
 Action item PM sendiri (dari MoM dan sistem) dan tugas tim yang terlambat.
+
+### Elemen yang bisa diklik di Dashboard
+| Elemen | Hasil klik |
+|---|---|
+| Angka backlog terbuka, tugas terlambat, dikerjakan, selesai | Panel daftar tugas, dikelompokkan per project |
+| Angka bug terbuka | Daftar project dengan jumlah bug, klik untuk membuka QA & bugs |
+| Kotak "Project" | Menggulir ke kartu Semua project |
+| Titik hari di Progress mingguan | Tugas yang selesai (atau bertenggat) pada hari itu |
+| On track / Waspada / Berisiko | Memfilter kartu Semua project (klik lagi atau ✕ untuk menghapus filter) |
+| Item Perlu perhatian | Membuka QA project, detail tugas, atau halaman Members terkait |
+| Tugas berjalan, tugas di Jadwal tim | Detail tugas |
+| Header kolom Jadwal tim | Zoom ke minggu/bulan tersebut (di mode Minggu berjalan: daftar tugas aktif hari itu) |
+| ◆ go-live di Jadwal tim | Timeline project |
+| Nama di Top performer, avatar tim di header | Daftar tugas orang tersebut |
+| Batang grafik bulanan | Tugas yang bertenggat di bulan itu |
+| Lonceng | Panel notifikasi, setiap item bisa diklik |
+| Nama klien di sidebar | Ringkasan klien: project, status, tugas terlambat |
+
+Dari panel daftar, klik tugas untuk melihat detailnya, lalu tombol **‹ Kembali** untuk kembali ke daftar.
 
 ## 3. Cara simulasi go-live dihitung
 

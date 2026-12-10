@@ -23,3 +23,10 @@
 - Garis hari ini, penanda target go-live per project, tanda tugas yang melewati batas periode, dan tanda tugas terlambat.
 - Periode panjang dikelompokkan per project dengan tombol "Tampilkan semua".
 - Tanggal mulai tugas yang sedang berjalan kini mundur sesuai progresnya, sehingga timeline lebih realistis.
+
+## v0.4 (10 Des 2026)
+- **Dashboard interaktif**: angka KPI, titik grafik mingguan, status kesehatan project, item Perlu perhatian, Top performer, avatar tim, lonceng notifikasi, batang grafik bulanan, header dan ◆ go-live di Jadwal tim, serta nama klien di sidebar kini bisa diklik.
+- Panel daftar tugas di samping, dengan tombol "Kembali" setelah membuka detail tugas.
+- **Filter S-curve**: seluruh portfolio, per klien, per project, atau bandingkan beberapa project. Tooltip angka saat kursor diarahkan.
+- Filter kartu Semua project berdasarkan On track / Waspada / Berisiko.
+- Perbaikan: klik di mana saja tidak lagi memuat ulang seluruh halaman (bug di tombol mode terang/gelap).

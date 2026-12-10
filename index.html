@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM Tracker v0.3</title>
+<title>PM Tracker v0.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -263,6 +263,49 @@ body[data-mode="light"] .tl-dh.today b{text-decoration:underline;text-underline-
 .tl-grp{position:relative;z-index:1;display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;padding:12px 2px 2px}
 .tl-ms{position:relative;height:24px;z-index:1}
 .tl-ms span{position:absolute;transform:translateX(-6px);font-size:11px;font-weight:700;color:var(--crit);white-space:nowrap}
+/* v0.4: elemen yang bisa diklik */
+.kbtn{background:none;border:0;color:inherit;cursor:pointer;border-radius:14px;padding:6px 8px;margin:-6px -8px;text-align:left}
+.kbtn:hover,.tile:hover{background:rgba(127,127,140,.16)}
+button.tile{border:0;cursor:pointer;font:inherit}
+.ragb{display:flex;align-items:center;gap:6px;background:none;border:1px solid transparent;border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--muted);font:inherit}
+.ragb i{width:10px;height:10px;border-radius:3px}
+.ragb:hover{border-color:var(--line);color:var(--ink)}
+.ragb.on{background:var(--surface-2);border-color:var(--line);color:var(--ink);font-weight:700}
+.act > button{background:var(--surface-2);border-radius:var(--r-md);padding:12px 14px;display:flex;flex-direction:column;gap:4px;border:0;border-left:4px solid var(--c);text-align:left;cursor:pointer;color:var(--ink);font:inherit;width:100%}
+.act > button:hover{filter:brightness(1.12)}
+.act > button b{font-size:13.5px}
+.act > button small{color:var(--muted);font-size:12px}
+.perfb{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:none;border:0;border-radius:12px;padding:4px 6px;margin:0 -6px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.perfb:hover{background:var(--surface-2)}
+.perfb small{color:var(--muted);display:block;font-size:11.5px}
+.cname{display:flex;align-items:center;gap:8px;padding:7px 12px;font-weight:600;font-size:13px;background:none;border:0;border-radius:10px;cursor:pointer;color:var(--ink);text-align:left;width:100%;font-family:inherit}
+.cname:hover{background:var(--surface-2)}
+.avbtn{background:none;border:0;padding:0;cursor:pointer;display:inline-flex;border-radius:999px}
+.avbtn:hover{filter:brightness(1.1)}
+button.tl-dh{background:none;border:0;cursor:pointer;color:var(--ink);font:inherit;border-radius:10px}
+button.tl-dh:hover{background:var(--surface-2)}
+.tl-ms button{position:absolute;transform:translateX(-6px);font-size:11px;font-weight:700;color:var(--crit);white-space:nowrap;background:none;border:0;cursor:pointer;padding:0;font-family:inherit}
+.tl-ms button:hover{text-decoration:underline}
+.wkhit{position:absolute;left:0;right:0;top:0;height:200px;pointer-events:none}
+.wkhit button{position:absolute;top:0;bottom:0;width:30px;transform:translateX(-50%);background:none;border:0;border-radius:10px;cursor:pointer;pointer-events:auto}
+.wkhit button:hover{background:rgba(127,127,140,.14)}
+.lst{display:flex;flex-direction:column;gap:6px}
+.lgrp{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;padding:10px 2px 2px}
+.lrow{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;width:100%}
+.lrow:hover{border-color:var(--accent)}
+.lrow .lt{flex:1;min-width:0;display:flex;flex-direction:column}
+.lrow .lt b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .lt small{color:var(--muted);font-size:11.5px}
+.scf{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;font-size:12px}
+.scf > span{min-width:62px}
+.fchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.fchip:hover{border-color:var(--accent)}
+.fchip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.hov{position:absolute;top:8px;background:var(--shell);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;display:flex;flex-direction:column;gap:3px;pointer-events:none;opacity:0;transition:opacity .1s;min-width:150px;z-index:3;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.hov span{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.hov span b{color:var(--ink)}
+.hov i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.hovl{position:absolute;top:12px;height:200px;width:1px;background:var(--muted);opacity:0;pointer-events:none}
 /* drawer */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -519,9 +562,9 @@ function sCurve(p){
   }
   return {labels,plan,act,fc,now:Math.min(weeks-1,nowW)};
 }
-function portfolioCurve(){
+function portfolioCurve(list=PROJECTS){
   const st=new Date(2026,5,1), en=new Date(2027,5,4); const weeks=Math.ceil(daysBetween(st,en)/7)+1;
-  const labels=[],plan=[],act=[],fc=[]; const curves=PROJECTS.map(p=>({p,c:sCurve(p),off:Math.round(daysBetween(st,D(p.start))/7),w:p.items.length}));
+  const labels=[],plan=[],act=[],fc=[]; const curves=list.map(p=>({p,c:sCurve(p),off:Math.round(daysBetween(st,D(p.start))/7),w:p.items.length}));
   const tw=curves.reduce((a,c)=>a+c.w,0); const nowW=daysBetween(st,TODAY)/7;
   for(let i=0;i<weeks;i++){
     const d=new Date(st);d.setDate(d.getDate()+i*7);labels.push(`${BLN[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`);
@@ -595,7 +638,7 @@ const isLate = it=>it.status!=='Done' && it.due<TODAY;
 const GLOBAL=[['dashboard','Dashboard','grid'],['mytasks','Tugas saya','check'],['docs','Docs','doc'],['members','Members','users']];
 const PVIEWS=[['board','Board'],['table','Tabel'],['calendar','Kalender'],['gantt','Timeline'],['qa','QA & bugs'],['simulator','Simulasi']];
 const ALLV=[...GLOBAL.map(v=>v[0]),...PVIEWS.map(v=>v[0])];
-let state={sp:'week',spOff:0,spAll:false,view:'dashboard',pid:'nfp',scurve:'all',baseline:true,mode:'dark',q:'',pview:'grid',cal:{y:2026,m:10},collapsed:{},doc:'d1'};
+let state={sc:{mode:'all',ids:[]},rag:null,sp:'week',spOff:0,spAll:false,view:'dashboard',pid:'nfp',scurve:'all',baseline:true,mode:'dark',q:'',pview:'grid',cal:{y:2026,m:10},collapsed:{},doc:'d1'};
 function proj(){return PROJECTS.find(p=>p.id===state.pid)}
 function co(id){return COMPANIES.find(c=>c.id===id)}
 const isP = v=>PVIEWS.some(x=>x[0]===v);
@@ -633,16 +676,17 @@ function renderSide(){
    <div class="sec">Overview</div>
    <nav class="nav">${GLOBAL.map(([k,n,i])=>`<a href="#${k}" class="${state.view===k?'on':''}">${ico(i)}${n}${k==='mytasks'?`<span class="badge">${MYTASKS.filter(t=>!t.done).length}</span>`:''}</a>`).join('')}</nav>
    <div class="sec">Klien & project</div>
-   <div>${COMPANIES.map(c=>{const ps=PROJECTS.filter(p=>p.co===c.id&&(!q||p.name.toLowerCase().includes(q)||c.name.toLowerCase().includes(q)));if(!ps.length)return'';return `<div class="cli"><span><span class="dotc" style="background:${c.color}"></span>${c.name}</span>${ps.map(p=>{const s=stats(p);return `<button class="pj ${p.id===state.pid&&isP(state.view)?'on':''}" data-pid="${p.id}"><span class="ring-dot" style="color:${s.rag==='r'?'var(--crit)':s.rag==='a'?'var(--warn)':'var(--good)'}"></span>${p.name}<span class="n">${s.open}</span></button>`}).join('')}</div>`}).join('')}</div>
+   <div>${COMPANIES.map(c=>{const ps=PROJECTS.filter(p=>p.co===c.id&&(!q||p.name.toLowerCase().includes(q)||c.name.toLowerCase().includes(q)));if(!ps.length)return'';return `<div class="cli"><button class="cname" data-cli="${c.id}" title="Ringkasan ${c.name}"><span class="dotc" style="background:${c.color}"></span>${c.name}</button>${ps.map(p=>{const s=stats(p);return `<button class="pj ${p.id===state.pid&&isP(state.view)?'on':''}" data-pid="${p.id}"><span class="ring-dot" style="color:${s.rag==='r'?'var(--crit)':s.rag==='a'?'var(--warn)':'var(--good)'}"></span>${p.name}<span class="n">${s.open}</span></button>`}).join('')}</div>`}).join('')}</div>
    <div style="margin-top:auto;display:flex;flex-direction:column;gap:12px">
     <div class="sec">Tampilan</div>
     <div class="modes"><button data-mode="light" class="${state.mode==='light'?'on':''}" aria-label="Mode terang">${ico('sun',16)}</button><button data-mode="dark" class="${state.mode==='dark'?'on':''}" aria-label="Mode gelap">${ico('moon',16)}</button></div>
     <button class="newp" id="newp"><span class="plus">+</span><b>Tambah project baru</b><small>Hubungkan repo GitHub klien</small></button>
-    <span class="muted mono" style="font-size:11px">v0.3 · prototype · data contoh</span>
+    <span class="muted mono" style="font-size:11px">v0.4 · prototype · data contoh</span>
    </div>`;
   const qi=document.getElementById('q'); qi.oninput=()=>{state.q=qi.value;renderSide();const n=document.getElementById('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+  document.querySelectorAll('[data-cli]').forEach(b=>b.onclick=()=>openClient(b.dataset.cli));
   document.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{state.pid=b.dataset.pid; go(isP(state.view)?state.view:'board')});
-  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;document.body.dataset.mode=state.mode;render()});
+  document.querySelectorAll('.modes [data-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;document.body.dataset.mode=state.mode;render()});
   document.getElementById('newp').onclick=()=>toast('Di versi nyata: pilih klien, nama project, dan repo GitHub');
 }
 function renderTop(){
@@ -651,13 +695,14 @@ function renderTop(){
   const crumb = pv ? `${co(p.co).name} / ${p.code} / ${PVIEWS.find(v=>v[0]===state.view)[1]}` : `Workspace Denis / ${title}`;
   const team = pv ? ASSIGN[p.id].map(a=>a[0]) : MEMBERS.map(m=>m.id);
   document.getElementById('top').innerHTML=`
-   <div class="crumb"><span class="t">${pv?`<span class="ring-dot" style="color:${co(p.co).color};width:14px;height:14px"></span>`:''}${title} ${avs(team,26,4)}</span><span class="p">${crumb}</span></div>
+   <div class="crumb"><span class="t">${pv?`<span class="ring-dot" style="color:${co(p.co).color};width:14px;height:14px"></span>`:''}${title} <button class="avbtn" id="teamBtn" aria-label="Lihat tim">${avs(team,26,4)}</button></span><span class="p">${crumb}</span></div>
    <span class="sp"></span>
    <button class="iconbtn" aria-label="Notifikasi" id="bell">${ico('bell')}<span class="dot"></span></button>
    <button class="btn" id="share">${ico('share',15)}Bagikan ke klien</button>
    <button class="btn pri" id="addt">+ Tambah tugas</button>`;
   document.getElementById('sub').innerHTML = pv ? `<nav class="tabs">${PVIEWS.map(([k,n])=>`<a href="#${k}" class="${state.view===k?'on':''}">${n}${k==='qa'?` <span class="mono" style="opacity:.7">${p.bugs.open}</span>`:''}</a>`).join('')}</nav><span class="chip x">${ico('git',13)} Sinkron GitHub · 12 menit lalu</span>` : '';
-  document.getElementById('bell').onclick=()=>toast('3 notifikasi baru: 2 bug kritis, 1 PRD menunggu persetujuan');
+  document.getElementById('bell').onclick=openNotif;
+  document.getElementById('teamBtn').onclick=()=>openTeam(team,pv?`Tim ${p.name}`:'Semua anggota tim');
   document.getElementById('share').onclick=()=>toast('Di versi nyata: link portal read-only untuk klien');
   document.getElementById('addt').onclick=()=>toast('Di versi nyata: form tugas baru, atau tempel MoM di Docs');
 }
@@ -674,7 +719,7 @@ function openTask(id){
   const f=findItem(id); if(!f) return; const {it,p}=f;
   const dr=document.getElementById('drawer'), sc=document.getElementById('scrim');
   const pct=Math.round(it.pd/7*100);
-  dr.innerHTML=`<div class="dh"><span style="display:flex;align-items:center;gap:10px"><span class="chip ${it.status==='Done'?'g':isLate(it)?'r':'x'}">${it.status==='Done'?'Selesai':isLate(it)?'Terlambat':it.status}</span><span class="mono muted">${it.id}</span></span><button class="iconbtn" id="xdr" aria-label="Tutup">✕</button></div>
+  dr.innerHTML=`<div class="dh"><span style="display:flex;align-items:center;gap:10px"><span class="chip ${it.status==='Done'?'g':isLate(it)?'r':'x'}">${it.status==='Done'?'Selesai':isLate(it)?'Terlambat':it.status}</span><span class="mono muted">${it.id}</span>${backFn?'<button class="btn sm" id="bk">‹ Kembali</button>':''}</span><button class="iconbtn" id="xdr" aria-label="Tutup">✕</button></div>
   <div class="db">
    <div><span class="muted" style="font-size:12px">${co(p.co).name} · ${p.name}</span><h2 style="font-size:21px;margin-top:4px">${it.title}</h2></div>
    <div class="kv">
@@ -701,8 +746,9 @@ function openTask(id){
    <button class="btn pri" id="dn" style="justify-content:center;padding:12px">${it.status==='Done'?'Buka kembali':'Tandai selesai'}</button>
   </div>`;
   dr.classList.add('on'); sc.classList.add('on');
-  const close=()=>{dr.classList.remove('on');sc.classList.remove('on')};
+  const close=()=>{dr.classList.remove('on');sc.classList.remove('on');backFn=null};
   document.getElementById('xdr').onclick=close; sc.onclick=close;
+  const bk=document.getElementById('bk'); if(bk) bk.onclick=()=>{const f=backFn;backFn=null;f()};
   document.getElementById('dst').onchange=e=>{it.status=e.target.value;it.pd=PHASE_DONE[it.status];p._fcKey=null;render();openTask(id);toast(`${it.id} dipindah ke ${it.status}`)};
   document.getElementById('dn').onclick=()=>{it.status=it.status==='Done'?'In Progress':'Done';it.pd=PHASE_DONE[it.status];p._fcKey=null;render();close();toast(it.status==='Done'?`${it.id} selesai`:`${it.id} dibuka kembali`)};
   dr.querySelectorAll('[data-ph]').forEach(c=>c.onchange=()=>{const n=dr.querySelectorAll('[data-ph]:checked').length;const st=n>=7?'Done':n>=4?'QA':n>=3?'Review':n>=2?'In Progress':n>=1?'To Do':'Backlog';it.status=st;it.pd=PHASE_DONE[st];p._fcKey=null;render();openTask(id)});
@@ -895,7 +941,7 @@ function renderSched(){
   const grouped=state.sp!=='week'; const LIM=grouped?3:8; let hidden=0;
   const cw=R.unit==='day'&&R.cols.length>7?'minmax(26px,1fr)':'minmax(60px,1fr)';
   const gt=`repeat(${R.cols.length},${cw})`;
-  let h=`<div class="tl-head" style="grid-template-columns:${gt}">${R.cols.map(c=>`<div class="tl-dh ${c.today?'today':''} ${c.we?'we':''}"><b>${c.a}</b><small>${c.b}</small></div>`).join('')}</div>`;
+  let h=`<div class="tl-head" style="grid-template-columns:${gt}">${R.cols.map((c,ci)=>`<button class="tl-dh ${c.today?'today':''} ${c.we?'we':''}" data-col="${ci}" title="${R.unit==='week'?'Lihat minggu ini':R.unit==='month'?'Lihat bulan ini':state.sp==='week'?'Tugas hari ini':'Lihat minggu ini'}"><b>${c.a}</b><small>${c.b}</small></button>`).join('')}</div>`;
   const pill=it=>{const st=it.start, en=addD(it.due,1); const cl=st<R.s, cr=en>R.e; const l=pos(st), w=Math.max(2.5,pos(en)-l);
     const ttl=`${it.id} · ${it.title} · ${fmtS(it.start)}–${fmtS(it.due)}`, nm=`${it.status==='Done'?'✓ ':''}${it.title}`, sub=`${it._p.code} · ${fmtS(it.start)}–${fmtS(it.due)} · ${Math.round(it.pd/7*100)}%`;
     const slimW = R.cols.length>7 ? 22 : 12;
@@ -903,7 +949,7 @@ function renderSched(){
     return `<div class="tl-row"><button class="pill ${it.pc} ${it.status==='Done'?'done':''} ${isLate(it)?'late':''}" data-task="${it.id}" style="left:${l}%;width:${w}%" title="${ttl}">${cl?'<span class="cut">◂</span>':''}${av(it.who,26)}<span style="min-width:0"><b>${nm}</b><small>${it._p.code} · ${fmtS(it.start)}–${fmtS(it.due)}</small></span><span class="pct">${Math.round(it.pd/7*100)}%</span>${cr?'<span class="cut">▸</span>':''}</button></div>`};
   let body='';
   const ms=PROJECTS.filter(p=>D(p.target)>=R.s&&D(p.target)<R.e);
-  if(ms.length) body+=`<div class="tl-ms">${ms.map(p=>`<span style="left:${pos(D(p.target))}%" title="Target go-live ${p.name}: ${fmt(D(p.target))}">◆ ${p.code} go-live</span>`).join('')}</div>`;
+  if(ms.length) body+=`<div class="tl-ms">${ms.map(p=>`<button data-gl="${p.id}" style="left:${pos(D(p.target))}%" title="Buka Timeline ${p.name} · target ${fmt(D(p.target))}">◆ ${p.code} go-live</button>`).join('')}</div>`;
   if(!its.length) body+=`<p class="note" style="padding:18px 4px">Tidak ada tugas di periode ini.</p>`;
   if(grouped){
     PROJECTS.forEach(p=>{const g=its.filter(i=>i._p.id===p.id).sort((x,y)=>(x.status==='Done')-(y.status==='Done')||x.start-y.start); if(!g.length)return; const show=state.spAll?g:g.slice(0,LIM); hidden+=g.length-show.length;
@@ -915,6 +961,12 @@ function renderSched(){
   document.getElementById('sched').innerHTML=h+`<div class="tl-body">${bg}${now}${body}</div>`+((hidden>0||state.spAll)&&its.length>LIM?`<div style="text-align:center;margin-top:10px"><button class="btn sm" id="spAll">${state.spAll?'Tampilkan lebih sedikit':`Tampilkan semua (${hidden} lagi)`}</button></div>`:'');
   document.getElementById('sched').querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>openTask(b.dataset.task));
   const a=document.getElementById('spAll'); if(a)a.onclick=()=>{state.spAll=!state.spAll;renderSched()};
+  document.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>{state.pid=b.dataset.gl;go('gantt')});
+  document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{const c=R.cols[+b.dataset.col];
+    if(R.unit==='month'){state.sp='month';state.spOff=(c.s.getFullYear()-TODAY.getFullYear())*12+c.s.getMonth()-TODAY.getMonth();}
+    else if(R.unit==='week'||(R.unit==='day'&&state.sp==='month')){state.sp='week';state.spOff=Math.round((monday(c.s)-monday(TODAY))/(7*864e5));}
+    else {const d=c.s;return openList(`Tugas aktif ${fmt(d)}`,null,allItems().filter(x=>x.start<=addD(d,1)&&x.due>=d))}
+    state.spAll=false;renderSched();});
   document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp===state.sp));
 }
 function bindSched(){
@@ -923,6 +975,84 @@ function bindSched(){
   document.getElementById('spNext').onclick=()=>{state.spOff++;renderSched()};
   document.getElementById('spToday').onclick=()=>{state.spOff=0;renderSched()};
   renderSched();
+}
+
+/* ====================== PANEL & ELEMEN YANG BISA DIKLIK (v0.4) ====================== */
+let backFn=null;
+const CMP=['#6c63ff','#d4980f','#e0564a','#2f9e63','#2f86d6','#b4589c'];
+function openPanel(title,sub,html,bind){
+  const dr=document.getElementById('drawer'), sc=document.getElementById('scrim');
+  dr.innerHTML=`<div class="dh"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:17px">${title}</b>${sub?`<small class="muted">${sub}</small>`:''}</span><button class="iconbtn" id="xdr" aria-label="Tutup">✕</button></div><div class="db">${html}</div>`;
+  dr.classList.add('on'); sc.classList.add('on');
+  const close=()=>{dr.classList.remove('on');sc.classList.remove('on');backFn=null};
+  document.getElementById('xdr').onclick=close; sc.onclick=close;
+  const reopen=()=>openPanel(title,sub,html,bind);
+  dr.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{backFn=reopen;openTask(b.dataset.task)});
+  dr.querySelectorAll('[data-mem]').forEach(b=>b.onclick=()=>{const r=reopen;openMember(b.dataset.mem);backFn=null;const f=r;setTimeout(()=>{},0)});
+  bind&&bind(dr,close);
+}
+function closePanel(){document.getElementById('drawer').classList.remove('on');document.getElementById('scrim').classList.remove('on');backFn=null}
+function taskRow(it){return `<button class="lrow" data-task="${it.id}"><span class="dotc" style="background:var(--${it.pc});border:1px solid var(--line)"></span><span class="lt"><b>${it.title}</b><small>${it.id} · ${mem(it.who).name}</small></span><span class="chip ${it.status==='Done'?'g':isLate(it)?'r':'n'}">${it.status==='Done'?'Selesai':isLate(it)?'Terlambat':it.status}</span><span class="mono muted" style="font-size:11.5px;min-width:48px;text-align:right">${fmtS(it.due)}</span></button>`}
+function openList(title,sub,items){
+  const html=items.length?PROJECTS.map(p=>{const g=items.filter(i=>i._p.id===p.id);if(!g.length)return'';return `<div class="lgrp"><span class="dotc" style="background:${co(p.co).color}"></span>${p.name}<span class="muted" style="font-weight:500">· ${co(p.co).name} · ${g.length}</span></div>`+g.map(taskRow).join('')}).join(''):'<p class="note">Tidak ada tugas.</p>';
+  openPanel(title,sub||`${items.length} tugas · klik tugas untuk melihat detail`,`<div class="lst">${html}</div>`);
+}
+function openMember(id){const m=mem(id);const its=allItems().filter(i=>i.who===id);
+  const as=Object.entries(ASSIGN).flatMap(([pid,a])=>a.filter(x=>x[0]===id).map(x=>`<span class="chip n">${PROJECTS.find(p=>p.id===pid).code} ${x[1]}%</span>`)).join(' ');
+  openList(`Tugas ${m.name}`,`${m.role} · ${its.filter(i=>i.status!=='Done').length} terbuka · alokasi: ${as.replace(/<[^>]+>/g,'').replace(/\s+/g,' ')}`,its)}
+function openClient(cid){const c=co(cid);const ps=PROJECTS.filter(p=>p.co===cid);const its=allItems().filter(i=>i._p.co===cid);
+  const html=`<div class="tiles" style="margin:0"><div class="tile"><b>${ps.length}</b><small>Project</small></div><div class="tile"><b>${its.filter(i=>i.status!=='Done').length}</b><small>Backlog terbuka</small></div><div class="tile"><b>${ps.reduce((a,p)=>a+p.bugs.open,0)}</b><small>Bug terbuka</small></div></div>
+   <h3>Project</h3><div class="lst">${ps.map(p=>{const s=stats(p);return `<button class="lrow" data-gop="${p.id}"><span class="dotc" style="background:${s.rag==='r'?'var(--crit)':s.rag==='a'?'var(--warn)':'var(--good)'}"></span><span class="lt"><b>${p.name}</b><small>Progress ${s.pct}% · target ${fmtS(s.target)} · P80 ${fmtS(s.p80)}</small></span><span class="chip ${s.rag}">${RAGTXT[s.rag]}</span></button>`}).join('')}</div>
+   <h3>Tugas terlambat</h3><div class="lst">${its.filter(isLate).map(taskRow).join('')||'<p class="note">Tidak ada.</p>'}</div>`;
+  openPanel(c.name,'Ringkasan klien',html,(dr,close)=>dr.querySelectorAll('[data-gop]').forEach(b=>b.onclick=()=>{close();state.pid=b.dataset.gop;go('board')}))}
+function openBugs(){const html=`<div class="lst">${PROJECTS.map(p=>`<button class="lrow" data-gq="${p.id}"><span class="dotc" style="background:${co(p.co).color}"></span><span class="lt"><b>${p.name}</b><small>${co(p.co).name}</small></span>${p.bugs.crit?`<span class="chip r">${p.bugs.crit} kritis</span>`:''}<span class="num" style="font-weight:700">${p.bugs.open}</span></button>`).join('')}</div><p class="note">Klik project untuk membuka halaman QA & bugs-nya.</p>`;
+  openPanel('Bug terbuka',`${PROJECTS.reduce((a,p)=>a+p.bugs.open,0)} bug di ${PROJECTS.length} project`,html,(dr,close)=>dr.querySelectorAll('[data-gq]').forEach(b=>b.onclick=()=>{close();state.pid=b.dataset.gq;go('qa')}))}
+function openNotif(){const N=[
+  {t:'4 bug kritis baru di eKYC liveness',s:'Bank Arunika · 2 jam lalu',c:'var(--crit)',go:()=>{state.pid='ark';go('qa')}},
+  {t:'PRD "Stock opname offline" menunggu persetujuan Anda',s:'Samudra Logistik · kemarin',c:'var(--warn)',go:()=>{state.doc='d2';go('docs')}},
+  {t:'NFP-104 lewat tenggat, menahan 3 backlog',s:'PT Nusantara Fiber · kemarin',c:'var(--warn)',go:()=>openTask('NFP-104')},
+  {t:'Hana Wibowo teralokasi 220%',s:'Members · 2 hari lalu',c:'var(--accent)',go:()=>go('members')}];
+  openPanel('Notifikasi',`${N.length} baru`,`<div class="act">${N.map((n,i)=>`<button data-nt="${i}" style="--c:${n.c}"><b>${n.t}</b><small>${n.s}</small></button>`).join('')}</div>`,(dr,close)=>dr.querySelectorAll('[data-nt]').forEach(b=>b.onclick=()=>{close();N[b.dataset.nt].go()}))}
+function openTeam(ids,title){openPanel(title,`${ids.length} orang · klik untuk melihat tugasnya`,`<div class="lst">${ids.map(id=>{const m=mem(id);const open=allItems().filter(i=>i.who===id&&i.status!=='Done').length;return `<button class="lrow" data-m2="${id}">${av(id,30)}<span class="lt"><b>${m.name}</b><small>${m.role}</small></span><span class="muted" style="font-size:12px">${open} terbuka</span></button>`}).join('')}</div>`,(dr)=>dr.querySelectorAll('[data-m2]').forEach(b=>b.onclick=()=>openMember(b.dataset.m2)))}
+/* tooltip hover untuk lineChart (w=640, L=40, R=12) */
+function attachHover(el,c,names,w=640){
+  el.style.position='relative'; const L=40,R=12,n=c.labels.length;
+  const tip=document.createElement('div');tip.className='hov';el.appendChild(tip);const gl=document.createElement('div');gl.className='hovl';el.appendChild(gl);
+  el.onmousemove=e=>{const r=el.querySelector('svg').getBoundingClientRect();const x=(e.clientX-r.left)/r.width*w;let i=Math.round((x-L)/(w-L-R)*(n-1));if(i<0||i>=n){tip.style.opacity=0;gl.style.opacity=0;return}
+    const px=((L+(w-L-R)*i/(n-1))/w)*r.width;gl.style.left=px+'px';gl.style.opacity=1;
+    tip.innerHTML=`<b>${c.labels[i]}</b>`+names.map(([nm,arr,col])=>arr[i]==null?'':`<span><i style="background:${col}"></i>${nm}: <b>${arr[i].toFixed(1)}%</b></span>`).join('');
+    tip.style.left=Math.min(px+12,r.width-170)+'px';tip.style.opacity=1};
+  el.onmouseleave=()=>{tip.style.opacity=0;gl.style.opacity=0};
+}
+function drawSC(){
+  const S=state.sc, el=document.getElementById('scChart'); let c,series,names,legend;
+  if(S.mode==='proj'&&S.ids.length>1){
+    const ps=S.ids.map(id=>PROJECTS.find(p=>p.id===id)); const cs=ps.map(p=>portfolioCurve([p]));
+    c={labels:cs[0].labels,now:cs[0].now};
+    series=cs.flatMap((x,i)=>[{data:x.plan,color:CMP[i],w:1.2,dash:'2 3'},{data:x.act,color:CMP[i],w:2.5},{data:x.fc,color:CMP[i],w:1.5,dash:'5 4'}]);
+    names=cs.flatMap((x,i)=>[[`${ps[i].code} aktual`,x.act,CMP[i]],[`${ps[i].code} forecast`,x.act[c.labels.length]===undefined&&x.act.findIndex(v=>v==null)>-1?x.fc.map((v,k)=>x.act[k]!=null?null:v):x.fc,CMP[i]],[`${ps[i].code} rencana`,x.plan,CMP[i]]]);
+    legend=ps.map((p,i)=>`<span><i style="background:${CMP[i]}"></i>${p.name}</span>`).join('')+'<span>garis putus-putus halus = rencana</span>';
+  } else {
+    if(S.mode==='proj') c=sCurve(PROJECTS.find(p=>p.id===S.ids[0]));
+    else if(S.mode==='client') c=portfolioCurve(PROJECTS.filter(p=>p.co===S.cid));
+    else c=portfolioCurve();
+    series=[{data:c.plan,color:'var(--planned)'},{data:c.act,color:'var(--actual)',w:2.5,area:true},{data:c.fc,color:'var(--actual)',dash:'5 4'}];
+    names=[['Rencana',c.plan,'var(--planned)'],['Aktual',c.act,'var(--actual)'],['Forecast',c.fc,'var(--actual)']];
+    legend='<span><i style="background:var(--planned)"></i>Rencana</span><span><i style="background:var(--actual)"></i>Aktual</span><span><i style="background:var(--actual);opacity:.4"></i>Forecast</span>';
+  }
+  el.innerHTML=lineChart({series,xLabels:c.labels,marker:c.now}); attachHover(el,c,names);
+  document.getElementById('scLeg').innerHTML=legend;
+  const lbl=S.mode==='all'?'Seluruh portfolio':S.mode==='client'?co(S.cid).name:S.ids.map(id=>PROJECTS.find(p=>p.id===id).name).join(' vs ');
+  document.getElementById('scSub').textContent=lbl+(S.mode==='proj'&&S.ids.length>1?' · perbandingan':'');
+  document.querySelectorAll('[data-scm]').forEach(b=>b.classList.toggle('on',S.mode==='all'));
+  document.querySelectorAll('[data-scc]').forEach(b=>b.classList.toggle('on',S.mode==='client'&&S.cid===b.dataset.scc));
+  document.querySelectorAll('[data-scp]').forEach(b=>b.classList.toggle('on',S.mode==='proj'&&S.ids.includes(b.dataset.scp)));
+}
+function bindSC(){
+  document.querySelector('[data-scm]').onclick=()=>{state.sc={mode:'all',ids:[]};drawSC()};
+  document.querySelectorAll('[data-scc]').forEach(b=>b.onclick=()=>{state.sc={mode:'client',cid:b.dataset.scc,ids:[]};drawSC()});
+  document.querySelectorAll('[data-scp]').forEach(b=>b.onclick=()=>{const S=state.sc;let ids=S.mode==='proj'?[...S.ids]:[];const k=b.dataset.scp;ids=ids.includes(k)?ids.filter(x=>x!==k):[...ids,k].slice(-6);state.sc=ids.length?{mode:'proj',ids}:{mode:'all',ids:[]};drawSC()});
+  drawSC();
 }
 
 /* ====================== VIEW: DASHBOARD ====================== */
@@ -935,21 +1065,21 @@ function vDash(){
   return `<div class="hello"><div><h1>Halo, Denis!</h1><p>${fmt(TODAY)} · ${PROJECTS.length} project berjalan di ${COMPANIES.length} klien</p></div><span class="demo">Data contoh</span></div>
   <div class="grid dash1">
    <div class="card feat"><header><h2>Ringkasan portfolio</h2><span class="muted" style="font-size:12px">semua klien</span></header>
-    <div class="big"><div class="d"><span class="n">${items.length-done}</span><small class="muted">backlog<br>terbuka</small></div><div class="d"><span class="n" style="color:var(--crit)">${late.length}</span><small class="muted">tugas<br>terlambat</small></div><div class="d"><span class="n">${bugs}</span><small class="muted">bug<br>terbuka</small></div></div>
-    <div class="tiles"><div class="tile"><b>${PROJECTS.length}</b><small>Project</small></div><div class="tile"><b>${prog}</b><small>Dikerjakan</small></div><div class="tile"><b>${done}</b><small>Selesai</small></div></div></div>
-   <div class="card"><header><div><h2>Progress mingguan</h2><p>Tugas selesai per hari, semua project</p></div><span class="chip g">+24% vs minggu lalu</span></header><div id="wk"></div>
+    <div class="big"><button class="d kbtn" data-kpi="open"><span class="n">${items.length-done}</span><small class="muted">backlog<br>terbuka</small></button><button class="d kbtn" data-kpi="late"><span class="n" style="color:var(--crit)">${late.length}</span><small class="muted">tugas<br>terlambat</small></button><button class="d kbtn" data-kpi="bugs"><span class="n">${bugs}</span><small class="muted">bug<br>terbuka</small></button></div>
+    <div class="tiles"><button class="tile" data-kpi="proj"><b>${PROJECTS.length}</b><small>Project</small></button><button class="tile" data-kpi="prog"><b>${prog}</b><small>Dikerjakan</small></button><button class="tile" data-kpi="done"><b>${done}</b><small>Selesai</small></button></div></div>
+   <div class="card"><header><div><h2>Progress mingguan</h2><p>Tugas selesai per hari · klik titik hari</p></div><span class="chip g">+24% vs minggu lalu</span></header><div id="wk"></div>
     <div class="legend"><span><i style="background:var(--actual)"></i>Minggu ini</span><span><i style="background:var(--planned)"></i>Minggu lalu</span></div></div>
    <div class="card"><header><div><h2>Kesehatan project</h2><p>Berdasarkan forecast go-live & bug kritis</p></div></header>
     <div style="display:flex;align-items:center;gap:18px"><span style="color:var(--good)">${ring(Math.round(ok/PROJECTS.length*100),118,12,`${ok}/${PROJECTS.length}`)}</span>
-    <div class="legend" style="flex-direction:column;gap:8px;font-size:13px"><span><i style="background:var(--good)"></i>On track · ${ok}</span><span><i style="background:var(--warn)"></i>Waspada · ${all.length-ok-risk}</span><span><i style="background:var(--crit)"></i>Berisiko · ${risk}</span></div></div>
+    <div class="legend" style="flex-direction:column;gap:6px;font-size:13px"><button class="ragb ${state.rag==='g'?'on':''}" data-rag="g"><i style="background:var(--good)"></i>On track · ${ok}</button><button class="ragb ${state.rag==='a'?'on':''}" data-rag="a"><i style="background:var(--warn)"></i>Waspada · ${all.length-ok-risk}</button><button class="ragb ${state.rag==='r'?'on':''}" data-rag="r"><i style="background:var(--crit)"></i>Berisiko · ${risk}</button></div></div>
     <button class="btn" style="margin-top:14px" id="rpt">${ico('doc',15)}Buat laporan mingguan</button></div>
   </div>
   <div class="grid dash2">
    <div class="card"><header><h2>Perlu perhatian</h2><span class="chip r">${risk} berisiko</span></header>
     <div class="act">
-     <div style="--c:var(--crit)"><b>Bank Arunika · eKYC mundur ${stats(PROJECTS[2]).slip} hari</b><small>4 bug kritis di modul liveness. Usulan: tunda 2 fitur Low ke fase 2.</small></div>
-     <div style="--c:var(--warn)"><b>NFP-104 menahan 3 backlog lain</b><small>Menunggu akses API GIS dari klien sejak 9 Nov · jalur kritis</small></div>
-     <div style="--c:var(--accent)"><b>Hana Wibowo teralokasi 220%</b><small>BA di 6 project sekaligus. Cek halaman Members.</small></div>
+     <button data-att="ark" style="--c:var(--crit)"><b>Bank Arunika · eKYC mundur ${stats(PROJECTS[2]).slip} hari</b><small>4 bug kritis di modul liveness. Usulan: tunda 2 fitur Low ke fase 2.</small></button>
+     <button data-att="nfp" style="--c:var(--warn)"><b>NFP-104 menahan 3 backlog lain</b><small>Menunggu akses API GIS dari klien sejak 9 Nov · jalur kritis</small></button>
+     <button data-att="hana" style="--c:var(--accent)"><b>Hana Wibowo teralokasi 220%</b><small>BA di 6 project sekaligus. Cek halaman Members.</small></button>
     </div></div>
    <div class="card"><header><div><h2>Tugas berjalan (${prog})</h2><p>Yang tenggatnya paling dekat</p></div><a class="btn sm" href="#mytasks">Lihat semua</a></header>
     <div class="run">${running.map(taskCard).join('')}<button class="addcard" id="addc"><span class="plus">+</span><b>Tambah tugas</b></button></div></div>
@@ -959,23 +1089,26 @@ function vDash(){
    <button class="iconbtn" id="spPrev" aria-label="Periode sebelumnya" style="width:34px;height:34px">‹</button><button class="iconbtn" id="spNext" aria-label="Periode berikutnya" style="width:34px;height:34px">›</button><button class="btn sm" id="spToday">Hari ini</button></div></header>
    <div class="legend" style="margin-bottom:10px">${Object.entries(TAGS).map(([t,c])=>`<span><i style="background:var(--${c});border:1px solid var(--line)"></i>${t}</span>`).join('')}<span>◆ Target go-live</span><span><i style="outline:2px solid var(--crit);background:none"></i>Terlambat</span></div>
    <div class="scroll-x"><div class="tl" id="sched"></div></div></div>
-  <div class="card"><header><div><h2>Semua project</h2><p>Klik untuk membuka board project</p></div>
+  <div class="card" id="projCard"><header><div><h2>Semua project</h2><p>Klik untuk membuka board project ${state.rag?`· <button class="chip ${state.rag}" id="ragClr" style="border:0;cursor:pointer">Filter: ${RAGTXT[state.rag]} ✕</button>`:''}</p></div>
    <div class="viewsw"><button data-pv="grid" class="${state.pview==='grid'?'on':''}" aria-label="Tampilan kartu">${ico('grid',15)}</button><button data-pv="list" class="${state.pview==='list'?'on':''}" aria-label="Tampilan tabel">${ico('list',15)}</button></div></header>
-   ${state.pview==='grid'?`<div class="projs">${all.map(({p,s})=>`<button class="pj-card" data-open="${p.id}"><div class="h"><div><b>${p.name}</b><div class="muted" style="font-size:12px">${co(p.co).name}</div></div><span>${ring(s.pct,52,5)}</span></div>
+   ${state.pview==='grid'?`<div class="projs">${all.filter(x=>!state.rag||x.s.rag===state.rag).map(({p,s})=>`<button class="pj-card" data-open="${p.id}"><div class="h"><div><b>${p.name}</b><div class="muted" style="font-size:12px">${co(p.co).name}</div></div><span>${ring(s.pct,52,5)}</span></div>
      <span class="st" style="color:${s.rag==='r'?'var(--crit)':s.rag==='a'?'var(--warn)':'var(--good)'}"><i></i>${RAGTXT[s.rag]}</span>
      <span style="font-size:12.5px"><span class="muted">Go-live:</span> ${fmtS(s.target)} target · <b>${fmtS(s.p80)}</b> forecast ${s.slip>0?`<span class="chip ${s.slip>20?'r':'a'}">+${s.slip} hr</span>`:''}</span>
      <span style="display:flex;justify-content:space-between;align-items:center"><span class="muted" style="font-size:12px">${s.open} backlog · ${p.bugs.open} bug</span>${avs(ASSIGN[p.id].map(a=>a[0]),24,4)}</span></button>`).join('')}</div>`
    :`<div class="scroll-x"><table><thead><tr><th>Project</th><th>Klien</th><th>Progress</th><th class="num">Backlog</th><th class="num">Bug</th><th class="num">SPI</th><th>Target</th><th>Forecast P80</th><th>Status</th></tr></thead><tbody>
-     ${all.map(({p,s})=>`<tr class="click" data-open="${p.id}"><td><b>${p.name}</b></td><td>${co(p.co).name}</td><td><div class="bar"><i style="width:${s.pct}%"></i></div></td><td class="num">${s.open}/${s.tot}</td><td class="num">${p.bugs.open}</td><td class="num">${p.spi.toFixed(2)}</td><td class="num">${fmt(s.target)}</td><td class="num">${fmt(s.p80)}</td><td><span class="chip ${s.rag}">${RAGTXT[s.rag]}</span></td></tr>`).join('')}</tbody></table></div>`}
+     ${all.filter(x=>!state.rag||x.s.rag===state.rag).map(({p,s})=>`<tr class="click" data-open="${p.id}"><td><b>${p.name}</b></td><td>${co(p.co).name}</td><td><div class="bar"><i style="width:${s.pct}%"></i></div></td><td class="num">${s.open}/${s.tot}</td><td class="num">${p.bugs.open}</td><td class="num">${p.spi.toFixed(2)}</td><td class="num">${fmt(s.target)}</td><td class="num">${fmt(s.p80)}</td><td><span class="chip ${s.rag}">${RAGTXT[s.rag]}</span></td></tr>`).join('')}</tbody></table></div>`}
   </div>
   <div class="grid two">
-   <div class="card"><header><div><h2>S-curve</h2><p>Rencana vs aktual, dengan forecast sampai go-live</p></div>
-    <select id="scSel" aria-label="Pilih project untuk S-curve"><option value="all">Seluruh portfolio</option>${PROJECTS.map(p=>`<option value="${p.id}" ${state.scurve===p.id?'selected':''}>${p.name}</option>`).join('')}</select></header>
-    <div id="scChart"></div><div class="legend"><span><i style="background:var(--planned)"></i>Rencana</span><span><i style="background:var(--actual)"></i>Aktual</span><span><i style="background:var(--actual);opacity:.4"></i>Forecast</span></div></div>
-   <div class="card"><header><div><h2>Top performer bulan ini</h2><p>Tugas selesai lintas klien</p></div></header><div class="perf">
-    ${MEMBERS.filter(m=>m.id!=='me').map(m=>({m,n:items.filter(i=>i.who===m.id&&i.status==='Done').length*2+((m.id.charCodeAt(0)+m.id.charCodeAt(1))%5)})).sort((a,b)=>b.n-a.n).slice(0,6).map(({m,n},i,arr)=>`<div>${av(m.id,32)}<span><b style="font-size:13px">${m.name}</b><small>${m.role}</small><div class="bar" style="margin-top:4px"><i style="width:${n/arr[0].n*100}%"></i></div></span><span class="num">${n}</span></div>`).join('')}</div></div>
+   <div class="card"><header><div><h2>S-curve</h2><p>Rencana vs aktual, dengan forecast · <b id="scSub"></b></p></div></header>
+    <div class="scf"><span class="muted">Tampilkan</span><button class="fchip" data-scm="all">Seluruh portfolio</button></div>
+    <div class="scf"><span class="muted">Klien</span>${COMPANIES.map(c=>`<button class="fchip" data-scc="${c.id}"><span class="dotc" style="background:${c.color}"></span>${c.name}</button>`).join('')}</div>
+    <div class="scf"><span class="muted">Project</span>${PROJECTS.map(p=>`<button class="fchip" data-scp="${p.id}">${p.name}</button>`).join('')}</div>
+    <p class="note" style="margin:2px 0 6px">Pilih beberapa project untuk membandingkan. Arahkan kursor ke grafik untuk melihat angka.</p>
+    <div id="scChart"></div><div class="legend" id="scLeg"></div></div>
+   <div class="card"><header><div><h2>Top performer bulan ini</h2><p>Tugas selesai lintas klien · klik nama</p></div></header><div class="perf">
+    ${MEMBERS.filter(m=>m.id!=='me').map(m=>({m,n:items.filter(i=>i.who===m.id&&i.status==='Done').length*2+((m.id.charCodeAt(0)+m.id.charCodeAt(1))%5)})).sort((a,b)=>b.n-a.n).slice(0,6).map(({m,n},i,arr)=>`<button class="perfb" data-pm="${m.id}">${av(m.id,32)}<span><b style="font-size:13px">${m.name}</b><small>${m.role}</small><div class="bar" style="margin-top:4px"><i style="width:${n/arr[0].n*100}%"></i></div></span><span class="num">${n}</span></button>`).join('')}</div></div>
   </div>
-  <div class="card"><header><div><h2>Selesai vs belum selesai per bulan</h2><p>Semua project</p></div><div class="legend"><span><i style="background:var(--accent)"></i>Selesai</span><span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>Belum selesai</span></div></header><div id="mbar"></div></div>`;
+  <div class="card"><header><div><h2>Selesai vs belum selesai per bulan</h2><p>Semua project · klik batang untuk daftar tugas</p></div><div class="legend"><span><i style="background:var(--accent)"></i>Selesai</span><span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>Belum selesai</span></div></header><div id="mbar"></div></div>`;
 }
 function taskCard(it){
   const pct=Math.round(it.pd/7*100);
@@ -989,18 +1122,30 @@ after.dashboard=()=>{
   document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{state.pview=b.dataset.pv;render()});
   document.getElementById('rpt').onclick=()=>toast('Di versi nyata: laporan PDF/PPT per klien dibuat otomatis');
   document.getElementById('addc').onclick=()=>toast('Di versi nyata: form tugas baru');
-  const sc=document.getElementById('scSel'); const draw=()=>{const c=state.scurve==='all'?portfolioCurve():sCurve(PROJECTS.find(p=>p.id===state.scurve));
-    document.getElementById('scChart').innerHTML=lineChart({series:[{data:c.plan,color:'var(--planned)'},{data:c.act,color:'var(--actual)',w:2.5,area:true},{data:c.fc,color:'var(--actual)',dash:'5 4'}],xLabels:c.labels,marker:c.now})};
-  sc.onchange=()=>{state.scurve=sc.value;draw()}; draw();
+  bindSC();
+  const its=allItems();
+  const K={open:['Backlog terbuka',its.filter(i=>i.status!=='Done')],late:['Tugas terlambat',its.filter(isLate)],prog:['Sedang dikerjakan',its.filter(i=>['In Progress','Review','QA'].includes(i.status))],done:['Tugas selesai',its.filter(i=>i.status==='Done')]};
+  document.querySelectorAll('[data-kpi]').forEach(b=>b.onclick=()=>{const k=b.dataset.kpi;if(k==='bugs')return openBugs();if(k==='proj'){state.rag=null;document.getElementById('projCard').scrollIntoView({behavior:'smooth',block:'start'});return}openList(K[k][0],null,K[k][1])});
+  document.querySelectorAll('[data-rag]').forEach(b=>b.onclick=()=>{state.rag=state.rag===b.dataset.rag?null:b.dataset.rag;render();setTimeout(()=>document.getElementById('projCard').scrollIntoView({behavior:'smooth',block:'start'}),30)});
+  const rc=document.getElementById('ragClr'); if(rc) rc.onclick=e=>{e.stopPropagation();state.rag=null;render()};
+  document.querySelectorAll('[data-att]').forEach(b=>b.onclick=()=>{const k=b.dataset.att;if(k==='ark'){state.pid='ark';go('qa')}else if(k==='nfp')openTask('NFP-104');else go('members')});
+  document.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>openMember(b.dataset.pm));
   document.getElementById('wk').innerHTML=lineChart({w:460,h:200,series:[{data:[4,6,5,9,7,3,2],color:'var(--planned)',w:1.5},{data:[5,8,6,12,10,null,null],color:'var(--actual)',w:2.5,area:true}],xLabels:['Sen','Sel','Rab','Kam','Jum','Sab','Min'],yMax:15,ySuffix:'',marker:4});
+  { const wk=document.getElementById('wk'); wk.style.position='relative'; const vals=[5,8,6,12,10,0,0]; const doneIt=its.filter(i=>i.status==='Done'); const HR2=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+    wk.insertAdjacentHTML('beforeend',`<div class="wkhit">${vals.map((v,i)=>`<button data-wd="${i}" style="left:${(40+408*i/6)/460*100}%" aria-label="Tugas ${HR2[i]}"></button>`).join('')}</div>`);
+    wk.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.wd;const d=new Date(2026,10,9+i);
+      if(i<=4){const list=doneIt.filter((x,k)=>k%5===i).slice(0,vals[i]);openList(`Selesai ${HR2[i]}, ${fmt(d)}`,`${list.length} tugas selesai (contoh)`,list)}
+      else openList(`${HR2[i]}, ${fmt(d)}`,'Hari belum berjalan · tugas yang bertenggat hari ini',its.filter(x=>iso(x.due)===iso(d)))}); }
   bindSched();
   // monthly bars
   const M=['Jun','Jul','Agu','Sep','Okt','Nov'],dn=[6,11,14,17,19,9],un=[18,24,27,31,33,38];
   const w=1000,hh=200,L=34,B=24,mx=40;let s=`<svg viewBox="0 0 ${w} ${hh}" width="100%">`;
   for(let g=0;g<=4;g++){const y=10+(hh-B-10)*(1-g/4);s+=`<line x1="${L}" x2="${w}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end">${mx*g/4}</text>`}
   const gw=(w-L)/M.length;M.forEach((m,i)=>{const x=L+gw*i+gw/2;const bh=v=>(hh-B-10)*v/mx;
-    s+=`<rect x="${x-26}" y="${hh-B-bh(dn[i])}" width="22" height="${bh(dn[i])}" rx="6" fill="var(--accent)"><title>${m}: ${dn[i]} selesai</title></rect><rect x="${x+4}" y="${hh-B-bh(un[i])}" width="22" height="${bh(un[i])}" rx="6" fill="var(--surface-2)" stroke="var(--line)"><title>${m}: ${un[i]} belum selesai</title></rect><text x="${x}" y="${hh-6}" text-anchor="middle">${m}${i===5?' (berjalan)':''}</text>`});
+    s+=`<rect data-mon="${i}" style="cursor:pointer" x="${x-34}" y="10" width="68" height="${hh-B-10}" fill="transparent"></rect><rect x="${x-26}" y="${hh-B-bh(dn[i])}" width="22" height="${bh(dn[i])}" rx="6" fill="var(--accent)" pointer-events="none"><title>${m}: ${dn[i]} selesai</title></rect><rect x="${x+4}" y="${hh-B-bh(un[i])}" width="22" height="${bh(un[i])}" rx="6" fill="var(--surface-2)" stroke="var(--line)" pointer-events="none"><title>${m}: ${un[i]} belum selesai</title></rect><text x="${x}" y="${hh-6}" text-anchor="middle">${m}${i===5?' (berjalan)':''}</text>`});
   document.getElementById('mbar').innerHTML=s+'</svg>';
+  const BLF=['Juni','Juli','Agustus','September','Oktober','November'];
+  document.querySelectorAll('[data-mon]').forEach(r=>r.onclick=()=>{const i=+r.dataset.mon;const m=5+i;const list=its.filter(x=>x.due.getFullYear()===2026&&x.due.getMonth()===m);openList(`Tugas bertenggat ${BLF[i]} 2026`,`${list.filter(x=>x.status==='Done').length} selesai · ${list.filter(x=>x.status!=='Done').length} belum selesai`,list)});
 };
 
 /* ====================== VIEW: BOARD ====================== */
