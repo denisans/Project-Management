@@ -2,7 +2,7 @@
 
 Sistem tracking project untuk Project Manager yang memegang **banyak klien sekaligus**. Satu tempat untuk melihat semua project, backlog, jadwal go-live, kualitas (bug/QA), dokumen (MoM, PRD, FSD) dan beban kerja tim lintas klien.
 
-> Status: **prototype v0.5** dengan data contoh. Semua nama klien, orang dan angka adalah fiktif.
+> Status: **prototype v0.5.1** dengan data contoh. Semua nama klien, orang dan angka adalah fiktif.
 
 ## Cara membuka
 

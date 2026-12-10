@@ -35,3 +35,7 @@
 - **Perlu perhatian** kini disusun otomatis dari data: project berisiko/berpotensi mundur, bug kritis, tugas terlambat (yang menahan tugas lain ditandai kritis), over-alokasi anggota tim, dan PRD yang menunggu persetujuan. Diurutkan dari yang paling kritis.
 - Daftar Perlu perhatian bisa di-scroll, dengan tombol **Lihat semua (N)** yang membuka semua item di panel samping. Setiap item bisa diklik.
 - **Tugas berjalan** menampilkan semua tugas aktif dalam baris yang bisa digeser ke samping, dengan tombol ‹ › dan **Lihat semua (N)** yang membuka daftar per project.
+
+## v0.5.1 (10 Des 2026)
+- Perbaikan: bar di Jadwal tim tidak lagi muncul di atas panel detail tugas.
+- Perbaikan: teks tanggal di bar yang pendek tidak lagi turun ke baris berikutnya dan menabrak bar lain.
