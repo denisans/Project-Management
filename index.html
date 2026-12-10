@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM Tracker v0.7.5</title>
+<title>PM Tracker v0.7.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -45,6 +45,9 @@ body[data-mode="light"]{
 .famc{padding:14px 18px}.famc header{margin-bottom:8px}.famc .lst{display:flex;flex-direction:column;gap:4px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}.swatches button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;outline-offset:2px}.swatches button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
 .in.pct{width:64px;padding:4px 8px}
+/* ===== v0.7.6: PPMP ===== */
+.h3s{margin:18px 0 8px;font-size:14px}.ppmp{border-color:var(--accent)}.modebox header{margin:0;align-items:center}.modebox{padding-top:16px;padding-bottom:16px}
+.fgrid > div b{font-weight:800}
 /* ===== v0.7.5: rancangan anggaran ===== */
 .btabs{margin:-8px 0 0}.btabs button{padding:8px 16px;font-size:13px}
 .stepn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:12.5px;margin-right:10px;vertical-align:2px}
@@ -860,7 +863,7 @@ function renderSide(){
     <div class="sec">Tampilan</div>
     <div class="modes"><button data-mode="light" class="${state.mode==='light'?'on':''}" aria-label="Mode terang">${ico('sun',16)}</button><button data-mode="dark" class="${state.mode==='dark'?'on':''}" aria-label="Mode gelap">${ico('moon',16)}</button></div>
     <button class="newp" id="newp"><span class="plus">+</span><b>Tambah project baru</b><small>Klien, project, atau sub project · hubungkan repo GitHub</small></button>
-    <span class="muted mono" style="font-size:11px">v0.7.5 · prototype · data contoh</span>
+    <span class="muted mono" style="font-size:11px">v0.7.6 · prototype · data contoh</span>
    </div>`;
   const qi=document.getElementById('q'); qi.oninput=()=>{state.q=qi.value;renderSide();const n=document.getElementById('q');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   document.querySelectorAll('[data-cli]').forEach(b=>b.onclick=()=>openClient(b.dataset.cli));
@@ -1252,6 +1255,7 @@ function attentionItems(){
   MEMBERS.forEach(m=>{const tot=Object.values(ASSIGN).flat().filter(a=>a[0]===m.id).reduce((x,a)=>x+a[1],0);
     if(workload(m).lv>=3) A.push({sev:tot>150?0:2,c:'var(--accent)',t:`${m.name} teralokasi ${tot}%`,s:`${m.role} · ${Object.values(ASSIGN).filter(a=>a.some(x=>x[0]===m.id)).length} project sekaligus`,go:()=>openMemberDetail(m.id)})});
   DOCS.filter(d=>d.st==='Menunggu persetujuan').forEach(d=>{const p=PROJECTS.find(x=>x.id===d.pid);A.push({sev:2,c:'var(--accent)',t:`${d.type} "${d.title}" menunggu persetujuan Anda`,s:`${co(p.co).name} · ${p.name} · ${d.date}`,go:()=>{state.doc=d.id;go('docs')}})});
+  PROJECTS.forEach(p=>{const b=bud(p);if(b.mode!=='price'||!b.contract||!b.actuals.length)return;const X=ppmCalc(p,bcalc(p));if(X.warn.length)A.push({sev:1,c:'var(--warn)',t:`${p.name}: realisasi mendekati pagu PPMP`,s:X.warn.join(' · '),go:()=>{state.pid=p.id;state.bt='plan';go('budget')}})});
   return A.sort((a,b)=>a.sev-b.sev);
 }
 let ATT=[];
@@ -1380,7 +1384,7 @@ function toastAction(msg,label,fn){const t=document.getElementById('toast');t.in
 /* ====================== ANGGARAN & MANDAYS (v0.7.3) ======================
    Model staffing: biaya = orang x alokasi % x tarif peran x hari kerja + overhead harian.
    EVM (PMBOK): BAC, PV, EV, AC, SPI, CPI, EAC, ETC, VAC, TCPI. Delay = biaya tim tertahan + overhead + penalti (ber-cap). */
-const BUD_DEF={overhead:1200000,penalty:5000000,cap:10,reserve:10,retain:70,contract:null,margin:25,ppn:11,pph:2,phases:null,phaseAmt:null,costs:[],terms:null,actuals:[]};
+const BUD_DEF={overhead:1200000,penalty:5000000,cap:10,reserve:10,retain:70,contract:null,margin:25,ppn:11,pph:2,phases:null,phaseAmt:null,costs:[],terms:null,actuals:[],mode:'cost',ppmp:null};
 const RLAB={ba:'Business analyst',design:'UI/UX designer',dev:'Developer',qa:'QA engineer',pm:'Project manager'};
 const PMI=[{k:'init',n:'Initiating',id:'Inisiasi'},{k:'plan',n:'Planning',id:'Perencanaan'},{k:'exec',n:'Executing',id:'Pelaksanaan (development)'},{k:'mc',n:'Monitoring & Controlling',id:'Pemantauan & pengendalian'},{k:'close',n:'Closing',id:'Penutupan'}];
 const PMI_DEL={
@@ -1542,6 +1546,53 @@ function vBudgets(){
   <div class="card"><header><div><h2>Rincian per klien</h2><p>Sub project tampil menjorok di bawah induknya. Total klien = jumlah proyeksi biaya project-nya.</p></div></header>
    <div class="scroll-x"><table class="bt2"><thead><tr><th>Project</th><th class="num">Anggaran</th><th class="num">Aktual (AC)</th><th class="num">EAC</th><th class="num">CPI</th><th class="num">SPI</th><th class="num">Delay</th><th class="num">Proyeksi</th><th class="num">Kontrak</th><th class="num">Margin</th><th>Status</th></tr></thead><tbody>${byCo}</tbody></table></div></div>`}
 after.budgets=()=>{document.querySelectorAll('[data-gob]').forEach(x=>x.onclick=()=>{state.pid=x.dataset.gob;state.bg=null;go('budget')});const s2=document.getElementById('sal_open2');if(s2)s2.onclick=openSalCfg};
+/* ====================== v0.7.6: PPMP (pembagian % nilai kontrak per pos, fase, peran) ====================== */
+const PPMP_DEF={pos:{team:55,ov:8,nt:7,res:5,profit:25},fase:[5,15,55,10,15],role:null};
+const POS=[['team','Biaya tim'],['ov','Overhead'],['nt','Non-tim'],['res','Cadangan risiko'],['profit','Profit']];
+const ACT2POS=c=>c==='Gaji tim'?'team':c==='Overhead'?'ov':'nt';
+function ppmCalc(p,B){const b=bud(p),P=b.ppmp,K=b.contract||0,acts=b.actuals;
+  const amt={};POS.forEach(([k])=>amt[k]=K*(+P.pos[k]||0)/100);const sumPos=POS.reduce((a,[k])=>a+(+P.pos[k]||0),0);
+  const opCost=amt.team+amt.ov+amt.nt,ceil=K-amt.profit;
+  const plan={team:B.teamCost,ov:B.ph.reduce((a,r)=>a+r.ov,0),nt:B.ph.reduce((a,r)=>a+r.nt,0),res:B.reserve};plan.profit=K-(plan.team+plan.ov+plan.nt+plan.res);
+  const act={team:0,ov:0,nt:0,res:0,profit:0};acts.forEach(a=>act[ACT2POS(a.cat)]+=(+a.amt||0));
+  const sumF=P.fase.reduce((a,x)=>a+(+x||0),0);
+  const fase=PMI.map((g,i)=>{const pagu=opCost*(+P.fase[i]||0)/100,ac=acts.filter(a=>+a.ph===i).reduce((t,a)=>t+(+a.amt||0),0);return {g,pct:+P.fase[i]||0,pagu,plan:B.ph[i].budget,act:ac,use:pagu?ac/pagu:0}});
+  const ks=['pm','ba','design','dev','qa'],base={};let bt=0;ks.forEach(k=>{base[k]=B.mdPlan[k]*rateK(p,k);bt+=base[k]});
+  const roles=ks.map(k=>{const pct=P.role?(+P.role[k]||0):(bt?base[k]/bt*100:20),pagu=amt.team*pct/100,rate=rateK(p,k),mdMax=rate?pagu/rate:0;
+    const ms=(ASSIGN[p.id]||[]).filter(a=>{const m=mem(a[0]);return m&&roleOf(m)===k}),al=ms.length?ms.reduce((t,a)=>t+a[1],0)/ms.length:100;
+    return {k,pct,pagu,rate,mdMax,mdPlan:B.mdPlan[k],n:ms.length,al,maxPpl:B.W?mdMax/(B.W*al/100):0}});
+  const sumR=roles.reduce((a,r)=>a+r.pct,0);
+  const daily=B.burnBase+b.overhead,maxWd=daily>0?Math.floor((amt.team+amt.ov)/daily):0,maxDate=addWd(D(p.start),maxWd);
+  const posRows=POS.map(([k,n])=>({k,n,pct:+P.pos[k]||0,amt:amt[k],plan:plan[k],act:act[k],use:amt[k]&&k!=='profit'?act[k]/amt[k]:0}));
+  const warn=[...posRows.filter(r=>r.k!=='profit'&&r.use>=.8).map(r=>`${r.n} ${Math.round(r.use*100)}%`),...fase.filter(f=>f.use>=.8).map(f=>`fase ${f.g.n} ${Math.round(f.use*100)}%`)];
+  return {K,amt,sumPos,opCost,ceil,plan,act,fase,sumF,roles,sumR,daily,maxWd,maxDate,posRows,warn,fits:plan.team+plan.ov+plan.nt+plan.res<=ceil}}
+function vPPMP(p,B){const b=bud(p),P=b.ppmp,X=ppmCalc(p,B),K=X.K;
+  const inp=(path,val,extra='')=>`<input class="in" type="number" min="0" data-bf="${path}" data-bty="num" value="${val==null?'':val}" ${extra}>`;
+  const useBar=u=>`<div style="display:flex;align-items:center;gap:6px;min-width:110px"><div class="bar" style="flex:1"><i style="width:${Math.min(100,u*100)}%;background:${u>=1?'var(--crit)':u>=.8?'var(--warn)':'var(--good)'}"></i></div><small class="${u>=.8?'':'muted'}" style="${u>=1?'color:var(--crit);font-weight:700':u>=.8?'color:var(--warn);font-weight:700':''}">${Math.round(u*100)}%</small></div>`;
+  const diff=(pagu,plan)=>{const d=pagu-plan;return `<span style="color:${d<0?'var(--crit)':'var(--good)'};font-weight:600">${d<0?'kurang ':'sisa '}${rp(Math.abs(d))}</span>`};
+  const tgt=D(p.target),late=X.maxDate<tgt,p80late=B.has&&X.maxDate<B.s.p80;
+  return `<div class="card ppmp"><header><div><h2><span class="stepn">0</span>PPMP: pembagian nilai kontrak</h2><p>Mulai dari harga. Nilai kontrak dipecah ke pos biaya dan profit, lalu ke fase dan peran. Angka rencana dari langkah 1–4 di bawah dibandingkan dengan pagu ini.</p></div>${X.sumPos!==100?`<span class="chip r">Total pos ${X.sumPos}%</span>`:'<span class="chip g">Total pos 100%</span>'}</header>
+   <div class="fgrid" style="grid-template-columns:repeat(3,1fr)"><label>Nilai kontrak <small class="muted">(sebelum PPN)</small>${inp('contract',K||'','placeholder="mis. 2000000000"')}</label><div><span>Plafon biaya <small class="muted">(kontrak − profit)</small></span><b style="font-size:20px">${K?rp(X.ceil):'–'}</b></div><div><span>Profit target</span><b style="font-size:20px;color:var(--good)">${K?rp(X.amt.profit):'–'}</b></div></div>
+   ${!K?'<p class="note" style="margin-top:12px">Isi nilai kontrak dulu, misalnya 2000000000 untuk Rp 2 M.</p>':`
+   <div class="grid kpis4" style="margin:16px 0 0">
+    <div class="kpi2"><small>Rencana biaya vs plafon</small><b style="color:${X.fits?'var(--good)':'var(--crit)'}">${X.fits?'Muat':'Melebihi'}</b><span class="muted">rencana ${rp(X.plan.team+X.plan.ov+X.plan.nt+X.plan.res)} dari plafon ${rp(X.ceil)}</span></div>
+    <div class="kpi2"><small>Profit jika ikut rencana</small><b style="color:${X.plan.profit<X.amt.profit?'var(--warn)':'var(--good)'}">${rp(X.plan.profit)}</b><span class="muted">${pctS(X.plan.profit/K*100)} vs target ${P.pos.profit}%</span></div>
+    <div class="kpi2"><small>Tanggal selesai maksimal</small><b style="color:${late||p80late?'var(--crit)':'var(--good)'}">${fmtS(X.maxDate)}</b><span class="muted">${X.maxWd} hari kerja dengan tim sekarang · target ${fmtS(tgt)}${B.has?' · P80 '+fmtS(B.s.p80):''}</span></div>
+    <div class="kpi2"><small>Peringatan pemakaian</small><b style="color:${X.warn.length?'var(--warn)':'var(--good)'}">${X.warn.length?X.warn.length+' pos/fase':'Aman'}</b><span class="muted">${X.warn.length?esc(X.warn.join(', ')):'semua realisasi di bawah 80% pagu'}</span></div>
+   </div>
+   <h3 class="h3s">Per pos biaya</h3>
+   <div class="scroll-x"><table><thead><tr><th>Pos</th><th>% kontrak</th><th class="num">Pagu</th><th class="num">Rencana</th><th class="num">Selisih</th><th class="num">Realisasi</th><th>Pemakaian</th></tr></thead><tbody>
+   ${X.posRows.map(r=>`<tr><td><b>${r.n}</b></td><td style="width:100px">${inp('ppmp.pos.'+r.k,r.pct)}</td><td class="num">${rp(r.amt)}</td><td class="num">${rp(r.plan)}</td><td class="num">${r.k==='profit'?`<span style="color:${r.plan<r.amt?'var(--warn)':'var(--good)'};font-weight:600">${r.plan<r.amt?'kurang ':'lebih '}${rp(Math.abs(r.plan-r.amt))}</span>`:diff(r.amt,r.plan)}</td><td class="num">${r.k==='profit'?'–':rp(r.act)}</td><td>${r.k==='profit'?'':useBar(r.use)}</td></tr>`).join('')}
+   <tr style="font-weight:700"><td>Total</td><td>${X.sumPos}%</td><td class="num">${rp(K*X.sumPos/100)}</td><td colspan="4"></td></tr></tbody></table></div>
+   <h3 class="h3s">Per fase PMI <small class="muted" style="font-weight:500">· dari biaya tim + overhead + non-tim (${rp(X.opCost)}), cadangan tidak dibagi</small> ${X.sumF!==100?`<span class="chip r">Total ${X.sumF}%</span>`:''}</h3>
+   <div class="scroll-x"><table><thead><tr><th>Fase</th><th>%</th><th class="num">Pagu</th><th class="num">Rencana</th><th class="num">Selisih</th><th class="num">Realisasi</th><th>Pemakaian</th></tr></thead><tbody>
+   ${X.fase.map((f,i)=>`<tr><td><b>${f.g.n}</b><br><small class="muted">${fmtS(D(b.phases[i].s))} – ${fmtS(D(b.phases[i].e))}</small></td><td style="width:100px">${inp('ppmp.fase.'+i,f.pct)}</td><td class="num">${rp(f.pagu)}</td><td class="num">${rp(f.plan)}</td><td class="num">${diff(f.pagu,f.plan)}</td><td class="num">${rp(f.act)}</td><td>${useBar(f.use)}</td></tr>`).join('')}</tbody></table></div>
+   <h3 class="h3s">Per peran: mandays dan tim maksimal <small class="muted" style="font-weight:500">· pagu tim ${rp(X.amt.team)}${P.role?'':', dibagi proporsional komposisi tim × tarif'}</small> ${P.role&&Math.round(X.sumR)!==100?`<span class="chip r">Total ${Math.round(X.sumR)}%</span>`:''}</h3>
+   <div class="scroll-x"><table><thead><tr><th>Peran</th><th>% pagu tim</th><th class="num">Pagu</th><th class="num">Tarif / manday</th><th class="num">Mandays maks</th><th class="num">Mandays rencana</th><th class="num">Selisih</th><th class="num">Tim maks</th></tr></thead><tbody>
+   ${X.roles.map(r=>{const d=r.mdMax-r.mdPlan;return `<tr><td>${RLAB[r.k]}</td><td style="width:100px">${inp('ppmp.role.'+r.k,Math.round(r.pct*10)/10)}</td><td class="num">${rp(r.pagu)}</td><td class="num">${rp(r.rate)}</td><td class="num">${num1(r.mdMax)}</td><td class="num">${num1(r.mdPlan)}</td><td class="num" style="color:${d<0?'var(--crit)':'var(--good)'};font-weight:600">${d<0?'':'+'}${num1(d)}</td><td class="num">${num1(r.maxPpl)} org <small class="muted">@${Math.round(r.al)}% · ${B.W} hr</small><br><small class="muted">sekarang ${r.n}</small></td></tr>`}).join('')}</tbody></table></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn pri" id="pp_apply">Jadikan PPMP baseline anggaran</button>${P.role?'<button class="btn" id="pp_roleauto">% peran kembali otomatis</button>':''}<button class="btn" id="pp_reset">Kembalikan % default</button></div>
+   <p class="note">Baseline: anggaran per fase (langkah 4) diisi dari pagu fase dan cadangan disesuaikan dengan pos cadangan, sehingga EVM dan lampu deadline memakai PPMP. Tanggal selesai maksimal = (pagu tim + overhead) ÷ biaya harian tim sekarang dan overhead.</p>`}</div>`}
+
 /* ====================== v0.7.5: RANCANGAN ANGGARAN (gaji, fase, kontrak, profit, termin, realisasi) ====================== */
 const clone=o=>JSON.parse(JSON.stringify(o));
 const SAL_DEF={days:22,load:30,gaji:{ba:15000000,design:13000000,dev:18000000,qa:11000000,pm:22000000}};
@@ -1558,7 +1609,7 @@ function defPhases(p){const c=p.cfg||defaultCfg(p),s0=D(p.start),W=Math.max(5,wd
   const w=[3,c.pct.analysis+c.pct.uiux,c.pct.dev+c.pct.review+c.pct.qa+c.pct.bugfix,c.pct.uat+3],ws=w.reduce((a,x)=>a+x,0);
   const out=[];let s=s0;w.forEach((x,i)=>{const e=i===3?D(p.target):addWd(s,Math.max(1,Math.round(W*x/ws)));out.push({s:iso(s),e:iso(e)});s=e});
   return [out[0],out[1],out[2],{s:out[1].s,e:out[3].e},out[3]]}
-function fixBud(p,b){for(const k in BUD_DEF)if(b[k]===undefined)b[k]=clone(BUD_DEF[k]);if(!b.phases||b.phases.length!==5)b.phases=defPhases(p);if(!b.terms)b.terms=clone(TERMS_DEF);if(!b.phaseAmt||b.phaseAmt.length!==5)b.phaseAmt=[null,null,null,null,null];return b}
+function fixBud(p,b){for(const k in BUD_DEF)if(b[k]===undefined)b[k]=clone(BUD_DEF[k]);if(!b.phases||b.phases.length!==5)b.phases=defPhases(p);if(!b.terms)b.terms=clone(TERMS_DEF);if(!b.phaseAmt||b.phaseAmt.length!==5)b.phaseAmt=[null,null,null,null,null];if(!b.ppmp)b.ppmp=clone(PPMP_DEF);return b}
 function profitAt(p,B,d){const b=bud(p),cal=Math.ceil(d*7/5),dc=delayCost(p,p.cfg,cal,d,B.BAC).total;return b.contract-(B.EAC+dc)}
 function delayLimits(p,B){const b=bud(p),K=b.contract,m=b.margin/100;const ok=d=>K>0?profitAt(p,B,d)>=K*m:(B.EAC+delayCost(p,p.cfg,Math.ceil(d*7/5),d,B.BAC).total)<=B.approved;
   const ok2=d=>K>0?profitAt(p,B,d)>=0:(B.EAC+delayCost(p,p.cfg,Math.ceil(d*7/5),d,B.BAC).total)<=B.approved*1.0;
@@ -1593,6 +1644,9 @@ function vPlan(p,B){const b=bud(p),K=b.contract||0,m=b.margin/100,modal=B.approv
   const inp=(path,val,t='num',extra='')=>`<input class="in" ${t==='date'?'type="date"':t==='text'?'type="text"':'type="number" min="0"'} data-bf="${path}" data-bty="${t}" value="${val==null?'':esc(val)}" ${extra}>`;
   const phOpt=(v)=>PMI.map((g,i)=>`<option value="${i}" ${+v===i?'selected':''}>${g.n}</option>`).join('');
   return `
+  <div class="card modebox"><header><div><h2>Titik awal anggaran</h2><p>${b.mode==='price'?'Mulai dari harga: nilai kontrak sudah ada, lalu dipecah jadi pagu biaya (PPMP). Langkah 1–7 menjadi pembanding dari sisi biaya.':'Mulai dari biaya: modal dihitung dari gaji, jadwal, dan biaya lain, lalu ditentukan harga jual.'}</p></div>
+   <div class="segs"><button data-bmode="price" class="${b.mode==='price'?'on':''}">Mulai dari harga (PPMP)</button><button data-bmode="cost" class="${b.mode!=='price'?'on':''}">Mulai dari biaya</button></div></header></div>
+  ${b.mode==='price'?vPPMP(p,B):''}
   <div class="card plansum"><header><div><h2>Hasil rancangan</h2><p>Dihitung dari langkah 1–7 di bawah. Ubah angka di langkah mana pun, hasil langsung diperbarui.</p></div><span class="chip ${lamp[0]}">Deadline: ${lamp[1]}</span></header>
    <div class="grid kpis4" style="margin:0">
     <div class="kpi2"><small>Modal project</small><b>${rp(modal)}</b><span class="muted">Biaya rencana ${rp(B.BAC)} + cadangan ${b.reserve}%</span></div>
@@ -1628,7 +1682,7 @@ function vPlan(p,B){const b=bud(p),K=b.contract||0,m=b.margin/100,modal=B.approv
 
   <div class="card"><header><div><h2><span class="stepn">5</span>Nilai kontrak, profit, dan pajak</h2><p>Isi target margin untuk melihat harga minimum, atau isi nilai kontrak yang sudah disepakati untuk melihat margin sebenarnya. Nilai kontrak belum termasuk PPN.</p></div></header>
    <div class="fgrid" style="grid-template-columns:repeat(4,1fr)">
-    <label>Target margin (%)${inp('margin',b.margin,'num','max="90"')}</label>
+    <label>Target margin (%)${inp('margin',b.margin,'num','max="90"')}${b.mode==='price'?'<small class="muted">Ikut pos profit di PPMP saat diubah di sana</small>':''}</label>
     <label>Nilai kontrak <small class="muted">(sebelum PPN)</small>${inp('contract',K||'')}</label>
     <label>PPN (%)${inp('ppn',b.ppn)}</label><label>PPh 23 dipotong klien (%)${inp('pph',b.pph)}</label></div>
    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="use_min">Pakai harga minimum ${rp(Math.ceil(minP/1e6)*1e6)} sebagai nilai kontrak</button></div>
@@ -1706,11 +1760,15 @@ after.budget=()=>{const p=proj(),b=bud(p);
   const ph=document.getElementById('phs');if(ph)ph.onchange=()=>{p.phaseSet=ph.value===''?null:+ph.value;state.bg=null;rerender()};
   document.querySelectorAll('[data-bf]').forEach(i=>i.onchange=()=>{const t=i.dataset.bty;let v=i.value;
     if(t==='num')v=Math.max(0,+v||0);else if(t==='numnull')v=v===''?null:Math.max(0,+v||0);else if(t==='date'){if(!v)return}
-    if(i.dataset.bf==='contract'&&v===0)v=0;setPath(b,i.dataset.bf,v);rerender()});
+    if(i.dataset.bf.startsWith('ppmp.role.')&&!b.ppmp.role){const X=ppmCalc(p,bcalc(p));b.ppmp.role={};X.roles.forEach(r=>b.ppmp.role[r.k]=Math.round(r.pct*10)/10)}setPath(b,i.dataset.bf,v);if(i.dataset.bf==='ppmp.pos.profit')b.margin=v;rerender()});
   document.querySelectorAll('[data-badd]').forEach(x=>x.onclick=()=>{const k=x.dataset.badd;
     if(k==='costs')b.costs.push({name:'Biaya baru',cat:'Lainnya',ph:B_actPh(p),date:iso(TODAY),amt:0});
     if(k==='terms')b.terms.push({n:'Termin '+(b.terms.length+1),pct:0,ph:4});rerender()});
   document.querySelectorAll('[data-bdel]').forEach(x=>x.onclick=()=>{const [k,i]=x.dataset.bdel.split('.');b[k].splice(+i,1);rerender()});
+  document.querySelectorAll('[data-bmode]').forEach(x=>x.onclick=()=>{b.mode=x.dataset.bmode;rerender()});
+  const pa=document.getElementById('pp_apply');if(pa)pa.onclick=()=>{const B=bcalc(p),X=ppmCalc(p,B);b.phaseAmt=X.fase.map(f=>Math.round(f.pagu));const bac=b.phaseAmt.reduce((a,x)=>a+x,0);b.reserve=bac?Math.round(X.amt.res/bac*1000)/10:0;b.margin=+b.ppmp.pos.profit||0;rerender();toast('PPMP dijadikan baseline anggaran per fase')};
+  const pra=document.getElementById('pp_roleauto');if(pra)pra.onclick=()=>{b.ppmp.role=null;rerender()};
+  const prs=document.getElementById('pp_reset');if(prs)prs.onclick=()=>{b.ppmp=clone(PPMP_DEF);b.margin=PPMP_DEF.pos.profit;rerender();toast('Persentase PPMP kembali ke default')};
   const r=document.getElementById('ph_reset');if(r)r.onclick=()=>{b.phases=defPhases(p);rerender();toast('Jadwal fase dihitung ulang')};
   const s=document.getElementById('sal_open');if(s)s.onclick=openSalCfg;
   const u=document.getElementById('use_min');if(u)u.onclick=()=>{const B=bcalc(p);b.contract=Math.ceil(B.approved/(1-Math.min(.95,b.margin/100))/1e6)*1e6;rerender();toast('Nilai kontrak diisi dari harga minimum')};
@@ -1769,10 +1827,10 @@ function autoCode(name){const ws=name.toUpperCase().replace(/[^A-Z0-9 ]/g,'').tr
   let n=c,i=2;while(PROJECTS.some(p=>p.code===n)){n=c.slice(0,3)+i++}return n}
 function openNewP(pre={}){const par=pre.parent?PROJECTS.find(x=>x.id===pre.parent):null;
   NP={mode:par?'sub':'project',co:par?par.co:(pre.co||''),newCo:false,coName:'',coColor:CO_COLORS[COMPANIES.length%CO_COLORS.length],parent:par?par.id:'',name:'',code:'',codeTouched:false,
-    start:iso(TODAY),target:par?par.target:iso(new Date(TODAY.getTime()+864e5*120)),repo:'',team:{me:20},err:''};
+    start:iso(TODAY),target:par?par.target:iso(new Date(TODAY.getTime()+864e5*120)),repo:'',team:{me:20},err:'',bmode:'cost',contract:''};
   document.getElementById('modal').classList.add('on');renderNP()}
 function readNP(){const g=id=>document.getElementById(id),d=NP;if(!g('n_name'))return;d.name=g('n_name').value;const c=g('n_code');if(c){if(c.value.toUpperCase()!==d.code)d.codeTouched=true;d.code=c.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)}
-  d.err='';d.start=g('n_start').value;d.target=g('n_target').value;d.repo=g('n_repo').value.trim();const cn=g('n_coname');if(cn)d.coName=cn.value;
+  d.err='';d.start=g('n_start').value;d.target=g('n_target').value;d.repo=g('n_repo').value.trim();const cn=g('n_coname');if(cn)d.coName=cn.value;const bm=g('n_bm');if(bm)d.bmode=bm.value;const nk=g('n_k');if(nk)d.contract=nk.value;
   document.querySelectorAll('#mbox [data-np]').forEach(i=>{if(d.team[i.dataset.np]!=null)d.team[i.dataset.np]=Math.max(5,Math.min(100,+i.value||5))})}
 function renderNP(){const d=NP,box=document.getElementById('mbox');
   const par=PROJECTS.find(x=>x.id===d.parent);if(!d.codeTouched)d.code=d.name.trim()?autoCode(d.name):'';
@@ -1788,6 +1846,8 @@ function renderNP(){const d=NP,box=document.getElementById('mbox');
    <label>Repo GitHub<input class="in" id="n_repo" value="${esc(d.repo)}" placeholder="github.com/klien/nama-repo"><small class="muted">Boleh dikosongkan dulu</small></label>
    <label>Mulai<input type="date" id="n_start" value="${d.start}"></label>
    <label>Target go-live<input type="date" id="n_target" value="${d.target}">${par?`<small class="muted">Induk: ${fmtS(D(par.start))} – ${fmtS(D(par.target))}</small>`:''}</label>
+   <label>Titik awal anggaran<select id="n_bm"><option value="cost" ${d.bmode!=='price'?'selected':''}>Mulai dari biaya</option><option value="price" ${d.bmode==='price'?'selected':''}>Mulai dari harga (PPMP)</option></select><small class="muted">Bisa diganti nanti di tab Anggaran</small></label>
+   <label>Nilai kontrak <small class="muted">(sebelum PPN, opsional)</small><input class="in" type="number" min="0" id="n_k" value="${d.contract||''}" placeholder="mis. 2000000000"><small class="muted">${+d.contract?rp(+d.contract):'Rp 2 M ditulis 2000000000'}</small></label>
    <div class="full"><span>Tim project <small class="muted">· centang anggota dan atur alokasi waktunya</small></span><div class="deps" style="max-height:210px">${MEMBERS.map(m=>{const on=d.team[m.id]!=null;return `<label class="dp"><input type="checkbox" data-nm="${m.id}" ${on?'checked':''}>${av(m.id,20)}<span>${m.name} <small class="muted">· ${m.role}</small></span>${on?`<span style="margin-left:auto;display:flex;align-items:center;gap:4px"><input type="number" class="in pct" data-np="${m.id}" min="5" max="100" step="5" value="${d.team[m.id]}" aria-label="Alokasi ${m.name}">%</span>`:''}</label>`}).join('')}</div>
     <small class="muted">Tim: ${cnt.ba} BA · ${cnt.design} designer · ${cnt.dev} developer · ${cnt.qa} QA. Simulasi go-live dihitung dari komposisi ini.${cnt.dev?'':' <b style="color:var(--warn)">Belum ada developer, tambahkan agar simulasi realistis.</b>'}</small></div>
    </div>${d.err?`<p style="color:var(--crit);font-weight:700;margin:10px 0 0">${d.err}</p>`:''}
@@ -1802,11 +1862,11 @@ function bindNP(){const d=NP,q=s=>document.querySelector('#mbox '+s),qa=s=>docum
   const c=q('#n_co');if(c)c.onchange=()=>{readNP();if(c.value==='__new'){d.newCo=true;d.co=''}else{d.newCo=false;d.co=c.value}renderNP()};
   qa('[data-sw]').forEach(b=>b.onclick=e=>{e.preventDefault();readNP();d.coColor=b.dataset.sw;renderNP()});
   q('#n_name').onchange=()=>{readNP();renderNP()};
-  ['#n_code','#n_repo','#n_start','#n_target'].forEach(s=>q(s).onchange=()=>{readNP();renderNP()});
+  ['#n_code','#n_repo','#n_start','#n_target','#n_bm','#n_k'].forEach(s=>q(s).onchange=()=>{readNP();renderNP()});
   qa('[data-nm]').forEach(c=>c.onchange=()=>{readNP();const id=c.dataset.nm;if(c.checked)d.team[id]=({ba:50,design:50,dev:100,qa:100})[ROLEK(mem(id).role)]||20;else delete d.team[id];renderNP()});
   qa('[data-np]').forEach(i=>i.onchange=()=>{readNP()});
   q('#n_save').onclick=()=>{readNP();const err=checkNP();if(err){d.err=err;return renderNP()}if(d.edit){const p=updateProject(d);document.getElementById('modal').classList.remove('on');NP=null;render();toast(`${p.name} diperbarui`+(p.custom&&DB?'':' (data contoh: belum permanen)'));return}
-    const p=createProject(d);document.getElementById('modal').classList.remove('on');NP=null;state.pid=p.id;go('board');
+    const p=createProject(d);{const bb=bud(p);bb.mode=d.bmode;bb.contract=+d.contract||0;if(d.bmode==='price')state.bt='plan'}document.getElementById('modal').classList.remove('on');NP=null;state.pid=p.id;go('board');
     toastAction(`${esc(p.name)} dibuat${DB?'':' (belum tersimpan permanen di tampilan ini)'}`,'Tambah tugas',()=>openAdd({pid:p.id}))}}
 function checkNP(){const d=NP;
   if(d.mode==='sub'){if(!d.parent)return 'Pilih project induk dulu.'}else if(d.newCo){if(d.coName.trim().length<2)return 'Isi nama klien baru.'}else if(!d.co)return 'Pilih klien dulu.';
@@ -2256,11 +2316,11 @@ function openLoadCfg(){const box=document.getElementById('mbox'),ks=['pm','ba','
 
 /* edit project (memakai form yang sama dengan tambah project) */
 function openEditP(id){const p=PROJECTS.find(x=>x.id===id);if(!p)return;const team={};(ASSIGN[id]||[]).forEach(a=>team[a[0]]=a[1]);
-  NP={edit:id,mode:p.parent?'sub':'project',co:p.co,newCo:false,coName:'',coColor:'',parent:p.parent||'',name:p.name,code:p.code,codeTouched:true,start:p.start,target:p.target,repo:p.repo||'',team,err:''};
+  NP={edit:id,mode:p.parent?'sub':'project',co:p.co,newCo:false,coName:'',coColor:'',parent:p.parent||'',name:p.name,code:p.code,codeTouched:true,start:p.start,target:p.target,repo:p.repo||'',team,err:'',bmode:bud(p).mode,contract:bud(p).contract||''};
   document.getElementById('modal').classList.add('on');renderNP()}
 function updateProject(d){const p=PROJECTS.find(x=>x.id===d.edit);p.name=d.name.trim();p.code=d.code;p.start=d.start;p.target=d.target;
   const r=d.repo.replace(/^https:\/\//,'').replace(/^www\./,'').replace(/^github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');p.repo=r?'github.com/'+r:'';
-  const nw=Object.entries(d.team).map(([m,pct])=>[m,pct]);if(JSON.stringify(nw)!==JSON.stringify(ASSIGN[p.id])){ASSIGN[p.id]=nw;recalcTeam(p)}p._bc=null;p._sc=null;return p}
+  const nw=Object.entries(d.team).map(([m,pct])=>[m,pct]);if(JSON.stringify(nw)!==JSON.stringify(ASSIGN[p.id])){ASSIGN[p.id]=nw;recalcTeam(p)}const bb=bud(p);bb.mode=d.bmode;bb.contract=+d.contract||0;p._bc=null;p._sc=null;return p}
 
 /* ====================== VIEW: DOCS ====================== */
 const DOCS=[

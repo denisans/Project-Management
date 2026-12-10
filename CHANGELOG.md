@@ -93,3 +93,9 @@
 - Realisasi biaya: bila ada catatan, AC dan CPI memakai angka nyata.
 - Menu Anggaran global: tabel gaji per peran, kolom kontrak dan margin, KPI profit proyeksi.
 - Perbaikan: error replaceState di konsol saat pindah halaman.
+
+## v0.7.6 (11 Des 2026)
+- Mode titik awal anggaran per project: Mulai dari harga (PPMP) atau Mulai dari biaya. Bisa dipilih di form project dan di tab Anggaran.
+- PPMP: nilai kontrak dibagi % per pos (tim 55, overhead 8, non-tim 7, cadangan 5, profit 25), per fase PMI (5/15/55/10/15), dan per peran (proporsional komposisi tim x tarif, bisa manual).
+- Pembanding pagu vs rencana biaya per pos, fase, dan peran; mandays dan jumlah orang maksimal per peran; tanggal selesai maksimal sebelum pagu habis.
+- Tombol Jadikan PPMP baseline anggaran. Peringatan di Perlu perhatian saat realisasi pos/fase lewat 80% pagu.

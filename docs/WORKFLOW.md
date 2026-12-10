@@ -198,3 +198,12 @@ Tombol **Lanjutkan di Claude ↗** memberi pesan siap tempel. Tempel di percakap
 3. (5) Kontrak dan profit: target margin → harga minimum = modal ÷ (1 − margin); atau isi nilai kontrak (sebelum PPN) → margin dan profit. PPN dan PPh 23 dihitung terpisah.
 4. (6) Deadline: lampu Aman/Terlambat/Rugi dan batas delay dalam hari kerja. (7) Termin dan arus kas: termin per akhir fase, mundur bila terlambat, modal kerja yang dibutuhkan.
 5. Saat berjalan: tab Realisasi untuk catat pengeluaran; tab Pemantauan memakai realisasi untuk AC, CPI, EAC; profit proyeksi = kontrak − (EAC + biaya delay).
+
+
+## 13. PPMP: anggaran mulai dari harga (v0.7.6)
+
+1. Saat Tambah/Ubah project pilih Mulai dari harga (PPMP) dan isi nilai kontrak sebelum PPN (mis. 2000000000).
+2. Tab Anggaran → Rancangan → kartu 0 PPMP: atur % per pos (total 100%), % per fase, dan % per peran (opsional).
+3. Baca: plafon biaya = kontrak − profit; rencana vs pagu per pos/fase/peran; mandays dan orang maksimal; tanggal selesai maksimal.
+4. Klik Jadikan PPMP baseline anggaran agar EVM, lampu deadline, dan arus kas memakai pagu PPMP.
+5. Catat realisasi; pos atau fase yang lewat 80% pagu muncul di Perlu perhatian.
