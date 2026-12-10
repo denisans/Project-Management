@@ -79,3 +79,49 @@ Setiap perubahan disimpan sebagai versi bernomor agar mudah dikembalikan.
    - Lihat versi lama tanpa mengubah apa pun: buka `versions/v0.1/index.html`.
    - Kembali ke versi lama di git: `git checkout v0.1` (kembali lagi: `git checkout main`).
    - Jadikan versi lama sebagai versi terbaru: salin `versions/v0.1/index.html` ke `index.html`, lalu commit sebagai versi baru.
+
+## 7. Alur Tambah tugas
+
+### Dari mana bisa dimulai
+| Tombol | Yang otomatis terisi |
+|---|---|
+| **+ Tambah tugas** di header | Project yang sedang dibuka (kalau ada) |
+| **+ Tambah tugas** di kolom Board | Project dan status awal sesuai kolom |
+| Kartu **Tambah tugas** di Dashboard | – |
+| Tombol **+** di tanggal Kalender | Project dan tenggat = tanggal itu |
+
+### Langkah 1: Pilih cara
+| Cara | Kapan dipakai | Hasil |
+|---|---|---|
+| **Isi manual** | Tugas kecil, bug, permintaan mendadak | Langsung ke form |
+| **Dari teks / MoM** | Setelah meeting | Tempel notulen → sistem memecahnya jadi beberapa tugas (judul, tag, ukuran, PIC, tenggat, REQ). Centang yang mau dibuat, ubah judul bila perlu |
+| **Dari requirement PRD** | Setelah PRD disetujui | Pilih REQ yang belum punya tiket → form terisi judul, project, tag, dan REQ |
+
+### Langkah 2: Detail tugas
+| Field | Aturan |
+|---|---|
+| Klien → Project | Wajib. Daftar project mengikuti klien yang dipilih |
+| Judul | Wajib |
+| Jenis | Fitur / Bug / Improvement / Spike. Bug membuat nama branch `fix/...` |
+| Prioritas | High / Medium / Low |
+| Tag pekerjaan | Frontend, Backend, Mobile, Data, Security. Menentukan warna dan PIC yang disarankan |
+| Ukuran | S / M / L. Hari-orang tampil dari asumsi simulasi project |
+| Requirement | REQ-xxx dari PRD. Opsional, tapi kosong memunculkan peringatan |
+| Status awal | Default Backlog |
+| Dependensi | Tugas lain di project yang harus selesai dulu |
+| PIC | Disarankan otomatis: orang di tim project dengan peran yang cocok dan beban (alokasi + tugas terbuka) paling rendah. Muncul peringatan kalau alokasinya > 100% |
+| Tenggat | Wajib. Disarankan dari simulasi jadwal (memperhitungkan dependensi dan beban tim). Bisa diubah; tombol "pakai saran" mengembalikannya |
+| Deskripsi | Template user story + acceptance criteria |
+| Checklist | 7 tahap SDLC dibuat otomatis |
+
+### Langkah 3: Cek dampak & simpan
+- **ID tiket otomatis** (nomor berikutnya di project, mis. NFP-117) dan **saran nama branch** (`feat/nfp-117-filter-tagihan-per-bulan`).
+- **Dampak ke jadwal**: go-live P80 sebelum vs sesudah tugas ditambahkan, dan target go-live.
+- **Peringatan**: tanpa requirement, PIC over-alokasi, tenggat tidak setelah dependensi selesai, forecast jadi lewat target.
+- Opsi **buat file tiket di `.gyro/<project>/tickets/`** di repo GitHub.
+
+### Setelah disimpan
+- Tugas langsung muncul di Board, Tabel, Kalender, Timeline/Gantt, Jadwal tim, dan Dashboard.
+- Forecast go-live dan status project dihitung ulang.
+- Notifikasi muncul dengan tombol **Buka tugas**.
+- (Versi nyata) PIC mendapat notifikasi, dan file tiket dibuat di repo.

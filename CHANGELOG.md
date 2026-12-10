@@ -39,3 +39,11 @@
 ## v0.5.1 (10 Des 2026)
 - Perbaikan: bar di Jadwal tim tidak lagi muncul di atas panel detail tugas.
 - Perbaikan: teks tanggal di bar yang pendek tidak lagi turun ke baris berikutnya dan menabrak bar lain.
+
+## v0.6 (10 Des 2026)
+- **Alur Tambah tugas 3 langkah**: pilih cara (manual, dari teks/MoM, dari requirement PRD) → detail tugas → cek dampak & simpan.
+- Bisa dimulai dari header, kolom Board (status terisi), Dashboard, dan tanggal Kalender (tenggat terisi).
+- PIC disarankan dari peran dan beban kerja terendah, tenggat disarankan dari simulasi jadwal.
+- Sebelum simpan: ID tiket otomatis, saran nama branch GitHub, pergeseran go-live P80, dan peringatan.
+- Tugas baru langsung tampil di semua tampilan dan forecast dihitung ulang. Notifikasi dengan tombol "Buka tugas".
+- Dokumentasi alur di `docs/WORKFLOW.md` bagian 7.
